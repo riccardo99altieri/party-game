@@ -252,6 +252,8 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 
 ## Per chi sviluppa
 
+> **Si lavora in gruppo?** Le regole (branch, pull request, test) sono in `CLAUDE.md`; in `PROMPT-AMICI.md` c'è il prompt da incollare nel proprio Claude per mettersi al lavoro in pochi minuti.
+
 ### File
 
 | File | Cosa fa |
