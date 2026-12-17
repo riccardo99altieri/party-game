@@ -49,7 +49,7 @@ function giocatori(n) {
   }));
 }
 
-function simula(def, n, secondiMax = 400) {
+function simula(def, n, modo = 'libera', secondiMax = 400) {
   let tempoMs = 1_000_000;
   let risultato = null;
   let timers = [];
@@ -59,6 +59,7 @@ function simula(def, n, secondiMax = 400) {
   const efx = new Proxy({}, { get: () => () => {} });
   const ctx = {
     run: 'test',
+    modo,
     giocatori: lista,
     W: 1920,
     H: 1080,
@@ -112,20 +113,24 @@ function simula(def, n, secondiMax = 400) {
 
 for (const id of ELENCO.filter((x) => !SOLO || SOLO.includes(x))) {
   const { default: def } = await import(`../public/games/${id}/host.js`);
-  for (const n of [3, 8, 16]) {
-    test(`${def.nome} con ${n} bot finisce con una classifica valida`, (t) => {
-      const { risultato, secondi, viste } = simula(def, n);
-      assert.ok(risultato, `la partita non è finita (tempo simulato ${secondi.toFixed(1)} s)`);
-      assert.ok(viste.length > 0, 'nessuna vista mandata ai telefoni');
-      let gruppi = risultato.gruppi;
-      if (!gruppi) {
-        assert.ok(risultato.punteggi, 'serve gruppi o punteggi');
-        gruppi = gruppiDaPunteggi(risultato.punteggi, risultato.alto !== false);
-      }
-      const tutti = gruppi.flat().sort();
-      assert.deepEqual(tutti, giocatori(n).map((p) => p.id).sort(), 'ogni giocatore compare una volta sola');
-      assert.ok(secondi < (def.durataMax || 300), `partita troppo lunga: ${secondi.toFixed(0)} s`);
-      t.diagnostic(`durata simulata: ${secondi.toFixed(0)} s`);
-    });
+  // un gioco che cambia con la modalità (es. i round di Trova l'Intruso) si prova in tutte e due
+  const modi = def.durataMaxPer ? ['libera', 'torneo'] : ['libera'];
+  for (const modo of modi) {
+    for (const n of [3, 8, 16]) {
+      test(`${def.nome} con ${n} bot${modi.length > 1 ? ` (${modo})` : ''} finisce con una classifica valida`, (t) => {
+        const { risultato, secondi, viste } = simula(def, n, modo);
+        assert.ok(risultato, `la partita non è finita (tempo simulato ${secondi.toFixed(1)} s)`);
+        assert.ok(viste.length > 0, 'nessuna vista mandata ai telefoni');
+        let gruppi = risultato.gruppi;
+        if (!gruppi) {
+          assert.ok(risultato.punteggi, 'serve gruppi o punteggi');
+          gruppi = gruppiDaPunteggi(risultato.punteggi, risultato.alto !== false);
+        }
+        const tutti = gruppi.flat().sort();
+        assert.deepEqual(tutti, giocatori(n).map((p) => p.id).sort(), 'ogni giocatore compare una volta sola');
+        assert.ok(secondi < (def.durataMaxPer ? def.durataMaxPer(modo) : def.durataMax || 300), `partita troppo lunga: ${secondi.toFixed(0)} s`);
+        t.diagnostic(`durata simulata: ${secondi.toFixed(0)} s`);
+      });
+    }
   }
 }

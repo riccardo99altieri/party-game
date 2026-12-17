@@ -9,13 +9,13 @@ import { CONTROLLI } from '../games/index.js';
 import { creaCpu, LIVELLI } from '../games/cpu.js';
 
 let contatore = 0;
-const ATTESA_INTRO = 25;
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+// modo: 'torneo' | 'libera' (i giochi lo leggono da ctx.modo, per esempio per il numero di round).
 // classifica: { id: punti } del torneo (o null); storico: { ruolo: { id: volte } } della serata,
 // servono ai giochi a ruoli (def.ruoli) per scegliere chi fa cosa.
-export function creaPartita({ def, giocatori, app, etichettaTorneo = '', moltiplicatore = 1, classifica = null, storico = {}, onFine }) {
+export function creaPartita({ def, giocatori, app, modo = 'libera', etichettaTorneo = '', moltiplicatore = 1, classifica = null, storico = {}, onFine }) {
   const run = `${def.id}-${Date.now().toString(36)}-${++contatore}`;
   const lista = giocatori.map((p) => ({ ...p }));
   const mappa = new Map(lista.map((p) => [p.id, p]));
@@ -39,8 +39,12 @@ export function creaPartita({ def, giocatori, app, etichettaTorneo = '', moltipl
   let finito = false;
   let domIntro = null;
 
+  // le regole mostrate possono dipendere dalla modalità (def.comeSiGiocaPer)
+  const regole = def.comeSiGiocaPer ? def.comeSiGiocaPer(modo) : def.comeSiGioca;
+
   const ctx = {
     run,
+    modo,
     giocatori: lista,
     W,
     H,
@@ -109,7 +113,7 @@ export function creaPartita({ def, giocatori, app, etichettaTorneo = '', moltipl
       run,
       doppio: moltiplicatore > 1,
       etichetta: etichettaTorneo,
-      game: { id: def.id, nome: def.nome, emoji: def.emoji, descrizione: def.descrizione, comeSiGioca: def.comeSiGioca, controllo: def.controllo },
+      game: { id: def.id, nome: def.nome, emoji: def.emoji, descrizione: def.descrizione, comeSiGioca: regole, controllo: def.controllo },
     };
     app.net.send({ t: 'view', to: '*', v });
     if (!ruoli) return;
@@ -171,7 +175,7 @@ export function creaPartita({ def, giocatori, app, etichettaTorneo = '', moltipl
           <p class="intro-desc">${esc(def.descrizione)}</p>
           <div class="intro-controllo">${ctrl.emoji} ${esc(ctrl.nome)}</div>
           ${ruoli ? '<div class="intro-ruoli"></div>' : ''}
-          <ol class="intro-regole">${def.comeSiGioca.map((r) => `<li>${esc(r)}</li>`).join('')}</ol>
+          <ol class="intro-regole">${regole.map((r) => `<li>${esc(r)}</li>`).join('')}</ol>
           <div class="intro-pronti"></div>
           <div class="intro-foot">
             <span class="intro-stato"></span>
@@ -216,8 +220,7 @@ export function creaPartita({ def, giocatori, app, etichettaTorneo = '', moltipl
     }
     const umani = umaniAttivi();
     const ok = umani.filter((p) => pronti.has(p.id)).length;
-    const resto = Math.max(0, Math.ceil(ATTESA_INTRO - tFase));
-    domIntro.querySelector('.intro-stato').textContent = `Pronti: ${ok}/${umani.length} · si parte tra ${resto} s`;
+    domIntro.querySelector('.intro-stato').textContent = `Pronti: ${ok}/${umani.length}`;
   }
 
   // -------------------------------------------------------------------------
@@ -378,7 +381,7 @@ export function creaPartita({ def, giocatori, app, etichettaTorneo = '', moltipl
         aggiornaPronti();
         const umani = umaniAttivi();
         const tutti = umani.every((p) => pronti.has(p.id));
-        if ((tutti && tFase > 1.2) || tFase > ATTESA_INTRO) avviaConto();
+        if (tutti && tFase > 1.2) avviaConto();
       } else if (fase === 'conto') {
         const prima = Math.floor(tFase / 0.8 - dt / 0.8);
         const ora = Math.floor(tFase / 0.8);

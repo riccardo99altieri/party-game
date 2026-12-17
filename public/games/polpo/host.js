@@ -1,20 +1,18 @@
 // Il Polpo: uno (o due) contro tutti. I pesci attraversano il fondale da sinistra a
-// destra in 60 secondi; il Polpo, dalla sua tana in basso, mira un punto sullo schermo e
-// usa i suoi poteri. Ogni potere si vede arrivare (preavviso), quindi si può schivare.
-// Regole pure (ruoli, forza del Polpo, fondale, punti) in regole.js.
+// destra; il Polpo, dalla sua tana in basso, mira un punto sullo schermo e lancia il
+// Tentacolo. Il preavviso si vede sulla TV, quindi chi guarda in tempo può schivare.
+// Regole pure (ruoli, bolle, fondale, punti) in regole.js.
 
-import { TAU, clamp, lerp, shade, fmtNum, dir8, ease } from '../../shared/util.js';
+import { TAU, clamp, lerp, shade, dir8, ease } from '../../shared/util.js';
 import {
   DURATA,
   ARENA,
   LUNGHEZZA,
-  POTERI,
-  ORDINE_POTERI,
+  TENTACOLO,
   EFFETTI,
   configPolpo,
   scegliRuoli,
   generaFondale,
-  riparato,
   punteggi,
   suMappa,
   daMappa,
@@ -23,8 +21,7 @@ import { creaPercorso } from './percorso.js';
 
 // Velocità di nuoto (px/s) per numero di giocatori: la manopola dell'equilibrio
 // (misure in test/bench/polpo.mjs).
-// (indice = numero di giocatori; la forza del Polpo cambia a 7, 10 e 13 giocatori)
-const VELOCITA = [0, 64, 64, 64, 66, 58, 48, 60, 60, 60, 54, 54, 54, 62, 62, 62, 62];
+const VELOCITA = [0, 82, 82, 82, 70, 82, 65, 62, 58, 56, 68, 66, 64, 62, 60, 59, 58];
 export function velocita(n) {
   return VELOCITA[clamp(n, 1, 16)];
 }
@@ -39,10 +36,10 @@ export default {
   colore: '#8b5cf6',
   descrizione: 'Uno contro tutti: i pesci scappano, il Polpo li acchiappa!',
   comeSiGioca: [
-    '🐟 Pesci: arrivate a destra entro 60 secondi, occhio al mirino!',
-    '🐙 Il Polpo guarda la TV, mira col dito e usa i suoi poteri',
+    `🐟 Pesci: nuotate a destra col joystick entro ${DURATA} secondi, occhio al mirino!`,
+    '🐙 Polpo: guarda la TV, mira sulla mappa e lancia il Tentacolo',
     '🫧 Ogni tentacolo ruba una bolla: senza bolle sei catturato',
-    '🪸 Corallo = 1 punto (ma ti ferma). 🌊 Marea: nasconditi dietro uno scoglio',
+    '🪸 Corallo = +1 punto, ma ti ferma 1 secondo!',
   ],
   controllo: 'ruoli',
   // Chi fa il Polpo (vedi regole.js): info = { punti, storico }.
@@ -55,9 +52,8 @@ export default {
       titolo: 'IL POLPO',
       regole: [
         'Guarda la TV: trascina il dito sulla mappa per muovere il mirino',
-        'Tocca un potere mentre tieni il mirino, oppure tocca il potere e poi il punto',
-        'Ogni potere costa energia; la Marea si usa una volta sola',
-        'Ogni tentacolo ruba una bolla al pesce: senza bolle è catturato!',
+        'Premi TENTACOLO per colpire dove stai mirando (si ricarica ogni 2,4 secondi)',
+        'Ogni tentacolo ruba una bolla e blocca i pesci presi: senza bolle sono catturati!',
         'Più pesci fermi (catturati o in ritardo), più sali in classifica!',
       ],
     },
@@ -66,11 +62,10 @@ export default {
       nome: 'Pesce',
       titolo: 'UN PESCE',
       regole: [
-        'Nuota verso destra col joystick e arriva al traguardo entro 60 secondi',
-        'SCATTO: velocità doppia per 2 secondi (poi si ricarica)',
-        'Guarda la TV: dove mira il Polpo arriva l’attacco, scappa in tempo!',
-        'Le bolle 🫧 sopra il tuo pesce: ogni tentacolo te ne ruba una, senza bolle sei catturato',
-        'Un corallo vale 1 punto ma ti ferma 1 secondo. Con la Marea, nasconditi dietro uno scoglio',
+        `Nuota verso destra col joystick e arriva al traguardo entro ${DURATA} secondi`,
+        'Guarda la TV: dove mira il Polpo arriva il tentacolo, schiva in tempo!',
+        'Le bolle 🫧 sopra il tuo pesce: ogni colpo te ne ruba una, senza bolle sei catturato',
+        'I coralli 🪸 valgono +1 punto ma ti fermano 1 secondo!',
       ],
     },
   },
@@ -94,11 +89,7 @@ function crea(ctx) {
   let finito = false;
   let fineTra = -1;
   let esito = null;
-  let marea = null; // { t, o } durante il preavviso
-  let onda = -1; // animazione dell'onda dopo la Marea
-  let mareaUsata = false;
   const attacchi = []; // preavvisi in corso
-  const meduse = []; // trappole attive
   const tentacoli = []; // tentacoli che si ritirano dopo un colpo a vuoto
   const bolle = Array.from({ length: 40 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 20 + Math.random() * 40, r: 2 + Math.random() * 5 }));
 
@@ -126,15 +117,10 @@ function crea(ctx) {
       presa: 0,
       presaDa: null,
       immune: 0,
-      lento: 0,
-      invertito: 0,
-      scatto: 0,
-      cdScatto: 0,
       corallo: 0,
       coralli: 0,
-      volo: null,
       arrivato: false,
-      catturato: null, // { o, t } quando il Polpo lo porta nella tana
+      catturato: null, // { o, t, x, y } quando il Polpo lo porta nella tana
       bolle: cfg.bolle,
       tArrivo: 0,
       parcheggio: null,
@@ -155,9 +141,7 @@ function crea(ctx) {
     tana: tane[i],
     mx: tane[i],
     my: (ARENA.y0 + ARENA.y1) / 2,
-    energia: cfg.energiaMax,
-    tRic: 0,
-    cd: Object.fromEntries(ORDINE_POTERI.map((k) => [k, 0])),
+    cd: 0,
     piega: 0,
     braccio: 0,
     ia: null,
@@ -197,8 +181,6 @@ function crea(ctx) {
       catturato: !!q.catturato,
       bolle: q.bolle,
       coralli: q.coralli,
-      durataScatto: EFFETTI.scatto,
-      cdScatto: EFFETTI.cdScatto,
       resta: Math.max(0, DURATA - t),
       polpi: nomiPolpi,
       finito,
@@ -215,15 +197,8 @@ function crea(ctx) {
     const altro = polpi.find((x) => x !== o);
     ctx.vista(o.id, {
       ruolo: 'polpo',
-      energia: o.energia,
-      max: cfg.energiaMax,
-      ricarica: cfg.ricarica,
-      tRic: o.tRic,
-      cd: { ...o.cd },
-      mareaUsata: mareaUsata || !!marea,
-      meduse: meduse.map((m) => suMappa(m.x, m.y)),
-      maxMeduse: cfg.maxMeduse,
-      presi: cfg.presiTentacolo,
+      cd: o.cd,
+      cdMax: TENTACOLO.cd,
       compagno: altro ? altro.p.nome : null,
       mappa: mappaTelefono,
       mira: suMappa(o.mx, o.my),
@@ -239,138 +214,54 @@ function crea(ctx) {
   const avvisa = (q, ev, extra = {}) => ctx.invia(q.id, { ev, ...extra });
 
   // ---------------------------------------------------------------------------
-  // Poteri del Polpo
+  // Tentacolo del Polpo
 
-  const corsiaDi = (y) => {
-    let best = 0;
-    let bd = Infinity;
-    listaCorsie.forEach((c, i) => {
-      const d = y < c.y0 ? c.y0 - y : y > c.y1 ? y - c.y1 : 0;
-      if (d < bd) {
-        bd = d;
-        best = i;
-      }
-    });
-    return best;
-  };
+  const raggioColpo = () => TENTACOLO.raggio * S;
 
-  function lancia(o, tipo, px, py) {
-    const P = POTERI[tipo];
-    if (!P || finito || o.energia < P.costo || o.cd[tipo] > 0) return false;
-    if (P.unaVolta && (mareaUsata || marea)) return false;
-    o.energia -= P.costo;
-    o.cd[tipo] = P.cd;
+  function lancia(o, px, py) {
+    if (finito || o.cd > 0) return false;
+    o.cd = TENTACOLO.cd;
     o.braccio = 0.45;
-    if (tipo === 'marea') {
-      mareaUsata = true;
-      marea = { t: 0, o };
-      sfx.rullo(P.tell);
-      fx.lampo('rgba(40,120,255,0.35)', 0.4);
-      for (const q of pesci) if (inGioco(q)) avvisa(q, 'marea', { dur: P.tell });
-    } else {
-      let x = clamp(px ?? o.mx, ARENA.partenza - 90, ARENA.traguardo + 60);
-      let y = clamp(py ?? o.my, ARENA.y0, ARENA.y1);
-      if (tipo === 'medusa') {
-        // la medusa si posa dentro una corsia, non sul muro
-        const c = listaCorsie[corsiaDi(y)];
-        y = clamp(y, c.y0 + 30 * S, c.y1 - 30 * S);
-      }
-      attacchi.push({ tipo, o, x, y, t: 0, tell: P.tell });
-      sfx.tic();
-    }
-    polpi.forEach(vistaPolpo);
+    const x = clamp(px ?? o.mx, ARENA.partenza - 90, ARENA.traguardo + 60);
+    const y = clamp(py ?? o.my, ARENA.y0, ARENA.y1);
+    attacchi.push({ o, x, y, t: 0, tell: TENTACOLO.tell });
+    sfx.tic();
+    vistaPolpo(o);
     return true;
   }
 
-  // il tentacolo potenziato afferra due pesci vicini: per questo è un po' più largo
-  const raggioColpo = (tipo) => (POTERI[tipo].raggio || 60) * S * (tipo === 'tentacolo' && cfg.presiTentacolo > 1 ? 1.35 : 1);
-
   function vicini(a, raggio) {
     return pesci
-      .filter((q) => inGioco(q) && !q.volo && Math.hypot(q.x - a.x, q.y - a.y) < raggio + RP * 0.35)
+      .filter((q) => inGioco(q) && Math.hypot(q.x - a.x, q.y - a.y) < raggio + RP * 0.35)
       .sort((p1, p2) => Math.hypot(p1.x - a.x, p1.y - a.y) - Math.hypot(p2.x - a.x, p2.y - a.y));
   }
 
-  function spingi(q, frazione) {
-    if (q.presa > 0) q.immune = EFFETTI.immune;
-    q.presa = 0;
-    q.presaDa = null;
-    q.corallo = 0;
-    q.vx = 0;
-    q.vy = 0;
-    q.volo = { da: q.x, a: Math.max(ARENA.partenza - 60, q.x - frazione * LUNGHEZZA), t: 0, dur: 0.45 };
-    avvisa(q, 'spinta');
-  }
-
   function risolvi(a) {
-    const P = POTERI[a.tipo];
-    const R = raggioColpo(a.tipo);
-    if (a.tipo === 'tentacolo') {
-      const presi = vicini(a, R)
-        .filter((q) => q.immune <= 0 && q.presa <= 0)
-        .slice(0, cfg.presiTentacolo);
-      for (const q of presi) {
-        q.bolle--;
-        q.corallo = 0;
-        q.vx = 0;
-        q.vy = 0;
-        q.lampo = 0.3;
-        fx.particelle(q.x, q.y - 30 * S, { n: 10, colori: ['#e6f7ff', '#9fe0ff'], vel: 160, grav: -120, vita: 0.6, dim: 7 });
-        if (q.bolle <= 0) {
-          cattura(q, a.o);
-          continue;
-        }
-        q.presa = EFFETTI.presa;
-        q.presaDa = a.o;
-        avvisa(q, 'presa', { dur: EFFETTI.presa, bolle: q.bolle });
-        fx.testo(q.x, q.y - 40 * S, q.bolle === 1 ? 'Ultima bolla!' : 'Preso!', { colore: '#ff4d8d', dim: 38 });
-        vistaPesce(q);
+    const R = raggioColpo();
+    const presi = vicini(a, R).filter((q) => q.immune <= 0 && q.presa <= 0);
+    for (const q of presi) {
+      q.bolle--;
+      q.corallo = 0;
+      q.vx = 0;
+      q.vy = 0;
+      q.lampo = 0.3;
+      fx.particelle(q.x, q.y - 30 * S, { n: 10, colori: ['#e6f7ff', '#9fe0ff'], vel: 160, grav: -120, vita: 0.6, dim: 7 });
+      if (q.bolle <= 0) {
+        cattura(q, a.o);
+        continue;
       }
-      if (presi.length) {
-        sfx.colpo(0.7);
-        sfx.splash();
-      } else {
-        tentacoli.push({ o: a.o, x: a.x, y: a.y, t: 0 });
-        fx.testo(a.x, a.y - 30, 'Mancato!', { colore: '#cfe8ff', dim: 30 });
-      }
-    } else if (a.tipo === 'spinta') {
-      const q = vicini(a, R)[0];
-      fx.anello(a.x, a.y, { r: 20, max: R * 1.6, colore: '#bfe9ff', lw: 10, vita: 0.4 });
-      sfx.whoosh();
-      if (q) {
-        spingi(q, EFFETTI.spinta);
-        fx.testo(q.x, q.y - 40 * S, 'Via!', { colore: '#bfe9ff', dim: 38 });
-      }
-    } else if (a.tipo === 'inversione') {
-      const q = vicini(a, R)[0];
-      fx.particelle(a.x, a.y, { n: 18, colori: ['#2b1846', '#5b2a86', '#1b1030'], vel: 200, grav: -40, vita: 0.8, dim: 14 });
-      if (q) {
-        q.invertito = EFFETTI.invertito;
-        avvisa(q, 'invertito', { dur: EFFETTI.invertito });
-        sfx.zap();
-        fx.testo(q.x, q.y - 40 * S, 'Al contrario!', { colore: '#c9a7ff', dim: 34 });
-      }
-    } else if (a.tipo === 'medusa') {
-      if (meduse.length >= cfg.maxMeduse) meduse.shift();
-      meduse.push({ x: a.x, y: a.y, o: a.o, t: 0 });
-      aggiornaStrade();
-      sfx.pop();
-      polpi.forEach(vistaPolpo);
+      q.presa = EFFETTI.presa;
+      q.presaDa = a.o;
+      avvisa(q, 'presa', { dur: EFFETTI.presa, bolle: q.bolle });
+      fx.testo(q.x, q.y - 40 * S, q.bolle === 1 ? 'Ultima bolla!' : 'Preso!', { colore: '#ff4d8d', dim: 38 });
+      vistaPesce(q);
     }
-  }
-
-  function risolviMarea() {
-    fx.scuoti(12);
-    sfx.boom();
-    sfx.whoosh();
-    onda = 0;
-    for (const q of pesci) {
-      if (!inGioco(q)) continue;
-      const scogliCorsia = scogli.filter((s) => s.corsia === q.corsia);
-      if (!q.volo && riparato(q.x, q.y, scogliCorsia, S)) {
-        fx.testo(q.x, q.y - 40 * S, 'Al riparo!', { colore: '#4cd97b', dim: 32 });
-        avvisa(q, 'riparato');
-      } else spingi(q, EFFETTI.marea);
+    if (presi.length) {
+      sfx.colpo(0.7);
+      sfx.splash();
+    } else {
+      tentacoli.push({ o: a.o, x: a.x, y: a.y, t: 0 });
+      fx.testo(a.x, a.y - 30, 'Mancato!', { colore: '#cfe8ff', dim: 30 });
     }
   }
 
@@ -400,8 +291,6 @@ function crea(ctx) {
     q.catturato = { o, t: 0, x: q.x, y: q.y };
     q.presa = 0;
     q.presaDa = null;
-    q.volo = null;
-    q.scatto = 0;
     sfx.colpo(1);
     sfx.fallimento();
     fx.scuoti(8);
@@ -414,9 +303,6 @@ function crea(ctx) {
     q.arrivato = true;
     q.tArrivo = t;
     q.presa = 0;
-    q.lento = 0;
-    q.invertito = 0;
-    q.scatto = 0;
     const gia = pesci.filter((x) => x.arrivato).length;
     const c = listaCorsie[q.corsia];
     q.parcheggio = { x: ARENA.traguardo + 45 + (gia % 3) * 34 * S, y: clamp(q.y, c.y0 + RP, c.y1 - RP) };
@@ -453,39 +339,17 @@ function crea(ctx) {
         q.immune = EFFETTI.immune;
       }
     } else q.immune = Math.max(0, q.immune - dt);
-    q.lento = Math.max(0, q.lento - dt);
-    q.invertito = Math.max(0, q.invertito - dt);
-    if (q.scatto > 0) {
-      q.scatto -= dt;
-      if (q.scatto <= 0) {
-        q.scatto = 0;
-        q.cdScatto = EFFETTI.cdScatto;
-      }
-    } else q.cdScatto = Math.max(0, q.cdScatto - dt);
     if (q.corallo > 0) q.corallo = Math.max(0, q.corallo - dt);
-    if (q.volo) {
-      q.volo.t += dt;
-      const k = ease.outCubic(Math.min(1, q.volo.t / q.volo.dur));
-      q.x = lerp(q.volo.da, q.volo.a, k);
-      if (q.volo.t >= q.volo.dur) {
-        q.volo = null;
-        spingiFuoriDagliScogli(q);
-      }
-      return;
-    }
+
     let dx = q.jx;
     let dy = q.jy;
-    if (q.invertito > 0) {
-      dx = -dx;
-      dy = -dy;
-    }
     const m = Math.hypot(dx, dy);
     if (m) {
       dx /= m;
       dy /= m;
     }
     const fermo = q.presa > 0 || q.corallo > 0;
-    const vel = fermo ? 0 : V * (q.scatto > 0 ? 2 : 1) * (q.lento > 0 ? EFFETTI.rallenta : 1);
+    const vel = fermo ? 0 : V;
     const k = Math.min(1, dt * 9);
     q.vx += (dx * vel - q.vx) * k;
     q.vy += (dy * vel - q.vy) * k;
@@ -531,10 +395,10 @@ function crea(ctx) {
   function separaPesci() {
     for (let i = 0; i < pesci.length; i++) {
       const a = pesci[i];
-      if (!inGioco(a) || a.volo) continue;
+      if (!inGioco(a)) continue;
       for (let j = i + 1; j < pesci.length; j++) {
         const b = pesci[j];
-        if (!inGioco(b) || b.volo || b.corsia !== a.corsia) continue;
+        if (!inGioco(b) || b.corsia !== a.corsia) continue;
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const d = Math.hypot(dx, dy);
@@ -576,124 +440,93 @@ function crea(ctx) {
   }
 
   // ---------------------------------------------------------------------------
-  // CPU dei pesci: nuota verso il traguardo aggirando scogli (e meduse), scappa dai
-  // preavvisi che nota, si ripara dalla Marea, prende coralli secondo il carattere.
-  // Vede solo la TV: posizioni, preavvisi, mirino ed energia del Polpo.
+  // CPU dei pesci: nuota verso il traguardo aggirando scogli, schiva i preavvisi
+  // del tentacolo e il mirino, prende coralli secondo livello e carattere.
+  // Vede solo la TV: posizioni, preavvisi, mirino e ricarica del Polpo.
 
   function nuovaIaPesce(q) {
     const cpu = ctx.cpu(q.id);
     return {
       cpu,
-      passo: cpu.per(0.3, 0.22, 0.15),
+      passo: cpu.per(0.32, 0.22, 0.14),
       tDecidi: 0,
-      tInvio: 0,
       rotta: [1, 0],
       fuga: null, // { dx, dy, fino }
-      visti: new Map(), // attacco -> { vede, quando }
-      marea: null, // { vede, quando, meta }
+      visti: new Map(), // attacco -> { vede, quando, fatto }
       zig: 1,
       tZig: 0,
       bersaglio: null, // corallo inseguito
       mirato: null, // il mirino del Polpo è addosso: { o, vede, quando }
       coralliValutati: new WeakSet(),
-      adatta: -1,
-      fineInv: -1,
-      eraInvertito: false,
-      scattoCasuale: cpu.per(0.25, 0, 0),
-      attenzione: cpu.per(0.3, 0.7, 0.95),
-      riparo: cpu.per(0.2, 0.55, 0.9),
-      evitaMeduse: cpu.per(0.5, 0.85, 1),
-      sbaglia: cpu.per(0.14, 0.03, 0),
-      // il principiante ogni tanto si distrae (guarda il telefono) e si ferma un attimo
-      distrazione: cpu.per(0.1, 0.02, 0),
+      attenzione: cpu.per(0.22, 0.72, 0.96),
+      sbaglia: cpu.per(0.22, 0.03, 0),
+      distrazione: cpu.per(0.18, 0.02, 0),
       distratto: 0,
-      tempoAdatta: () => cpu.per(cpu.num(1.5, 2.5), cpu.num(0.8, 1.3), cpu.num(0.4, 0.7)),
     };
   }
 
-  // Strade verso il traguardo (vedi percorso.js): una che ignora le meduse, una che le
-  // evita e una "furba" che evita anche le controcorrenti (per il Difficile).
-  const strade = { base: creaPercorso(fondale, { raggio: RP }) };
-  function aggiornaStrade() {
-    const opz = { raggio: RP, meduse, rMedusa: (POTERI.medusa.raggio + 26) * S + 12 };
-    strade.meduse = meduse.length ? creaPercorso(fondale, opz) : strade.base;
-    strade.furba = creaPercorso(fondale, { ...opz, furbo: true });
-  }
-  aggiornaStrade();
+  // Strade verso il traguardo (vedi percorso.js): base e furba (evita controcorrenti).
+  const strade = {
+    base: creaPercorso(fondale, { raggio: RP }),
+    furba: creaPercorso(fondale, { raggio: RP, furbo: true }),
+  };
 
   function minacciaVicina(q, a) {
-    const R = raggioColpo(a.tipo);
-    return Math.hypot(q.x - a.x, q.y - a.y) < R + RP + 18 * S;
+    return Math.hypot(q.x - a.x, q.y - a.y) < raggioColpo() + RP + 18 * S;
   }
 
-  function energiaPolpi() {
-    return polpi.reduce((m, o) => Math.max(m, o.energia), 0);
+  function sceltaFuga(q, a, strada) {
+    let ex = q.x - a.x;
+    let ey = q.y - a.y;
+    const d = Math.hypot(ex, ey);
+    if (d < 6) {
+      const L = listaCorsie[q.corsia];
+      ex = 0.6;
+      ey = q.y < (L.y0 + L.y1) / 2 ? 1 : -1;
+    }
+    const base = [ex / (d || 1) + 0.5, ey / (d || 1)];
+    if (q.ia.cpu.livello < 2) return base;
+    // Il Difficile sceglie la direzione libera che allontana di più dal colpo senza sbattere
+    let best = base;
+    let bestScore = -Infinity;
+    for (const [ux, uy] of [[1, 0], [1, 1], [1, -1], [0, 1], [0, -1], [-1, 1], [-1, -1], [-1, 0]]) {
+      const m = Math.hypot(ux, uy);
+      const nx = q.x + (ux / m) * 52 * S;
+      const ny = q.y + (uy / m) * 52 * S;
+      if (!strada.dritto(q.x, q.y, nx, ny)) continue;
+      const score = Math.hypot(nx - a.x, ny - a.y) + ux * 4 * S;
+      if (score > bestScore) {
+        bestScore = score;
+        best = [ux, uy];
+      }
+    }
+    return best;
   }
 
   function botPesce(q, dt) {
     if (!inGioco(q) || finito) return;
     const ia = q.ia || (q.ia = nuovaIaPesce(q));
     const { cpu } = ia;
-    // preavvisi: ognuno viene notato (o no) una volta, dopo il tempo di reazione
+    // preavvisi del tentacolo: ognuno viene notato (o no) dopo il tempo di reazione
     for (const a of attacchi) {
-      if (!ia.visti.has(a)) ia.visti.set(a, { vede: cpu.prob(ia.attenzione), quando: t + cpu.reazione() });
+      if (!ia.visti.has(a)) ia.visti.set(a, { vede: cpu.prob(ia.attenzione), quando: t + cpu.reazione(cpu.per(1.15, 1, 0.8)) });
       const v = ia.visti.get(a);
       if (!v.vede || t < v.quando || v.fatto || !minacciaVicina(q, a)) continue;
       v.fatto = true;
-      let ex = q.x - a.x;
-      let ey = q.y - a.y;
-      const d = Math.hypot(ex, ey);
-      if (d < 6) {
-        const L = listaCorsie[q.corsia];
-        ex = 0.6;
-        ey = q.y < (L.y0 + L.y1) / 2 ? 1 : -1;
-      }
-      // meglio scappare anche un po' in avanti
-      ex = ex / (d || 1) + 0.5;
-      ey = ey / (d || 1);
+      const [fx0, fy0] = sceltaFuga(q, a, strade.base);
       const resta = a.tell - a.t;
-      const R = raggioColpo(a.tipo) + RP + 18 * S - d;
-      const serve = R / V > resta;
-      const scatta = q.cdScatto <= 0 && q.scatto <= 0 && (cpu.livello === 2 ? serve : cpu.prob(cpu.per(0.3, 0.5, 0)));
-      if (scatta) botScatto(q);
-      ia.fuga = { dx: ex, dy: ey, fino: t + resta + 0.15 };
+      ia.fuga = { dx: fx0, dy: fy0, fino: t + resta + 0.15 };
+      ia.tDecidi = t;
       ia.bersaglio = null;
     }
     for (const a of ia.visti.keys()) if (!attacchi.includes(a)) ia.visti.delete(a);
-    // Marea: riparo dietro uno scoglio
-    if (marea && !ia.marea) ia.marea = { vede: cpu.prob(ia.riparo), quando: t + cpu.reazione(1.2) };
-    if (!marea) ia.marea = null;
-    if (ia.marea && ia.marea.vede && t >= ia.marea.quando && !ia.marea.meta) {
-      const resta = POTERI.marea.tell - marea.t;
-      let meta = null;
-      let md = Infinity;
-      for (const s of scogli) {
-        if (s.corsia !== q.corsia) continue;
-        const mx = s.x - s.r - 40 * S;
-        const d = Math.hypot(mx - q.x, s.y - q.y);
-        const vel = V * (q.cdScatto <= 0 ? 1.6 : 1);
-        if (d / vel < resta - 0.15 && d < md && strade.base.dritto(q.x, q.y, mx, s.y)) {
-          md = d;
-          meta = { x: mx, y: s.y };
-        }
-      }
-      ia.marea.meta = meta || { nessuna: true };
-      if (meta && md / V > resta - 0.3 && q.cdScatto <= 0 && q.scatto <= 0 && cpu.livello) botScatto(q);
-    }
-    // il mirino del Polpo: ci si accorge (o no) quando arriva vicino
-    const mirino = polpi.find((o) => Math.hypot(o.mx - q.x, o.my - q.y) < 150 * S);
+
+    // mirino del Polpo: chi lo nota vicino fa zig-zag
+    const mirino = polpi.find((o) => Math.hypot(o.mx - q.x, o.my - q.y) < cpu.per(110, 145, 220) * S);
     if (!mirino) ia.mirato = null;
     else if (!ia.mirato) {
-      ia.mirato = { o: mirino, vede: cpu.prob(cpu.per(0.05, 0.45, 0.95)), quando: t + cpu.reazione(), da: t, scattato: false };
-    } else if (ia.mirato.vede && !ia.mirato.scattato && t >= ia.mirato.quando && q.cdScatto <= 0 && q.scatto <= 0) {
-      // col mirino addosso (e l'ultima bolla, o da un po') il Difficile scatta via; il Normale a volte
-      if ((q.bolle <= 1 || t - ia.mirato.da > 0.8) && cpu.prob(cpu.per(0, 0.35, 0.9))) botScatto(q);
-      ia.mirato.scattato = true;
+      ia.mirato = { o: mirino, vede: cpu.prob(cpu.per(0.05, 0.45, 0.96)), quando: t + cpu.reazione(cpu.per(1.2, 1, 0.75)) };
     }
-    // inversione dei comandi: ci vuole un po' a capirla (e a smettere di correggere)
-    if (q.invertito > 0 && !ia.eraInvertito) ia.adatta = t + ia.tempoAdatta();
-    if (q.invertito <= 0 && ia.eraInvertito) ia.fineInv = t + cpu.reazione();
-    ia.eraInvertito = q.invertito > 0;
 
     if (t < ia.distratto) {
       if (q.jx || q.jy) input(q.id, { j: [0, 0] });
@@ -707,43 +540,42 @@ function crea(ctx) {
       }
       let d;
       if (ia.fuga && t < ia.fuga.fino) d = [ia.fuga.dx, ia.fuga.dy];
-      else if (ia.marea && ia.marea.meta && !ia.marea.meta.nessuna) {
-        const m = ia.marea.meta;
-        d = Math.hypot(m.x - q.x, m.y - q.y) < 12 ? [0, 0] : [m.x - q.x, m.y - q.y];
-      } else {
+      else {
         ia.fuga = null;
-        // coralli (spingi la fortuna)
+        // coralli: +1 punto, ma fermano 1 secondo
         for (const c of coralli) {
           if (!c.attivo || c.corsia !== q.corsia || ia.coralliValutati.has(c)) continue;
           const dc = Math.hypot(c.x - q.x, c.y - q.y);
-          const avanti = c.x > q.x - 60;
+          const avanti = c.x > q.x - 50;
           let voglia = 0;
-          if (cpu.livello === 0 && dc < 300) voglia = 0.35;
-          else if (cpu.livello === 1 && dc < 230 && avanti) voglia = 0.5;
-          else if (cpu.livello === 2 && dc < 330 && avanti && q.bolle > 1) {
-            const sguardoLontano = polpi.every((o) => Math.hypot(o.mx - c.x, o.my - c.y) > 320);
-            const tempo = (ARENA.traguardo - q.x) / V + 10 < DURATA - t;
-            voglia = tempo && (energiaPolpi() <= 1 || sguardoLontano) ? 0.9 : 0;
+          if (cpu.livello === 0 && dc < 260) voglia = 0.25;
+          else if (cpu.livello === 1 && dc < 220 && avanti) voglia = 0.5;
+          else if (cpu.livello === 2 && dc < 310 && avanti && q.bolle > 1) {
+            const polpiOccupati = polpi.every((o) => o.cd > 0.45 || Math.hypot(o.mx - c.x, o.my - c.y) > 220 * S);
+            const tempo = (ARENA.traguardo - q.x) / V + 4 < DURATA - t;
+            voglia = tempo && polpiOccupati ? 0.95 : 0;
           }
-          if (voglia === 0 && dc > 430) continue;
+          if (voglia === 0 && dc > 400) continue;
           ia.coralliValutati.add(c);
           if (cpu.prob(voglia)) ia.bersaglio = c;
         }
         if (ia.bersaglio && !ia.bersaglio.attivo) ia.bersaglio = null;
-        let strada = cpu.livello === 2 ? strade.furba : cpu.prob(ia.evitaMeduse) ? strade.meduse : strade.base;
-        if (strada.strada(q.x, q.y) === Infinity) strada = strade.base;
+        if (ia.bersaglio && cpu.livello === 2 && polpi.some((o) => Math.hypot(o.mx - q.x, o.my - q.y) < 180 * S && o.cd < 1.2)) {
+          ia.bersaglio = null;
+        }
+        const strada = cpu.livello === 2 ? strade.furba : strade.base;
         d = strada.direzione(q.x, q.y);
         if (ia.bersaglio) {
           const c = ia.bersaglio;
           if (strada.dritto(q.x, q.y, c.x, c.y)) d = [c.x - q.x, c.y - q.y];
           else ia.bersaglio = null;
         }
-        // il mirino del Polpo addosso: chi se ne accorge cambia direzione (zig-zag)
+        // zig-zag se il mirino è addosso
         if (ia.mirato && ia.mirato.vede && t >= ia.mirato.quando && !ia.bersaglio) {
           if (t >= ia.tZig) {
             const o = ia.mirato.o;
-            ia.zig = Math.abs(o.my - q.y) > 10 * S && cpu.prob(0.7) ? Math.sign(q.y - o.my) : -ia.zig;
-            ia.tZig = t + cpu.per(0.6, cpu.num(0.4, 0.65), cpu.num(0.25, 0.45));
+            ia.zig = Math.abs(o.my - q.y) > 10 * S && cpu.prob(0.75) ? Math.sign(q.y - o.my) : -ia.zig;
+            ia.tZig = t + cpu.per(0.6, cpu.num(0.4, 0.65), cpu.num(0.25, 0.42));
           }
           const zx = d[0] >= 0 ? 1 : -1;
           if (strade.base.dritto(q.x, q.y, q.x + zx * 28 * S, q.y + ia.zig * 28 * S)) d = [zx, ia.zig];
@@ -751,48 +583,29 @@ function crea(ctx) {
         if (cpu.prob(ia.sbaglia)) d = [cpu.num(-1, 1), cpu.num(-1, 1)];
       }
       ia.rotta = dir8(d[0], d[1], 0.01);
-      // scatto (come le persone, lo si usa spesso): il Facile a caso, il Normale appena può
-      // quando va avanti, il Difficile lo tiene per schivare se il Polpo lo guarda e ha energia
-      if (q.cdScatto <= 0 && q.scatto <= 0 && ia.rotta[0] > 0 && !ia.fuga) {
-        const aSecco = energiaPolpi() <= 1;
-        const guardato = polpi.some((o) => Math.hypot(o.mx - q.x, o.my - q.y) < 380);
-        const voglia = cpu.livello === 2 ? (aSecco || !guardato || DURATA - t < 12 ? 0.8 : 0) : cpu.livello === 1 ? 0.35 : ia.scattoCasuale;
-        if (cpu.prob(voglia)) botScatto(q);
-      }
     }
-    let [ux, uy] = ia.rotta;
-    const compensa = (q.invertito > 0 && ia.adatta >= 0 && t >= ia.adatta) || (q.invertito <= 0 && t < ia.fineInv);
-    if (compensa) {
-      ux = -ux;
-      uy = -uy;
-    }
+    const [ux, uy] = ia.rotta;
     if (ux !== q.jx || uy !== q.jy) input(q.id, { j: [ux, uy] });
   }
 
-  function botScatto(q) {
-    input(q.id, { s: 1 });
-  }
-
   // ---------------------------------------------------------------------------
-  // CPU del Polpo: muove il mirino come un dito (e così si tradisce), sceglie chi
-  // colpire (chi è avanti, chi è fermo su un corallo, chi ha appena usato lo scatto,
-  // chi è tenuto dal tentacolo), anticipa il movimento secondo il livello.
+  // CPU del Polpo: muove il mirino come un dito e lancia il Tentacolo appena
+  // pronto, mirando davanti ai pesci in base al livello.
 
   function nuovaIaPolpo(o) {
     const cpu = ctx.cpu(o.id);
     return {
       cpu,
-      passo: cpu.per(0.6, 0.5, 0.34),
-      tDecidi: cpu.pensa(0.8, 1.6),
-      piano: null, // { tipo, q, x, y, scade, pronto }
+      passo: cpu.per(0.55, 0.42, 0.28),
+      tDecidi: cpu.pensa(0.7, 1.3),
+      piano: null, // { q, anticipo, ex, ey, scade, pronto }
       visti: new Map(), // id -> { x, y, t, vx, vy }
-      presaVista: new Map(), // id -> t in cui l'ha visto afferrato
-      scattoVisto: new Map(), // id -> t in cui l'ha visto scattare
-      occhio: cpu.per(16, 10, 5),
-      anticipo: cpu.per(0, 0.25, 0.5),
-      mira: cpu.per(40, 32, 20),
-      vel: cpu.per(900, 1200, 1600),
-      tolleranza: cpu.per(55, 36, 22),
+      occhio: cpu.per(22, 12, 6),
+      anticipo: cpu.per(0.12, 0.45, 0.85),
+      mira: cpu.per(40, 30, 16),
+      vel: cpu.per(900, 1140, 1650),
+      tolleranza: cpu.per(48, 34, 20),
+      preMira: cpu.per(0.15, 0.52, 1.05),
       tInvio: 0,
       tUltimo: 0,
     };
@@ -816,104 +629,58 @@ function crea(ctx) {
         v.y = y;
         v.t = t;
       } else if (!v) ia.visti.set(q.id, { x, y, t, vx: 0, vy: 0 });
-      if (q.presa > 0 && !ia.presaVista.has(q.id)) ia.presaVista.set(q.id, t);
-      if (q.presa <= 0) ia.presaVista.delete(q.id);
-      if (q.scatto > 0) ia.scattoVisto.set(q.id, t);
     }
-  }
-
-  function puo(o, tipo, riserva = 0) {
-    const P = POTERI[tipo];
-    return o.cd[tipo] <= 0 && o.energia >= P.costo + riserva && !(P.unaVolta && (mareaUsata || marea));
   }
 
   function progresso(q) {
     return (q.x - ARENA.partenza) / LUNGHEZZA;
   }
 
-  // Quanto conviene inseguire un pesce: chi è "al limite" (con qualche ritardo in più non
-  // arriva in tempo), chi ha poche bolle (catturarlo lo toglie di mezzo), chi è fermo su un
-  // corallo. Il Normale stima a occhio e guarda anche chi è avanti; il Difficile stima
-  // meglio e punisce chi ha appena usato lo scatto (per un po' non può scappare).
-  function valore(ia, x) {
+  function valore(o, ia, x) {
     const { cpu } = ia;
-    const stima = (ARENA.traguardo - x.x) / (V * 1.1) + cpu.errore(cpu.per(0, 6, 2));
+    const stima = (ARENA.traguardo - x.x) / V + cpu.errore(cpu.per(0, 5, 1.5));
     const margine = DURATA - t - stima;
     if (margine < -3) return -Infinity;
-    let v = 1 / (1 + Math.max(0, margine) / 6) + progresso(x) * cpu.per(0, 0.6, 0.15) + cpu.num(0, 0.15);
-    if (x.corallo > 0) v += 0.3;
-    if (x.lento > 0) v += 0.15;
-    v += (cfg.bolle - x.bolle) * cpu.per(0, 0.1, 0.45);
-    if (cpu.livello === 2) {
-      const sc = ia.scattoVisto.get(x.id);
-      if (sc != null && t - sc < EFFETTI.scatto + EFFETTI.cdScatto - 0.5) v += 0.3;
-    }
+    const dist = Math.hypot(x.x - o.mx, x.y - o.my) / 1000;
+    let v =
+      1 / (1 + Math.max(0, margine) / 6) +
+      progresso(x) * cpu.per(0, 0.25, 0.2) -
+      dist * cpu.per(0.4, 0.35, 0.25) +
+      cpu.num(0, 0.15);
+    if (x.corallo > 0) v += cpu.per(0.1, 0.45, 0.85);
+    v += (cfg.bolle - x.bolle) * cpu.per(0, 0.25, 0.65);
     return v;
   }
 
-  // Il potere principale è il tentacolo (le catture tolgono pesci per sempre): si lancia
-  // appena è pronto. Spinta sul pesce tenuto (combo) o su chi sta per arrivare, medusa
-  // davanti ai primi, Marea verso la fine quando tanti pesci sono allo scoperto.
   function pianifica(o, ia) {
     const { cpu } = ia;
     const vivi = pesci.filter((q) => inGioco(q) && ia.visti.has(q.id));
     if (!vivi.length) return null;
-    const tardi = DURATA - t < 15;
-    // il Difficile, da metà partita, tiene da parte l'energia per la Marea
-    const riserva = cpu.livello === 2 && !mareaUsata && !marea && t > 28 && !tardi ? POTERI.marea.costo : 0;
-    if (puo(o, 'marea')) {
-      const esposti = vivi.filter((q) => progresso(q) > 0.3 && !riparato(q.x, q.y, scogli.filter((s) => s.corsia === q.corsia), S));
-      let voglia = 0;
-      if (cpu.livello === 0) voglia = t > 4 ? 0.12 : 0;
-      else if (cpu.livello === 1) voglia = t > 36 && esposti.length >= vivi.length / 2 ? 0.5 : 0;
-      else voglia = (t > 30 && esposti.length >= Math.max(2, vivi.length * 0.5)) || (tardi && esposti.some((q) => progresso(q) > 0.6)) ? 1 : 0;
-      if (cpu.prob(voglia)) return { tipo: 'marea', pronto: t + cpu.reazione(0.8) };
-    }
-    // Combo: un pesce tenuto dal tentacolo non può scappare dalla spinta
-    for (const q of vivi) {
-      const da = ia.presaVista.get(q.id);
-      if (da == null) continue;
-      const resta = EFFETTI.presa - (t - da);
-      if (resta > POTERI.spinta.tell + 0.25 && puo(o, 'spinta', riserva) && o.energia >= 3 && cpu.prob(cpu.per(0.25, 0.5, 0.9))) return { tipo: 'spinta', q, anticipo: 0 };
-    }
-    // Tentacolo sul pesce che conviene di più (tra quelli che si possono afferrare)
     const afferrabili = vivi.filter((x) => x.immune <= 0 && x.presa <= 0);
+    if (!afferrabili.length) return null;
     let q = null;
     if (cpu.livello === 0) {
-      const vicino = afferrabili.filter((x) => Math.hypot(x.x - o.mx, x.y - o.my) < 500);
-      q = vicino.length ? cpu.scegli(vicino) : afferrabili.length ? cpu.scegli(afferrabili) : null;
+      const vicino = afferrabili.filter((x) => Math.hypot(x.x - o.mx, x.y - o.my) < 480);
+      q = vicino.length ? cpu.scegli(vicino) : cpu.scegli(afferrabili);
     } else {
       let best = -Infinity;
       for (const x of afferrabili) {
-        const v = valore(ia, x);
+        const v = valore(o, ia, x);
         if (v > best) {
           best = v;
           q = x;
         }
       }
     }
-    if (q && puo(o, 'tentacolo', riserva)) return { tipo: 'tentacolo', q, anticipo: ia.anticipo };
-    // Mentre il tentacolo si ricarica: spinta su chi sta per arrivare, medusa davanti
-    const primo = vivi.reduce((m, x) => (x.x > m.x ? x : m));
-    const ricarica = o.cd.tentacolo > 0.8;
-    if (ricarica && progresso(primo) > 0.72 && puo(o, 'spinta', riserva + 1) && cpu.prob(cpu.per(0.3, 0.6, 0.9))) return { tipo: 'spinta', q: primo, anticipo: ia.anticipo };
-    if (ricarica && puo(o, 'medusa', riserva + 1) && meduse.length < cfg.maxMeduse && cpu.prob(cpu.per(0.15, 0.25, 0.35))) {
-      const bersaglio = cpu.livello === 0 ? cpu.scegli(vivi) : primo;
-      if (cpu.livello === 0) return { tipo: 'medusa', q: bersaglio, anticipo: 0 };
-      // il Difficile la mette sulla strada che il pesce dovrà fare; il Normale dritta davanti
-      const [x, y] = cpu.livello === 2 ? strade.base.avanti(bersaglio.x, bersaglio.y, V * 2.2) : [bersaglio.x + V * 1.8, bersaglio.y];
-      return { tipo: 'medusa', q: bersaglio, x, y, fisso: true };
-    }
-    if (cpu.livello === 0 && puo(o, 'inversione') && cpu.prob(0.15)) return { tipo: 'inversione', q: cpu.scegli(vivi), anticipo: 0 };
-    return null;
+    if (!q) return null;
+    return { q, anticipo: q.corallo > 0 ? 0 : ia.anticipo };
   }
 
-  function puntoDelPiano(o, ia) {
+  function puntoDelPiano(ia) {
     const pl = ia.piano;
-    if (pl.fisso) return [pl.x, pl.y];
     const v = ia.visti.get(pl.q.id);
     if (!v) return null;
-    const lead = pl.anticipo * (POTERI[pl.tipo].tell + 0.15);
+    const lead = pl.anticipo * (TENTACOLO.tell + 0.15);
     return [v.x + v.vx * lead + pl.ex, v.y + v.vy * lead + pl.ey];
   }
 
@@ -922,12 +689,13 @@ function crea(ctx) {
     const ia = o.ia || (o.ia = nuovaIaPolpo(o));
     const { cpu } = ia;
     osserva(ia);
-    if (ia.piano && (t > ia.piano.scade || (ia.piano.q && (!inGioco(ia.piano.q) || !ia.visti.has(ia.piano.q.id))))) ia.piano = null;
+    if (o.cd > ia.preMira) return;
+    if (ia.piano && (t > ia.piano.scade || !inGioco(ia.piano.q) || !ia.visti.has(ia.piano.q.id))) ia.piano = null;
     if (!ia.piano && t >= ia.tDecidi) {
       ia.tDecidi = t + ia.passo * cpu.num(0.8, 1.3);
       const pl = pianifica(o, ia);
       if (pl) {
-        pl.scade = t + 2.5;
+        pl.scade = t + 2.2;
         pl.ex = cpu.errore(ia.mira * S);
         pl.ey = cpu.errore(ia.mira * S);
         ia.piano = pl;
@@ -935,16 +703,8 @@ function crea(ctx) {
     }
     const pl = ia.piano;
     if (!pl) return;
-    if (pl.tipo === 'marea') {
-      if (t >= pl.pronto) {
-        input(o.id, { p: 'marea' });
-        ia.piano = null;
-      }
-      return;
-    }
-    const punto = puntoDelPiano(o, ia);
+    const punto = puntoDelPiano(ia);
     if (!punto) return (ia.piano = null);
-    // il mirino si muove come un dito, con la sua velocità (e il telefono lo manda ogni 40 ms)
     const dx = punto[0] - o.mx;
     const dy = punto[1] - o.my;
     const d = Math.hypot(dx, dy);
@@ -954,12 +714,12 @@ function crea(ctx) {
       ia.tInvio = t + 0.04;
       input(o.id, { m: suMappa(o.mx + (dx / d) * passo, o.my + (dy / d) * passo) });
     }
-    if (d < ia.tolleranza * S) {
-      if (pl.pronto == null) pl.pronto = t + cpu.reazione(0.45);
+    if (d < ia.tolleranza * S && o.cd <= 0) {
+      if (pl.pronto == null) pl.pronto = t + cpu.reazione(0.36);
       if (t >= pl.pronto) {
-        input(o.id, { p: pl.tipo });
+        input(o.id, { t: 1 });
         ia.piano = null;
-        ia.tDecidi = t + ia.passo * cpu.num(0.5, 1);
+        ia.tDecidi = t + ia.passo * cpu.num(0.4, 0.8);
       }
     }
   }
@@ -976,7 +736,7 @@ function crea(ctx) {
         const v = Number(d.m[1]);
         if (isFinite(u) && isFinite(v)) [g.mx, g.my] = daMappa(u, v);
       }
-      if (typeof d.p === 'string' && POTERI[d.p]) {
+      if (d.t || d.p === 'tentacolo') {
         let x;
         let y;
         if (Array.isArray(d.a) && isFinite(Number(d.a[0])) && isFinite(Number(d.a[1]))) {
@@ -984,7 +744,7 @@ function crea(ctx) {
           g.mx = x;
           g.my = y;
         }
-        lancia(g, d.p, x, y);
+        lancia(g, x, y);
       }
       return;
     }
@@ -992,11 +752,6 @@ function crea(ctx) {
       const x = Number(d.j[0]);
       const y = Number(d.j[1]);
       if (isFinite(x) && isFinite(y)) [g.jx, g.jy] = dir8(x, y);
-    }
-    if (d.s && inGioco(g) && g.scatto <= 0 && g.cdScatto <= 0 && g.presa <= 0 && !g.volo) {
-      g.scatto = EFFETTI.scatto;
-      sfx.whoosh();
-      avvisa(g, 'scatto', { dur: EFFETTI.scatto, cd: EFFETTI.cdScatto });
     }
   }
 
@@ -1171,15 +926,6 @@ function crea(ctx) {
       g.ellipse(s.x - s.r * 0.3, s.y - s.r * 0.35, s.r * 0.35, s.r * 0.2, -0.4, 0, TAU);
       g.fill();
     }
-    // durante la Marea: le zone riparate dietro gli scogli
-    if (marea) {
-      g.fillStyle = `rgba(76,217,123,${0.18 + 0.1 * Math.sin(t * 10)})`;
-      for (const s of scogli) {
-        g.beginPath();
-        g.roundRect(s.x - s.r - 95 * S, s.y - s.r * 0.85, 95 * S + s.r * 0.3, s.r * 1.7, 14);
-        g.fill();
-      }
-    }
   }
 
   function disegnaCorallo(g, c) {
@@ -1210,36 +956,6 @@ function crea(ctx) {
     g.fill();
   }
 
-  function disegnaMedusa(g, x, y, alfa = 1) {
-    g.save();
-    g.globalAlpha = alfa;
-    const b = Math.sin(t * 3 + x) * 4;
-    g.translate(x, y + b);
-    g.scale(S, S);
-    g.strokeStyle = 'rgba(255,170,220,0.8)';
-    g.lineWidth = 4;
-    for (let i = -2; i <= 2; i++) {
-      g.beginPath();
-      g.moveTo(i * 9, 4);
-      for (let k = 1; k <= 4; k++) g.lineTo(i * 9 + Math.sin(t * 5 + k + i) * 5, 4 + k * 10);
-      g.stroke();
-    }
-    g.fillStyle = 'rgba(255,120,200,0.75)';
-    g.beginPath();
-    g.ellipse(0, 0, 30, 24, 0, Math.PI, 0);
-    g.closePath();
-    g.fill();
-    g.lineWidth = 3;
-    g.strokeStyle = '#fff';
-    g.stroke();
-    g.fillStyle = '#1b1030';
-    g.beginPath();
-    g.arc(-9, -8, 3, 0, TAU);
-    g.arc(9, -8, 3, 0, TAU);
-    g.fill();
-    g.restore();
-  }
-
   function disegnaPesce(g, q) {
     if (q.catturato && q.catturato.t > 1.3) return;
     const bob = Math.sin(t * 5 + q.x * 0.01) * 3;
@@ -1247,15 +963,6 @@ function crea(ctx) {
     const y = q.y + bob;
     const r = RP;
     const d = q.dir;
-    // scia dello scatto
-    if (q.scatto > 0) {
-      g.fillStyle = 'rgba(255,255,255,0.6)';
-      for (let i = 1; i <= 5; i++) {
-        g.beginPath();
-        g.arc(x - d * (r + i * 14), y + Math.sin(t * 20 + i) * 6, 7 - i, 0, TAU);
-        g.fill();
-      }
-    }
     if (q.immune > 0 || q.corallo > 0) {
       g.beginPath();
       g.arc(x, y, r * 1.45, 0, TAU);
@@ -1264,7 +971,6 @@ function crea(ctx) {
     }
     g.save();
     g.translate(x, y);
-    if (q.volo) g.rotate(d * -0.5);
     // coda
     g.fillStyle = shade(q.p.colore, -0.25);
     g.beginPath();
@@ -1298,30 +1004,6 @@ function crea(ctx) {
       g.beginPath();
       g.arc(x, y, r * 1.1, 0, TAU);
       g.fill();
-    }
-    // stati
-    if (q.lento > 0) {
-      g.fillStyle = '#ff9ee0';
-      for (let i = 0; i < 3; i++) {
-        const a = t * 4 + (i * TAU) / 3;
-        g.beginPath();
-        g.arc(x + Math.cos(a) * r * 1.2, y + Math.sin(a) * r * 0.9, 4, 0, TAU);
-        g.fill();
-      }
-    }
-    if (q.invertito > 0) {
-      g.strokeStyle = '#c9a7ff';
-      g.lineWidth = 4;
-      g.beginPath();
-      for (let i = 0; i < 20; i++) {
-        const a = t * 8 + i * 0.5;
-        const rr = 3 + i * 0.8;
-        const px = x + Math.cos(a) * rr;
-        const py = y - r * 1.5 + Math.sin(a) * rr * 0.5;
-        if (i === 0) g.moveTo(px, py);
-        else g.lineTo(px, py);
-      }
-      g.stroke();
     }
     if (q.presa > 0) {
       g.strokeStyle = shade(q.presaDa ? q.presaDa.p.colore : '#8b5cf6', -0.1);
@@ -1393,27 +1075,34 @@ function crea(ctx) {
     ctx.testa(g, o.p.av, x, y - 10, 52, { t, look: [tx, ly] });
     const pilota = !o.p.bot && !ctx.connesso(o.id);
     ctx.etichetta(g, `${pilota ? '🤖 ' : '🐙 '}${o.p.nome}`, x, y + 58, col, { dim: 20, maxW: 220 });
-    // energia (barra da boss)
-    const n = cfg.energiaMax;
-    const w = 22;
-    const x0 = x - (n * (w + 5)) / 2;
-    for (let i = 0; i < n; i++) {
+    // barra di ricarica del Tentacolo
+    const w = 148;
+    const x0 = x - w / 2;
+    const carica = 1 - clamp(o.cd / TENTACOLO.cd, 0, 1);
+    g.beginPath();
+    g.roundRect(x0, y + 84, w, 16, 8);
+    g.fillStyle = 'rgba(20,10,45,0.6)';
+    g.fill();
+    if (carica > 0.02) {
       g.beginPath();
-      g.roundRect(x0 + i * (w + 5), y + 84, w, 16, 5);
-      g.fillStyle = i < o.energia ? '#ffd23f' : i === o.energia ? `rgba(255,210,63,${0.25 + (0.6 * o.tRic) / cfg.ricarica})` : 'rgba(20,10,45,0.6)';
+      g.roundRect(x0, y + 84, w * carica, 16, 8);
+      g.fillStyle = o.cd <= 0 ? '#ffd23f' : 'rgba(255,210,63,0.55)';
       g.fill();
-      g.lineWidth = 2;
-      g.strokeStyle = '#1b1030';
-      g.stroke();
     }
+    g.beginPath();
+    g.roundRect(x0, y + 84, w, 16, 8);
+    g.lineWidth = 2;
+    g.strokeStyle = '#1b1030';
+    g.stroke();
   }
 
   function disegnaMirino(g, o) {
     const x = o.mx;
     const y = o.my;
     const col = o.p.colore;
-    // linea dello sguardo dal Polpo al mirino
     g.save();
+    g.globalAlpha = o.cd > 0 ? 0.5 : 1;
+    // linea dello sguardo dal Polpo al mirino
     g.setLineDash([6, 12]);
     g.strokeStyle = 'rgba(255,255,255,0.18)';
     g.lineWidth = 3;
@@ -1439,63 +1128,12 @@ function crea(ctx) {
   }
 
   function disegnaAttacco(g, a) {
-    const P = POTERI[a.tipo];
     const k = clamp(a.t / a.tell, 0, 1);
-    const R = raggioColpo(a.tipo);
+    const R = raggioColpo();
     const col = a.o.p.colore;
-    if (a.tipo === 'tentacolo') {
-      anello(g, a.x, a.y, R, 'rgba(20,10,45,0.35)', k);
-      tentacolo(g, a.o, a.x, a.y, k, shade(col, -0.1));
-    } else if (a.tipo === 'medusa') {
-      anello(g, a.x, a.y, R + RP, 'rgba(255,120,200,0.25)', k);
-      disegnaMedusa(g, a.x, lerp(ARENA.y0 - 40, a.y, ease.outCubic(k)), 0.5 + 0.5 * k);
-    } else if (a.tipo === 'spinta') {
-      anello(g, a.x, a.y, R, 'rgba(190,233,255,0.3)', k);
-      g.strokeStyle = 'rgba(255,255,255,0.8)';
-      g.lineWidth = 5;
-      for (let i = 0; i < 3; i++) {
-        g.beginPath();
-        g.arc(a.x, a.y, R * (0.3 + 0.2 * i) * k, t * 10 + i * 2, t * 10 + i * 2 + 3.5);
-        g.stroke();
-      }
-    } else if (a.tipo === 'inversione') {
-      anello(g, a.x, a.y, R, 'rgba(60,20,90,0.35)', k);
-      g.fillStyle = 'rgba(30,10,50,0.55)';
-      for (let i = 0; i < 6; i++) {
-        const an = (i / 6) * TAU + t;
-        g.beginPath();
-        g.arc(a.x + Math.cos(an) * R * 0.45 * k, a.y + Math.sin(an) * R * 0.45 * k, R * 0.3 * k, 0, TAU);
-        g.fill();
-      }
-    }
-    ctx.testo(g, P.emoji, a.x, a.y, { dim: 34, bordo: 0 });
-  }
-
-  function disegnaMarea(g) {
-    if (marea) {
-      const k = marea.t / POTERI.marea.tell;
-      g.fillStyle = `rgba(20,60,160,${0.15 + 0.15 * k})`;
-      g.fillRect(0, 0, W, H);
-      const x = W - k * 150;
-      g.fillStyle = 'rgba(220,245,255,0.8)';
-      g.beginPath();
-      g.moveTo(W, ARENA.y0 - 20);
-      for (let y = ARENA.y0 - 20; y <= ARENA.y1 + 20; y += 30) g.lineTo(x + Math.sin(y * 0.05 + t * 8) * 25, y);
-      g.lineTo(W, ARENA.y1 + 20);
-      g.fill();
-      ctx.pannello(g, W / 2 - 330, 150, 660, 110, { colore: 'rgba(20,60,160,0.85)' });
-      ctx.testo(g, `🌊 MAREA! ${fmtNum(Math.max(0, POTERI.marea.tell - marea.t), 1)}`, W / 2, 190, { dim: 58, colore: '#dff4ff' });
-      ctx.testo(g, 'Nascondetevi dietro uno scoglio!', W / 2, 238, { dim: 30 });
-    }
-    if (onda >= 0) {
-      const x = W - (onda / 0.7) * (W + 300);
-      g.fillStyle = 'rgba(220,245,255,0.55)';
-      g.beginPath();
-      g.moveTo(x + 300, ARENA.y0 - 20);
-      for (let y = ARENA.y0 - 20; y <= ARENA.y1 + 20; y += 30) g.lineTo(x + Math.sin(y * 0.05 + t * 8) * 30, y);
-      g.lineTo(x + 300, ARENA.y1 + 20);
-      g.fill();
-    }
+    anello(g, a.x, a.y, R, 'rgba(20,10,45,0.35)', k);
+    tentacolo(g, a.o, a.x, a.y, k, shade(col, -0.1));
+    ctx.testo(g, TENTACOLO.emoji, a.x, a.y, { dim: 34, bordo: 0 });
   }
 
   function disegnaFine(g) {
@@ -1522,11 +1160,6 @@ function crea(ctx) {
       }
       for (const q of tentacoli) q.t += dt;
       while (tentacoli.length && tentacoli[0].t > 0.35) tentacoli.shift();
-      if (onda >= 0) {
-        onda += dt;
-        if (onda > 0.7) onda = -1;
-      }
-      for (const m of meduse) m.t += dt;
       if (finito) {
         for (const q of pesci) if (!inGioco(q)) aggiornaPesce(q, dt);
         if (fineTra > 0) {
@@ -1541,19 +1174,9 @@ function crea(ctx) {
         if (isPolpo(g.id)) botPolpo(g, dt);
         else botPesce(g, dt);
       }
-      // Polpi: energia e ricariche
       for (const o of polpi) {
-        for (const k of ORDINE_POTERI) o.cd[k] = Math.max(0, o.cd[k] - dt);
+        o.cd = Math.max(0, o.cd - dt);
         o.braccio = Math.max(0, o.braccio - dt);
-        if (o.energia < cfg.energiaMax) {
-          o.tRic += dt;
-          if (o.tRic >= cfg.ricarica) {
-            o.tRic -= cfg.ricarica;
-            o.energia++;
-            if (o.energia >= cfg.energiaMax) o.tRic = 0;
-            vistaPolpo(o);
-          }
-        } else o.tRic = 0;
       }
       // preavvisi
       for (let i = attacchi.length - 1; i >= 0; i--) {
@@ -1564,29 +1187,8 @@ function crea(ctx) {
           risolvi(a);
         }
       }
-      if (marea) {
-        marea.t += dt;
-        if (marea.t >= POTERI.marea.tell) {
-          marea = null;
-          risolviMarea();
-        }
-      }
       for (const q of pesci) aggiornaPesce(q, dt);
       separaPesci();
-      // meduse: chi le tocca rallenta
-      for (let i = meduse.length - 1; i >= 0; i--) {
-        const m = meduse[i];
-        const q = pesci.find((x) => inGioco(x) && !x.volo && Math.hypot(x.x - m.x, x.y - m.y) < POTERI.medusa.raggio * S + RP);
-        if (!q) continue;
-        meduse.splice(i, 1);
-        aggiornaStrade();
-        q.lento = EFFETTI.lento;
-        avvisa(q, 'lento', { dur: EFFETTI.lento });
-        sfx.zap();
-        fx.particelle(m.x, m.y, { n: 16, colori: ['#ff9ee0', '#fff'], vel: 200, grav: 0, vita: 0.5 });
-        fx.testo(q.x, q.y - 40 * S, 'Punto!', { colore: '#ff9ee0', dim: 34 });
-        polpi.forEach(vistaPolpo);
-      }
       for (const c of coralli) {
         if (c.attivo) continue;
         c.tra -= dt;
@@ -1600,7 +1202,6 @@ function crea(ctx) {
       disegnaSfondo(g);
       disegnaCampo(g);
       for (const c of coralli) if (c.attivo) disegnaCorallo(g, c);
-      for (const m of meduse) disegnaMedusa(g, m.x, m.y);
       for (const q of pesci) if (q.presa > 0 && q.presaDa) tentacolo(g, q.presaDa, q.x, q.y, 1, shade(q.presaDa.p.colore, -0.1));
       for (const q of pesci) if (q.catturato && q.catturato.t < 1.3) tentacolo(g, q.catturato.o, q.x, q.y, 1, shade(q.catturato.o.p.colore, -0.1), 20);
       for (const r of tentacoli) tentacolo(g, r.o, r.x, r.y, 1 - r.t / 0.35, shade(r.o.p.colore, -0.1));
@@ -1608,15 +1209,12 @@ function crea(ctx) {
       for (const a of attacchi) disegnaAttacco(g, a);
       for (const q of [...pesci].sort((a, b) => a.y - b.y)) disegnaPesce(g, q);
       if (!finito) for (const o of polpi) disegnaMirino(g, o);
-      disegnaMarea(g);
       // HUD
       if (!finito) ctx.barraTempo(g, DURATA - t, DURATA, { w: 760, x: W / 2 - 380, y: 30 });
       const arrivati = pesci.filter((q) => q.arrivato).length;
       const presi = pesci.filter((q) => q.catturato).length;
       ctx.pannello(g, 30, 20, 470, 72, { r: 36 });
       ctx.testo(g, `🏁 ${arrivati}/${pesci.length}   🐙 Catturati ${presi}`, 265, 56, { dim: 32 });
-      ctx.pannello(g, W - 360, 20, 330, 72, { r: 36 });
-      ctx.testo(g, mareaUsata ? '🌊 Marea usata' : '🌊 Marea pronta', W - 195, 56, { dim: 32, colore: mareaUsata ? '#9fb6d9' : '#dff4ff' });
       disegnaFine(g);
     },
 
@@ -1644,6 +1242,7 @@ function crea(ctx) {
         scala: S,
         raggio: RP,
         bolle: cfg.bolle,
+        durata: DURATA,
         fondale,
         pesci: pesci.map((q) => ({
           id: q.id,
@@ -1654,16 +1253,10 @@ function crea(ctx) {
           bolle: q.bolle,
           presa: q.presa > 0,
           immune: q.immune > 0,
-          lento: q.lento > 0,
-          invertito: q.invertito > 0,
-          scatto: q.scatto > 0,
           corallo: q.corallo > 0,
         })),
-        polpi: polpi.map((o) => ({ id: o.id, mx: o.mx, my: o.my, energia: o.energia })),
-        attacchi: attacchi.map((a) => ({ tipo: a.tipo, x: a.x, y: a.y, resta: a.tell - a.t, raggio: raggioColpo(a.tipo) })),
-        meduse: meduse.map((m) => ({ x: m.x, y: m.y })),
-        marea: marea ? POTERI.marea.tell - marea.t : null,
-        mareaUsata,
+        polpi: polpi.map((o) => ({ id: o.id, mx: o.mx, my: o.my, cd: o.cd, cdMax: TENTACOLO.cd })),
+        attacchi: attacchi.map((a) => ({ x: a.x, y: a.y, resta: a.tell - a.t, raggio: raggioColpo() })),
         coralli: coralli.filter((c) => c.attivo).map((c) => ({ x: c.x, y: c.y, corsia: c.corsia })),
       };
     },

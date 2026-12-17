@@ -3,7 +3,7 @@
 
 import { clamp, seeded, fmtNum } from '../../shared/util.js';
 
-export const DURATA = 60;
+export const DURATA = 45;
 // Zona di gioco: dalla linea di partenza al traguardo, tra la superficie e la sabbia.
 export const ARENA = { partenza: 150, traguardo: 1770, y0: 118, y1: 836 };
 export const LUNGHEZZA = ARENA.traguardo - ARENA.partenza;
@@ -12,48 +12,27 @@ export const MAPPA = { x0: 40, x1: 1880, y0: ARENA.y0, y1: ARENA.y1 };
 export const SPESSORE_MURO = 26; // muro di roccia tra due corsie
 
 // raggio: quanto è largo il colpo (px, a scala 1). Colpisce chi ci ha dentro almeno una
-// parte del corpo: chi guarda il mirino e si sposta in tempo può ancora uscirne.
-export const POTERI = {
-  tentacolo: { nome: 'Tentacolo', emoji: '🐙', costo: 1, cd: 3, tell: 0.5, raggio: 44 },
-  medusa: { nome: 'Medusa', emoji: '🪼', costo: 2, cd: 5, tell: 1, raggio: 34 },
-  spinta: { nome: 'Spinta', emoji: '💨', costo: 2, cd: 6, tell: 1, raggio: 60 },
-  inversione: { nome: 'Inversione', emoji: '🌀', costo: 3, cd: 10, tell: 1.5, raggio: 70 },
-  marea: { nome: 'Marea', emoji: '🌊', costo: 4, cd: 0, tell: 2.5, unaVolta: true },
-};
-export const ORDINE_POTERI = ['tentacolo', 'medusa', 'spinta', 'inversione', 'marea'];
+// parte del corpo: chi guarda il mirino o il preavviso e si sposta in tempo può uscirne.
+export const TENTACOLO = { nome: 'Tentacolo', emoji: '🐙', cd: 2.4, tell: 0.72, raggio: 44 };
 
-// Durate degli effetti (secondi) e spinte (frazione del percorso).
+// Durate degli effetti (secondi).
 export const EFFETTI = {
-  presa: 2,
+  presa: 1.5,
   immune: 1.5, // dopo il tentacolo non si può essere riafferrati subito
-  lento: 2,
-  rallenta: 0.5,
-  invertito: 3,
-  spinta: 0.2,
-  marea: 0.15,
   corallo: 1,
-  scatto: 2,
-  cdScatto: 5, // dalla fine dello scatto
 };
 
-// Quanti Polpi e quanto sono forti, in base al numero totale di giocatori.
+// Quanti Polpi, corsie e bolle, in base al numero totale di giocatori.
 export function configPolpo(n) {
   const polpi = n >= 10 ? 2 : 1;
-  const potenziato = (n >= 7 && n <= 9) || n >= 13;
   const pesciPerPolpo = (n - polpi) / polpi;
   return {
     polpi,
-    potenziato,
-    // bolle = prese di tentacolo che un pesce sopporta prima di essere catturato. Un Polpo
-    // lancia un tentacolo ogni 3 s: se ha pochi pesci da inseguire li prenderebbe tutti,
-    // quindi le bolle sono di più (misure in test/bench/polpo.mjs)
-    bolle: pesciPerPolpo <= 2 ? 3 : 2,
-    energiaMax: potenziato ? 8 : 6,
-    ricarica: potenziato ? 2.5 : 3,
-    presiTentacolo: potenziato ? 2 : 1,
-    maxMeduse: n > 12 ? 3 : 2,
+    // bolle = prese di tentacolo che un pesce sopporta prima di essere catturato. Con pochi
+    // pesci da inseguire il Polpo li prenderebbe tutti, quindi le bolle sono di più.
+    bolle: pesciPerPolpo <= 3 ? 3 : 2,
     corsie: n >= 10 ? 3 : 1,
-    // arena "più grande" = zoom indietro: pesci e poteri più piccoli, stessa gara
+    // arena "più grande" = zoom indietro: pesci e tentacolo più piccoli, stessa gara
     scala: n >= 10 ? 0.72 : n >= 6 ? 0.85 : 1,
   };
 }
@@ -135,11 +114,6 @@ export function generaFondale(seme, quante = 1) {
     for (const m of correntiModello) correnti.push({ x0: m.x0, x1: m.x1, y0: c.y0 + m.v0 * h, y1: c.y0 + m.v1 * h, vx: m.vx, vy: m.vy, corsia: i });
   }
   return { corsie: lista, scogli, correnti };
-}
-
-// Riparato dalla Marea: subito a sinistra di uno scoglio (l'onda arriva da destra).
-export function riparato(x, y, scogli, scala = 1) {
-  return scogli.some((s) => x < s.x && x > s.x - s.r - 95 * scala && Math.abs(y - s.y) < s.r * 0.85);
 }
 
 const conta = (v, uno, tanti) => `${fmtNum(v, v % 1 ? 1 : 0)} ${v === 1 ? uno : tanti}`;

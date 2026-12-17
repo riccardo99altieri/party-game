@@ -823,6 +823,7 @@ function avviaMinigioco(def, modo) {
     def,
     giocatori: gente,
     app,
+    modo: inTorneo ? 'torneo' : 'libera',
     etichettaTorneo: inTorneo ? `Minigioco ${torneo.indice + 1} di ${torneo.totale}` : 'Scelta libera',
     moltiplicatore,
     // giochi a ruoli: nel torneo il ruolo speciale va a chi è più indietro

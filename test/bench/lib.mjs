@@ -43,7 +43,7 @@ export async function carica(id) {
 //       dati come farebbe il telefono, io.vista() è l'ultima schermata ricevuta,
 //       io.messaggi i messaggi al volo ricevuti, io.ora() l'orologio.
 // Restituisce { ids, gruppi, pos: {id: posizione}, punteggi, dettagli, secondi }.
-export function partita(def, specs, { dt = 1 / 30, secondiMax = 400, disegna = false } = {}) {
+export function partita(def, specs, { dt = 1 / 30, secondiMax = 400, disegna = false, modo = 'libera' } = {}) {
   let tempoMs = 1_000_000;
   let risultato = null;
   let timers = [];
@@ -64,6 +64,7 @@ export function partita(def, specs, { dt = 1 / 30, secondiMax = 400, disegna = f
   const destinatari = (chi) => (chi === '*' ? lista.map((p) => p.id) : Array.isArray(chi) ? chi : [chi]);
   const ctx = {
     run: 'bench',
+    modo,
     giocatori: lista,
     W: 1920,
     H: 1080,

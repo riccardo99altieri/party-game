@@ -4,7 +4,10 @@
 
 import { clamp, lerp } from '../../shared/util.js';
 
-export const ROUND = 3;
+// Quanti round: 2 nel torneo (una partita breve), 3 in scelta libera.
+export const ROUND_TORNEO = 2;
+export const ROUND_LIBERA = 3;
+export const roundPer = (modo) => (modo === 'torneo' ? ROUND_TORNEO : ROUND_LIBERA);
 export const DURATA = 90; // secondi di un round (al massimo)
 export const VEL = 92; // px/s: uguale per giocatori e passanti, anche in diagonale
 export const RAGGIO = 13; // ingombro di un personaggio

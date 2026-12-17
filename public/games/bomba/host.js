@@ -6,7 +6,7 @@
 
 import { TAU, rand, clamp, pick, lerp } from '../../shared/util.js';
 import { prepara } from '../../shared/avatar.js';
-import { GESTI, BOMBE, LUNGHEZZA, TIENI_MS, DURATA, PAUSA, VOLO, bombePer, vitePer, creaSequenza, inizioDisplay, display } from './regole.js';
+import { GESTI, BOMBE, LUNGHEZZA, TIENI_MS, DURATA, PAUSA, VOLO, INATTIVO, RITMO, ritmoIniziale, passoRitmo, bombePer, vitePer, creaSequenza, inizioDisplay, display } from './regole.js';
 
 // Posti delle bombe grandi al centro, secondo quante sono.
 const POSTI = [
@@ -37,7 +37,7 @@ export default {
   descrizione: 'Passa la bomba prima che esploda!',
   comeSiGioca: [
     'Chi ha la bomba vede sul telefono 4 gesti: swipe, doppio tap, tieni premuto, pizzica. Telefono in una mano, gesti con l’altra (il pizzico vuole due dita)',
-    'Falli giusti e in ordine: la bomba vola da un avversario a caso (la linea sulla TV mostra da chi). Se sbagli, si ricomincia',
+    'Falli giusti e in ordine: la bomba vola da un avversario a caso (la linea sulla TV mostra da chi). Se sbagli si ricomincia. Hai 3 secondi per iniziare, poi massimo 2 secondi tra un gesto giusto e l’altro (gli errori non fermano il tempo), altrimenti esplode subito',
     'Il timer accelera: a zero chi ha la bomba perde una vita. Vince l’ultimo che resta in piedi',
   ],
   controllo: 'gesti',
@@ -78,6 +78,8 @@ function crea(ctx) {
       pos: 0,
       passaggi: 0,
       errori: 0,
+      scoppiTimer: 0,
+      scoppiFermo: 0,
       tenuta: 0,
       tenutaPassata: 0, // secondi con in mano le bombe poi passate (per il banco)
       colpo: 0,
@@ -110,7 +112,15 @@ function crea(ctx) {
     if (!q.vivo) s.pos = q.pos;
     if (finito) s.vinto = vincitori.includes(q.id);
     const b = bombaDi(q.id);
-    if (b && !finito) s.bomba = { k: b.k, seq: b.seq, ...infoBomba(b) };
+    if (b && !finito) {
+      s.bomba = {
+        k: b.k,
+        seq: b.seq,
+        prog: b.prog,
+        ritmoScade: b.ritmo.avviata ? Math.round(ctx.ora() + Math.max(0, RITMO - b.ritmo.fermo) * 1000) : null,
+        ...infoBomba(b),
+      };
+    }
     const m = bombe.find((x) => x.verso === q.id);
     if (m && !finito) s.mira = infoBomba(m);
     if (ultimoBoom) s.boom = { ...ultimoBoom, io: ultimoBoom.id === q.id };
@@ -167,6 +177,7 @@ function crea(ctx) {
       y: posto.y,
       r: posto.r,
       nasce: 0,
+      ritmo: ritmoIniziale(),
     };
     b.k = `${b.id}.0`;
     b.num = Math.ceil(b.B0);
@@ -188,6 +199,7 @@ function crea(ctx) {
     da.passaggi++;
     da.tenutaPassata += b.tau - b.presa;
     b.presa = b.tau;
+    b.ritmo = ritmoIniziale();
     b.chi = a.id;
     b.giri++;
     b.k = `${b.id}.${b.giri}`;
@@ -203,23 +215,29 @@ function crea(ctx) {
 
   function avanza(b, passo) {
     const p = clamp(Math.floor(Number(passo) || 0), 0, LUNGHEZZA - 1);
-    if (p > b.prog) sfx.click();
+    if (p > b.prog) {
+      sfx.click();
+      b.ritmo = passoRitmo(b.ritmo, { evento: 'giusto' });
+    }
     b.prog = p;
   }
 
   function sbaglia(b) {
     const q = perId.get(b.chi);
     b.prog = 0;
+    b.ritmo = passoRitmo(b.ritmo, { evento: 'errore' });
     q.errori++;
     q.sbaglio = 0.6;
     sfx.zap();
   }
 
-  function esplodi(b) {
+  function esplodi(b, motivo = 'timer') {
     bombe = bombe.filter((x) => x !== b);
     const q = perId.get(b.chi);
     const m = mani(q);
     q.vite--;
+    if (motivo === 'fermo') q.scoppiFermo++;
+    else q.scoppiTimer++;
     q.colpo = 1.8;
     q.cuore = 1;
     ultimaVittima = q.id;
@@ -230,6 +248,7 @@ function crea(ctx) {
     fx.lampo('#ffe2b0', 0.35);
     fx.scuoti(30);
     sfx.boom();
+    if (motivo === 'fermo') fx.testo(m.x, m.y - 68, '⏱️ TROPPO LENTO!', { colore: '#ff8a3d', dim: 28, vita: 1.6 });
     if (q.vite <= 0) {
       q.vivo = false;
       q.ordine = quadro;
@@ -241,7 +260,7 @@ function crea(ctx) {
     // posizione di chi esce adesso (chi esce insieme è pari merito)
     const restano = vivi().length;
     for (const x of gioc) if (!x.vivo && x.ordine === quadro) x.pos = restano + 1;
-    ultimoBoom = { id: q.id, chi: q.p.nome, fuori: !q.vivo, n: (ultimoBoom?.n || 0) + 1 };
+    ultimoBoom = { id: q.id, chi: q.p.nome, fuori: !q.vivo, motivo, n: (ultimoBoom?.n || 0) + 1 };
     ricontrollaBersagli();
     if (restano <= 1) return termina();
     const mancano = bombePer(restano) - bombe.length - prossime.length;
@@ -299,19 +318,20 @@ function crea(ctx) {
       m.pronto = true;
       m.k = null;
       // chi ha fretta è un filo più veloce ma sbaglia di più; il prudente il contrario
-      m.vel = cpu.per(1.45, 1, 0.68) * (1 + 0.1 * (pr - ag)) * Math.exp(cpu.gauss() * 0.05);
-      m.varia = cpu.per(0.3, 0.22, 0.15) * (1.2 - 0.4 * co);
-      m.pSbaglia = cpu.per(0.07, 0.04, 0.012) * (0.75 + 0.5 * ag) * (1.2 - 0.4 * pr);
-      m.pManca = cpu.per(0.14, 0.08, 0.03) * (1.2 - 0.4 * co);
-      m.pDistratto = cpu.per(0.15, 0.06, 0.02) * (1.3 - 0.6 * co);
-      m.panico = cpu.per(1.8, 1.4, 1.1);
+      m.vel = cpu.per(1.22, 1, 0.68) * (1 + 0.1 * (pr - ag)) * Math.exp(cpu.gauss() * 0.05);
+      m.varia = cpu.per(0.24, 0.2, 0.14) * (1.2 - 0.4 * co);
+      m.pSbaglia = cpu.per(0.075, 0.04, 0.012) * (0.75 + 0.5 * ag) * (1.2 - 0.4 * pr);
+      m.pManca = cpu.per(0.11, 0.08, 0.03) * (1.2 - 0.4 * co);
+      m.pDistratto = cpu.per(0.1, 0.06, 0.02) * (1.3 - 0.6 * co);
+      m.panico = cpu.per(1.7, 1.4, 1.1);
     }
     return cpu;
   }
 
   function durata(cpu, g, b) {
     const m = cpu.mem;
-    const fretta = display(b.B0, b.tau) <= 4 ? 0.92 : 1;
+    const restoRitmo = (b.ritmo.avviata ? RITMO : INATTIVO) - b.ritmo.fermo;
+    const fretta = display(b.B0, b.tau) <= 4 || restoRitmo <= 1.2 ? 0.9 : 1;
     const esegui = ESEGUI[g] * m.vel * Math.exp(cpu.gauss() * m.varia) * fretta;
     return cpu.reazione(0.55) + esegui + (g === 'tieni' ? TIENI_MS / 1000 : 0);
   }
@@ -327,8 +347,8 @@ function crea(ctx) {
     if (m.k !== b.k) {
       m.k = b.k;
       m.i = 0;
-      const distratto = cpu.prob(m.pDistratto) ? cpu.num(0.4, cpu.per(1.4, 0.9, 0.6)) : 0;
-      m.t = cpu.reazione(1.3) + distratto + durata(cpu, b.seq[0], b);
+      const distratto = cpu.prob(m.pDistratto) ? cpu.num(0.3, cpu.per(0.95, 0.8, 0.55)) : 0;
+      m.t = cpu.reazione(1.2) + distratto + durata(cpu, b.seq[0], b);
       return;
     }
     m.t -= dt;
@@ -339,12 +359,12 @@ function crea(ctx) {
       // gesto sbagliato: da capo
       sbaglia(b);
       m.i = 0;
-      m.t = cpu.num(0.25, 0.55) * cpu.per(1.3, 1, 0.8) + durata(cpu, b.seq[0], b);
+      m.t = cpu.num(0.18, 0.4) * cpu.per(1.15, 1, 0.8) + durata(cpu, b.seq[0], b);
       return;
     }
     if (GESTI[g].tipo !== 'swipe' && cpu.prob(m.pManca)) {
       // doppio tap troppo lento, dito sollevato presto, pizzico troppo corto: si rifà
-      m.t = cpu.num(0.12, 0.3) + durata(cpu, g, b);
+      m.t = cpu.num(0.08, 0.22) + durata(cpu, g, b) * 0.85;
       return;
     }
     m.i++;
@@ -636,6 +656,34 @@ function crea(ctx) {
         g.strokeStyle = '#1b1030';
         g.stroke();
       }
+      // segnale discreto del conto ritmo (non mostrato per chi è in pilota automatico)
+      if (!pilota && (b.ritmo.avviata || b.ritmo.fermo > 0.8)) {
+        const lim = b.ritmo.avviata ? RITMO : INATTIVO;
+        const k = clamp(1 - b.ritmo.fermo / lim, 0, 1);
+        const bw = 82;
+        const bh = 6;
+        const bx = q.x - bw / 2;
+        const by = riga + 15;
+        g.save();
+        g.beginPath();
+        g.roundRect(bx, by, bw, bh, bh / 2);
+        g.fillStyle = 'rgba(18, 6, 10, 0.7)';
+        g.fill();
+        g.lineWidth = 2;
+        g.strokeStyle = '#1b1030';
+        g.stroke();
+        if (k > 0.01) {
+          const fw = Math.max(bh, bw * k);
+          g.beginPath();
+          g.roundRect(bx, by, fw, bh, bh / 2);
+          const crit = k <= 0.4;
+          const pulsa = k <= 0.25 ? 0.65 + 0.35 * Math.sin(t * 20) : 1;
+          g.globalAlpha = pulsa;
+          g.fillStyle = crit ? '#ff2d55' : '#ffd23f';
+          g.fill();
+        }
+        g.restore();
+      }
     }
   }
 
@@ -706,7 +754,13 @@ function crea(ctx) {
           else sfx.tic();
         }
         b.batti = Math.max(0, b.batti - dt * 5);
-        if (b.tau >= b.T) esplodi(b);
+        // tempo massimo per iniziare (INATTIVO) e tra un gesto giusto e il successivo (RITMO);
+        // vale per tutti tranne chi è scollegato (pilota automatico)
+        const q = perId.get(b.chi);
+        const attivo = q.p.bot || ctx.connesso(q.id);
+        b.ritmo = passoRitmo(b.ritmo, { dt, attivo });
+        if (b.tau >= b.T) esplodi(b, 'timer');
+        else if (b.ritmo.scaduto) esplodi(b, 'fermo');
         if (finito) break;
       }
     },
@@ -806,7 +860,19 @@ function crea(ctx) {
 
     // Per il banco di prova.
     statistiche() {
-      return Object.fromEntries(gioc.map((q) => [q.id, { passaggi: q.passaggi, errori: q.errori, tenuta: q.tenuta, tenutaPassata: q.tenutaPassata }]));
+      return Object.fromEntries(
+        gioc.map((q) => [
+          q.id,
+          {
+            passaggi: q.passaggi,
+            errori: q.errori,
+            scoppiTimer: q.scoppiTimer,
+            scoppiFermo: q.scoppiFermo,
+            tenuta: q.tenuta,
+            tenutaPassata: q.tenutaPassata,
+          },
+        ]),
+      );
     },
   };
 }

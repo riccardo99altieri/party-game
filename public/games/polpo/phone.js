@@ -1,9 +1,9 @@
 // Il Polpo sul telefono: due interfacce, scelte dal ruolo.
-// Pesce: joystick a 8 direzioni + SCATTO. Polpo: energia, mappa-mirino (senza pesci:
-// quelli si guardano sulla TV) e i cinque poteri.
+// Pesce: solo joystick a 8 direzioni.
+// Polpo: mappa-mirino (i pesci si guardano sulla TV) + pulsante TENTACOLO.
 
 import { clamp, TAU } from '../../shared/util.js';
-import { POTERI, ORDINE_POTERI, MAPPA } from './regole.js';
+import { TENTACOLO, MAPPA, DURATA } from './regole.js';
 
 export default {
   id: 'polpo',
@@ -27,11 +27,10 @@ function orologio() {
 function montaPesce(el, api, s) {
   el.innerHTML = `
     <div class="pls">
-      <div class="pls-testa"><span class="pls-bolle">🫧🫧🫧</span><span class="pls-coralli">🪸 0</span><span class="pls-tempo">⏱ 60</span></div>
+      <div class="pls-testa"><span class="pls-bolle">🫧🫧🫧</span><span class="pls-coralli">🪸 0</span><span class="pls-tempo">⏱ ${DURATA}</span></div>
       <div class="pls-stato">🐟 Nuota verso destra ➡️🏁</div>
       <div class="pls-pad">
         <div class="pls-joy"></div>
-        <div class="pls-btn"></div>
       </div>
       <div class="tel-msg" hidden></div>
     </div>
@@ -41,14 +40,8 @@ function montaPesce(el, api, s) {
       .pls-stato { flex:none; padding:8px 12px 12px; text-align:center; font-size:22px; font-weight:700; min-height:62px; display:flex; align-items:center; justify-content:center; transition:color .2s, transform .2s; }
       .pls-stato.male { color:#ff8fb3; transform:scale(1.06); }
       .pls-stato.bene { color:var(--verde); }
-      .pls-stato.viola { color:#c9a7ff; transform:scale(1.1); }
-      .pls-stato.blu { color:#9fe0ff; transform:scale(1.1); }
-      .pls-pad { flex:1; display:flex; gap:10px; padding:0 12px calc(16px + env(safe-area-inset-bottom)); min-height:0; }
-      .pls-joy { flex:1.4; border-radius:28px; background:rgba(255,255,255,0.06); border:3px dashed rgba(255,255,255,0.2); }
-      .pls-btn { flex:1; display:flex; align-items:center; }
-      .pls-btn .pad-btn { width:100%; height:auto; aspect-ratio:1; max-height:100%; border-radius:50%; font-size:24px; line-height:1.15; position:relative; overflow:hidden; }
-      .pls-btn .pad-btn .cd { position:absolute; inset:0; background:rgba(20,10,45,0.65); transform-origin:bottom; transform:scaleY(0); }
-      .pls-btn .pad-btn .va { position:absolute; left:0; right:0; bottom:0; height:100%; background:rgba(255,255,255,0.35); transform-origin:bottom; transform:scaleY(0); }
+      .pls-pad { flex:1; display:flex; padding:0 12px calc(16px + env(safe-area-inset-bottom)); min-height:0; }
+      .pls-joy { flex:1; border-radius:28px; background:rgba(255,255,255,0.06); border:3px dashed rgba(255,255,255,0.2); }
     </style>`;
   const stato = el.querySelector('.pls-stato');
   const msg = el.querySelector('.tel-msg');
@@ -61,21 +54,7 @@ function montaPesce(el, api, s) {
   const joy = api.widgets.joystick(zona, (x, y) => api.invia({ j: [x, y] }), { testo: 'Nuota qui (8 direzioni)', otto: true });
   const tempo = orologio();
   let v = s || {};
-  let scattoFine = 0;
-  let cdFine = 0;
-  let durScatto = 2;
-  let durCd = 5;
   let avvisoFino = 0;
-  const btn = api.widgets.pulsante(el.querySelector('.pls-btn'), {
-    testo: '<span style="font-size:44px">💨</span><br>SCATTO<div class="va"></div><div class="cd"></div>',
-    colore: '#3ec6ff',
-    onPremi: () => {
-      if (performance.now() < cdFine || v.arrivato) return;
-      api.invia({ s: 1 });
-    },
-  });
-  const cd = btn.querySelector('.cd');
-  const va = btn.querySelector('.va');
 
   function base() {
     if (v.arrivato) return '🏁 Arrivato! Fai il tifo 🎉';
@@ -90,8 +69,6 @@ function montaPesce(el, api, s) {
 
   let raf = requestAnimationFrame(function f() {
     const now = performance.now();
-    va.style.transform = `scaleY(${now < scattoFine ? (scattoFine - now) / (durScatto * 1000) : 0})`;
-    cd.style.transform = `scaleY(${now >= scattoFine && now < cdFine ? (cdFine - now) / (durCd * 1000) : 0})`;
     if (avvisoFino && now > avvisoFino) {
       avvisoFino = 0;
       stato.textContent = base();
@@ -104,11 +81,9 @@ function montaPesce(el, api, s) {
   function aggiorna(nv) {
     if (!nv) return;
     v = nv;
-    tempo.imposta(v.resta ?? 60);
-    if (v.cdScatto) durCd = v.cdScatto;
-    if (v.durataScatto) durScatto = v.durataScatto;
+    tempo.imposta(v.resta ?? DURATA);
     tCoralli.textContent = `🪸 ${v.coralli || 0}`;
-    bolle(v.bolle ?? 3);
+    bolle(v.bolle ?? 2);
     const coralliTesto = v.coralli ? `Hai preso ${v.coralli} ${v.coralli === 1 ? 'corallo' : 'coralli'} 🪸<br>` : '';
     if (v.finito || v.arrivato || v.catturato) {
       msg.hidden = false;
@@ -127,39 +102,13 @@ function montaPesce(el, api, s) {
     messaggio(d) {
       if (!d || !d.ev) return;
       switch (d.ev) {
-        case 'scatto':
-          scattoFine = performance.now() + (d.dur || 2) * 1000;
-          cdFine = scattoFine + (d.cd || 5) * 1000;
-          durScatto = d.dur || 2;
-          durCd = d.cd || 5;
-          api.vibra(20);
-          break;
         case 'presa':
           if (d.bolle != null) bolle(d.bolle);
-          avviso(d.bolle === 1 ? '🐙 Preso! Ti resta UNA bolla!' : '🐙 Preso dal tentacolo! Aspetta…', 'male', d.dur || 2);
+          avviso(d.bolle === 1 ? '🐙 Preso! Ti resta UNA bolla!' : '🐙 Preso dal tentacolo! Aspetta…', 'male', d.dur || 1.8);
           api.vibra([80, 40, 80]);
           break;
         case 'catturato':
           api.vibra([300, 100, 300]);
-          break;
-        case 'lento':
-          avviso('🪼 Punto dalla medusa: sei lento!', 'male', d.dur || 2);
-          api.vibra(60);
-          break;
-        case 'invertito':
-          avviso('🌀 COMANDI INVERTITI!', 'viola', d.dur || 3);
-          api.vibra([40, 30, 40, 30, 40]);
-          break;
-        case 'spinta':
-          avviso('💨 Spinto indietro!', 'male', 1.2);
-          api.vibra(120);
-          break;
-        case 'marea':
-          avviso('🌊 MAREA! Nasconditi dietro uno scoglio!', 'blu', d.dur || 2.5);
-          api.vibra([200, 100, 200]);
-          break;
-        case 'riparato':
-          avviso('🪨 Al riparo! Bravo!', 'bene', 1.5);
           break;
         case 'corallo':
           tCoralli.textContent = `🪸 ${d.n}`;
@@ -185,114 +134,63 @@ function montaPolpo(el, api, s) {
   el.innerHTML = `
     <div class="plp">
       <div class="plp-testa">
-        <div class="plp-energia"></div>
-        <div class="plp-info"><span class="plp-tempo">⏱ 60</span></div>
+        <span class="plp-ruolo">🐙 Polpo</span>
+        <span class="plp-tempo">⏱ ${DURATA}</span>
       </div>
       <div class="plp-mappa"></div>
       <div class="plp-lato">
-        <div class="plp-hint">Guarda la TV 📺 Trascina il dito sulla mappa per mirare</div>
-        <div class="plp-poteri"></div>
+        <div class="plp-hint">Guarda la TV 📺 Mira sulla mappa e premi TENTACOLO</div>
+        <div class="plp-btn"></div>
       </div>
       <div class="tel-msg" hidden></div>
     </div>
     <style>
-      .plp { position:absolute; inset:0; display:flex; flex-direction:column; gap:8px; padding:10px 10px calc(12px + env(safe-area-inset-bottom)); }
-      .plp-testa { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-      .plp-energia { display:flex; gap:4px; align-items:center; font-weight:700; }
-      .plp-energia i { width:22px; height:22px; border-radius:6px; border:2px solid var(--scuro); background:rgba(20,10,45,0.6); position:relative; overflow:hidden; }
-      .plp-energia i.on { background:var(--giallo); }
-      .plp-energia i b { position:absolute; left:0; bottom:0; right:0; background:rgba(255,210,63,0.55); }
-      .plp-info { font-size:20px; font-weight:700; text-align:right; }
-      .plp-mappa { flex:none; width:100%; aspect-ratio:1.15; max-height:48vh; border-radius:18px; overflow:hidden; border:3px solid rgba(255,255,255,0.35); touch-action:none; position:relative; }
-      .plp-lato { flex:1; display:flex; flex-direction:column; justify-content:space-evenly; gap:8px; }
-      .plp-poteri button { min-height:96px; font-size:16px; }
-      .plp-hint { text-align:center; font-size:16px; font-weight:600; min-height:22px; }
-      .plp-hint.armato { color:var(--giallo); }
-      .plp-poteri { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
-      .plp-poteri button { position:relative; overflow:hidden; border:4px solid var(--scuro); border-radius:18px; background:#6d4bd8; color:#fff; font-weight:700; font-size:15px; padding:6px 2px 8px; box-shadow:0 5px 0 var(--scuro); touch-action:none; line-height:1.15; }
-      .plp-poteri button .e { display:block; font-size:30px; }
-      .plp-poteri button .c { display:block; font-size:12px; letter-spacing:1px; color:var(--giallo); }
-      .plp-poteri button .cd { position:absolute; inset:0; background:rgba(20,10,45,0.7); transform-origin:bottom; transform:scaleY(0); }
-      .plp-poteri button.no { filter:grayscale(0.8) brightness(0.6); }
-      .plp-poteri button.armato { background:#ff4d8d; transform:translateY(3px); box-shadow:0 2px 0 var(--scuro), 0 0 0 4px var(--giallo); }
-      .plp-poteri button.via { transform:translateY(4px); box-shadow:0 1px 0 var(--scuro); }
-      .plp-poteri button[data-p="marea"] { grid-column: span 2; background:#2f7ae5; }
+      .plp { position:absolute; inset:0; display:flex; flex-direction:column; gap:8px; padding:10px 12px calc(14px + env(safe-area-inset-bottom)); }
+      .plp-testa { display:flex; align-items:center; justify-content:space-between; font-size:20px; font-weight:700; }
+      .plp-mappa { flex:1.25; min-height:0; width:100%; border-radius:18px; overflow:hidden; border:3px solid rgba(255,255,255,0.35); touch-action:none; position:relative; }
+      .plp-lato { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+      .plp-hint { text-align:center; font-size:15px; font-weight:600; min-height:20px; }
+      .plp-btn { flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; }
+      .plp-btn .pad-btn { width:min(100%, 240px); height:auto; aspect-ratio:1; max-height:100%; border-radius:50%; font-size:22px; line-height:1.15; position:relative; overflow:hidden; }
+      .plp-btn .pad-btn .cd { position:absolute; inset:0; background:rgba(20,10,45,0.68); transform-origin:bottom; transform:scaleY(0); }
+      .plp-btn .pad-btn.no { filter:grayscale(0.75) brightness(0.65); }
       @media (orientation: landscape) {
-        .plp { display:grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: auto 1fr; }
+        .plp { display:grid; grid-template-columns: 1.7fr 1fr; grid-template-rows: auto 1fr; }
         .plp-testa { grid-column: 1 / 3; }
-        .plp-mappa { grid-row: 2; width:auto; height:100%; max-height:none; aspect-ratio:auto; }
-        .plp-poteri button { min-height:0; }
-        .plp-lato { grid-row: 2; justify-content:center; }
+        .plp-mappa { grid-row: 2; width:auto; height:100%; }
+        .plp-lato { grid-row: 2; }
       }
     </style>`;
-  const energiaEl = el.querySelector('.plp-energia');
+  const tRuolo = el.querySelector('.plp-ruolo');
   const tTempo = el.querySelector('.plp-tempo');
   const hint = el.querySelector('.plp-hint');
-  const box = el.querySelector('.plp-poteri');
   const zona = el.querySelector('.plp-mappa');
   const msg = el.querySelector('.tel-msg');
   const tempo = orologio();
   let v = s || {};
   let ricevuto = performance.now();
-  let armato = null;
   let dito = null;
   let mira = (v.mira || [0.5, 0.5]).slice();
   let ultimoInvio = 0;
   let pend = false;
 
-  const bottoni = {};
-  for (const k of ORDINE_POTERI) {
-    const P = POTERI[k];
-    const b = document.createElement('button');
-    b.dataset.p = k;
-    b.innerHTML = `<span class="e">${P.emoji}</span>${P.nome}<span class="c">${'⚡'.repeat(P.costo)}${P.unaVolta ? ' · 1 volta' : ''}</span><div class="cd"></div>`;
-    b.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      premi(k, b);
-    });
-    box.appendChild(b);
-    bottoni[k] = b;
-  }
-
-  // secondi di ricarica rimasti, contati da quando è arrivata l'ultima vista
-  const cdResta = (k) => Math.max(0, ((v.cd && v.cd[k]) || 0) - (performance.now() - ricevuto) / 1000);
-  const disponibile = (k) => {
-    const P = POTERI[k];
-    if (P.unaVolta && v.mareaUsata) return false;
-    return (v.energia || 0) >= P.costo && cdResta(k) <= 0;
-  };
-
-  function premi(k, b) {
-    if (!disponibile(k)) {
-      api.vibra(15);
-      hint.textContent = POTERI[k].unaVolta && v.mareaUsata ? 'La Marea è già stata usata' : cdResta(k) > 0 ? `${POTERI[k].nome}: si sta ricaricando…` : 'Non hai abbastanza energia ⚡';
-      hint.className = 'plp-hint';
-      return;
-    }
-    if (k === 'marea') {
-      // la Marea colpisce tutti: non serve mirare
-      api.invia({ p: k });
-      lampo(b);
-      armato = null;
-      return aggiornaArmato();
-    }
-    if (dito !== null) {
-      api.invia({ p: k, a: mira });
-      lampo(b);
-      armato = null;
-    } else armato = armato === k ? null : k;
-    aggiornaArmato();
-  }
-  function lampo(b) {
-    api.vibra(25);
-    b.classList.add('via');
-    setTimeout(() => b.classList.remove('via'), 150);
-  }
-  function aggiornaArmato() {
-    for (const [k, b] of Object.entries(bottoni)) b.classList.toggle('armato', k === armato);
-    hint.className = `plp-hint ${armato ? 'armato' : ''}`;
-    hint.textContent = armato ? `${POTERI[armato].emoji} Ora tocca la mappa e lascia il dito dove colpire` : 'Guarda la TV 📺 Trascina il dito sulla mappa per mirare';
-  }
+  const cdResta = () => Math.max(0, (v.cd || 0) - (performance.now() - ricevuto) / 1000);
+  const btn = api.widgets.pulsante(el.querySelector('.plp-btn'), {
+    testo: `<span style="font-size:46px">${TENTACOLO.emoji}</span><br>TENTACOLO<div class="cd"></div>`,
+    colore: '#ff4d8d',
+    onPremi: () => {
+      if (v.finito) return;
+      if (cdResta() > 0) {
+        api.vibra(15);
+        hint.textContent = 'Si sta ricaricando…';
+        return;
+      }
+      api.invia({ t: 1, a: mira });
+      api.vibra(25);
+      hint.textContent = 'Guarda la TV 📺 Mira sulla mappa e premi TENTACOLO';
+    },
+  });
+  const cdEl = btn.querySelector('.cd');
 
   // Mappa-mirino
   const cv = api.widgets.canvasPieno(zona, () => disegna());
@@ -329,12 +227,6 @@ function montaPolpo(el, api, s) {
     dito = null;
     mira = puntoMappa(e);
     mandaMira(true);
-    if (armato && disponibile(armato)) {
-      api.invia({ p: armato, a: mira });
-      lampo(bottoni[armato]);
-    }
-    armato = null;
-    aggiornaArmato();
   };
   zona.addEventListener('pointerup', su);
   zona.addEventListener('pointercancel', su);
@@ -379,16 +271,10 @@ function montaPolpo(el, api, s) {
         g.fill();
       }
     }
-    for (const [u, vv] of v.meduse || []) {
-      g.fillStyle = '#ff78c8';
-      g.beginPath();
-      g.arc(u * w, vv * h, 6, 0, TAU);
-      g.fill();
-    }
     // mirino
     const x = mira[0] * w;
     const y = mira[1] * h;
-    g.strokeStyle = armato ? '#ffd23f' : '#fff';
+    g.strokeStyle = cdResta() <= 0 ? '#fff' : 'rgba(255,255,255,0.65)';
     g.lineWidth = 3;
     g.beginPath();
     g.arc(x, y, 14, 0, TAU);
@@ -401,13 +287,7 @@ function montaPolpo(el, api, s) {
     g.moveTo(x, y + 8);
     g.lineTo(x, y + 22);
     g.stroke();
-    if (armato) {
-      g.font = '22px sans-serif';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillText(POTERI[armato].emoji, x + 24, y - 20);
-    }
-    if (!dito && !armato) {
+    if (dito === null) {
       g.fillStyle = 'rgba(255,255,255,0.55)';
       g.font = '600 14px sans-serif';
       g.textAlign = 'center';
@@ -415,25 +295,12 @@ function montaPolpo(el, api, s) {
     }
   }
 
-  function aggiornaEnergia() {
-    const max = v.max || 6;
-    if (energiaEl.children.length !== max) energiaEl.innerHTML = Array.from({ length: max }, () => '<i><b></b></i>').join('');
-    const k = v.energia < max ? clamp(((v.tRic || 0) + (performance.now() - ricevuto) / 1000) / (v.ricarica || 3), 0, 1) : 0;
-    [...energiaEl.children].forEach((pip, i) => {
-      pip.classList.toggle('on', i < v.energia);
-      pip.firstChild.style.height = i === v.energia ? `${k * 100}%` : '0';
-    });
-  }
-
   let raf = requestAnimationFrame(function f() {
-    for (const k of ORDINE_POTERI) {
-      const b = bottoni[k];
-      b.classList.toggle('no', !disponibile(k));
-      const P = POTERI[k];
-      b.querySelector('.cd').style.transform = `scaleY(${P.cd ? cdResta(k) / P.cd : 0})`;
-    }
-    aggiornaEnergia();
-    tTempo.textContent = `${v.compagno ? `con ${v.compagno} · ` : ''}⏱ ${Math.ceil(tempo.resta())}`;
+    const r = cdResta();
+    const max = v.cdMax || TENTACOLO.cd;
+    btn.classList.toggle('no', r > 0);
+    cdEl.style.transform = `scaleY(${max ? clamp(r / max, 0, 1) : 0})`;
+    tTempo.textContent = `⏱ ${Math.ceil(tempo.resta())}`;
     if (pend) mandaMira(false);
     disegna();
     raf = requestAnimationFrame(f);
@@ -443,7 +310,8 @@ function montaPolpo(el, api, s) {
     if (!nv) return;
     v = nv;
     ricevuto = performance.now();
-    tempo.imposta(v.resta ?? 60);
+    tempo.imposta(v.resta ?? DURATA);
+    tRuolo.textContent = v.compagno ? `🐙 con ${v.compagno}` : '🐙 Polpo';
     if (dito === null && v.mira) mira = v.mira.slice();
     if (v.finito) {
       msg.hidden = false;

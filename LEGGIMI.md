@@ -66,7 +66,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - Sotto "🤖 Potenza dei bot" si cambia la potenza di **tutti** i bot con un clic (e vale anche per quelli che aggiungi dopo).
 - Per cambiarne **uno solo**, clicca l'icona 🐣 / 🙂 / 🔥 accanto al suo nome, in basso a sinistra: gira tra le tre potenze.
 - Le CPU giocano pulito: sanno solo quello che saprebbe una persona (lo schermo grande e il proprio telefono), reagiscono con tempi umani e hanno ognuna un carattere un po' diverso (più aggressiva, più prudente, più costante…).
-- **BOT DA CREARE / CALIBRARE** — in questi giochi le CPU sono provvisorie (un cervello unico, le tre potenze giocano uguali): 🔦 L'Uomo Nero, 🥊 Fight Club, 🛸 Abduction.
+- **BOT DA CREARE / CALIBRARE** — in questi giochi le CPU sono provvisorie (un cervello unico, le tre potenze giocano uguali): 🔦 L'Uomo Nero, 🥊 Fight Club, 🐐 Il Capro Espiatorio.
 
 ## I minigiochi
 
@@ -80,41 +80,31 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | 🎨 Galleria d'Arte | disegno | Disegna il tema buffo, poi si vota il più bello |
 | 🌈 Colore Perfetto | selettore colore | Ricrea il colore mostrato (anche a memoria) |
 | 🖐️ Twister delle Dita | multi-touch | Un dito su ogni cerchio, senza staccarlo: telefono sul tavolo e **una mano sola** (l'altra dietro la schiena) |
-| 🤠 Mezzogiorno di Fuoco | pulsante | Spara al "FUOCO!" sullo schermo, attento alle finte |
+| 🤠 Mezzogiorno di Fuoco | pulsante | Spara al "FUOCO!" sullo schermo, attento alle finte: parole come FUNGO! o FUMO! fanno lo stesso botto, lampo e scossa del vero segnale, quindi conta solo la parola sul cartello |
 | 🔢 Il Più Alto Unico | numeri | Scegli un numero alto che nessun altro ha scelto |
 | 🪶 Batti le Ali! | tocca a raffica | Salto dalla scogliera con le ali sulle braccia: ogni tocco è un colpo d'ali. Dopo 12 secondi si plana: vince chi arriva più lontano |
-| 🐙 Il Polpo | uno contro tutti | Uno (o due) fa il Polpo, gli altri sono pesci che devono attraversare il fondale in 60 secondi. Vedi sotto |
+| 🐙 Il Polpo | uno contro tutti | Uno (o due) fa il Polpo, gli altri sono pesci che devono attraversare il fondale in 45 secondi. Vedi sotto |
 | 💣 Detonazione | gesti | Passa la bomba prima che esploda: con la bomba in mano fai 4 gesti giusti e vola da un altro. Vedi sotto |
 | 🤞 Mani Incrociate | due pollici | Twister per pollici: tieni i due pollici sui binari che scorrono, si incrociano e si allargano. Corsa a ostacoli sulla TV. Vedi sotto |
-| 🎪 Circo dei Disperati | un ruolo a testa | Cooperativo: 5 ruoli diversi sui telefoni, una sola barra per tutta la squadra. Chi ha sbagliato lo dice la Pagella del Disastro. Vedi sotto |
-| 🎭 Trova l'Intruso | D-pad a 8 direzioni + PUGNO 👊 | Tutti contro tutti, di nascosto: sei un personaggio identico a decine di passanti, solo il tuo telefono sa qual è. Mimetizzati e stendi gli altri. 3 round. Vedi sotto |
-| 🔦 L'Uomo Nero | D-pad + TORCIA / poteri | Uno contro tutti al buio: i sopravvissuti caricano le batterie e scappano, l'Uomo Nero (invisibile, solo la luce lo svela) li afferra. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
+| 🎭 Trova l'Intruso | D-pad a 8 direzioni + PUGNO 👊 | Tutti contro tutti, di nascosto: sei un personaggio identico a decine di passanti, solo il tuo telefono sa qual è. Mimetizzati e stendi gli altri. 2 round nel torneo, 3 in scelta libera. Vedi sotto |
+| 🔦 L'Uomo Nero | joystick (Uomo Nero: + AFFERRA) | Uno contro tutti al buio: i sopravvissuti caricano le batterie e scappano, l'Uomo Nero (invisibile, solo la luce lo svela) li afferra. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🥊 Fight Club | scommessa, cursore, tifo a raffica | Duelli 1 contro 1 di tempismo: il pubblico scommette su chi vince e tappa a raffica per rendergli il duello più facile. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
-| 🛸 Abduction | joystick + BRUCA (tieni premuto) + SPINGI 💥 | Sei una mucca identica a decine di altre: bruca per fare punti, resta immobile quando passa il raggio del disco volante e spingi gli altri sotto. Round secco da 60 s. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
+| 🐐 Il Capro Espiatorio | griglia di facce (tocca per votare) | 20 secondi di voto pubblico: chi è più votato si prende il peso da una tonnellata in testa. Negli ultimi 5 secondi la nebbia nasconde i voti sulla TV. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 
 ### 🐙 Il Polpo (uno contro tutti)
 
-- **Chi fa il Polpo**: nel torneo chi è più indietro in classifica; in scelta libera chi l'ha fatto meno volte nella serata. Sulla scheda iniziale c'è **🔄 Cambia Polpo** per decidere voi. Da 10 giocatori in su i Polpi sono due.
-- **Pesci** (joystick a 8 direzioni + **SCATTO**: velocità doppia per 2 s, poi 5 s di ricarica): arrivate a destra entro 60 secondi. Sopra ogni pesce ci sono le **bolle** 🫧: ogni tentacolo ne ruba una, senza bolle il pesce è **catturato**. Le bolle sono 3 quando i pesci sono solo 2 (partita a 3), altrimenti 2.
-- **Coralli** 🪸: toccarne uno vale 1 punto sicuro, ma ti ferma 1 secondo (e il Polpo lo vede).
-- **Polpo**: guarda la TV e muove il **mirino** trascinando il dito sulla mappa del telefono (i pesci non ci sono: si guardano sulla TV). Poi tocca un potere mentre tiene il mirino, oppure tocca il potere e poi il punto. Ogni potere costa energia e si vede arrivare (preavviso sulla TV), quindi i pesci possono scappare:
-
-  | Potere | Costo | Ricarica | Preavviso | Effetto |
-  |---|---|---|---|---|
-  | 🐙 Tentacolo | 1 | 3 s | 0,5 s | blocca 2 s e ruba una bolla (Polpo potenziato: fino a 2 pesci vicini) |
-  | 🪼 Medusa | 2 | 5 s | 1 s | trappola: chi la tocca va a metà velocità per 2 s (max 2, 3 con più di 12 giocatori) |
-  | 💨 Spinta | 2 | 6 s | 1 s | indietro del 20% del percorso |
-  | 🌀 Inversione | 3 | 10 s | 1,5 s | comandi al contrario per 3 s |
-  | 🌊 Marea | 4 | una volta | 2,5 s | tutti indietro del 15%, tranne chi si **nasconde dietro uno scoglio** |
-
-  Energia: 6 (ricarica 1 ogni 3 s); da 7 a 9 e da 13 a 16 giocatori il Polpo è **potenziato**: 8 di energia, ricarica 1 ogni 2,5 s.
-- **Punti**: pesce +1 se arriva, +1 per corallo, +2 a tutti se arrivano tutti (Fuga perfetta). Il Polpo vale quanto la parte di pesci che ha fermato, +2 se non arriva nessuno (Schiacciamento), −1 se arrivano tutti. In pratica sta sopra i pesci che ha fermato e sotto quelli arrivati: nel torneo prende circa un punto per ogni pesce fermato.
+- **Chi fa il Polpo**: nel torneo chi è più indietro in classifica; in scelta libera chi l'ha fatto meno volte nella serata. Sulla scheda iniziale c'è **🔄 Cambia Polpo** per decidere voi. Da 10 giocatori in su ci sono **2 Polpi** e **3 corsie**.
+- **Pesci** (solo joystick a 8 direzioni): nuotano verso destra per arrivare al traguardo entro **45 secondi**. Sopra ogni pesce ci sono le **bolle** 🫧 (3 con 3–4 giocatori, 2 da 5 in su): ogni colpo ne ruba una, senza bolle sei **catturato**.
+- **Coralli** 🪸: toccarne uno vale +1 punto sicuro, ma ti ferma **1 secondo**.
+- **Polpo**: guarda la TV, trascina il dito sulla mappa del telefono per muovere il **mirino** e preme **🐙 TENTACOLO**. Il colpo ha un preavviso visibile sulla TV di **0,72 s** (così i pesci possono schivare) e una ricarica fissa di **2,4 s**; blocca per **1,5 s** e ruba una bolla a tutti i pesci nel cerchio.
+- **Punti**: pesce +1 se arriva, +1 per corallo, +2 a tutti se arrivano tutti (**Fuga perfetta**). Il Polpo vale la parte di pesci fermati, +2 se non arriva nessuno (**Schiacciamento**), −1 se arrivano tutti: nel torneo prende circa un punto per ogni pesce fermato.
 - Se il telefono di qualcuno si spegne, una CPU gioca al suo posto finché non rientra (🤖 sul suo nome).
 
 ### 💣 Detonazione (passa la bomba)
 
 - Sulla TV ci sono le bombe al centro, con un **timer che accelera** (il numero scende sempre più in fretta), e tutti i giocatori in cerchio. Un cavo collega ogni bomba a chi ce l'ha in mano.
 - **Chi ha la bomba** vede sul telefono **4 gesti** in fila: swipe (su, giù, sinistra, destra), doppio tap, tieni premuto, pizzica (due dita che si avvicinano). Telefono in una mano, gesti con l'altra. Se li fai tutti giusti la bomba vola da un avversario a caso; se sbagli un gesto si ricomincia da capo.
+- **Niente attese tattiche**: hai **3 secondi** per iniziare (fare il primo gesto giusto), poi dal primo gesto giusto compare sul telefono la barra **"Non fermarti!"** (e una barretta discreta sotto il personaggio sulla TV): ogni gesto giusto successivo deve arrivare entro **2 secondi** dal precedente. Un errore fa ricominciare la sequenza **senza azzerare il tempo**; se scadono i 3 s iniziali o i 2 s tra un gesto e l'altro, la bomba esplode subito in mano (−1 vita). La regola vale per tutti, bot compresi (tranne chi ha il telefono scollegato ed è guidato dal bot sostitutivo).
 - Il bersaglio si decide appena arriva la bomba: sulla TV una **freccia** va da chi ha la bomba a chi la riceverà e si riempie a ogni gesto giusto. Chi è nel mirino lo vede anche sul suo telefono.
 - **Gli altri** hanno lo schermo rosso d'attesa (più acceso quando il timer è basso).
 - Quando il timer arriva a zero, chi ha la bomba perde una vita; dopo 2,5 secondi arriva una bomba nuova. Vince l'ultimo che resta in piedi.
@@ -141,32 +131,6 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - **Sulla TV** è una corsa a ostacoli: gli ostacoli nelle corsie sono le figure del percorso (tutti hanno lo stesso), gli avatar le saltano e chi sbaglia inciampa e resta lungo disteso. A destra di ogni corsia ci sono gli errori.
 - Vince chi arriva primo; dopo il primo arrivo restano 15 secondi, poi conta la strada fatta. Una gara dura circa 1 minuto e 10 (un giocatore perfetto ci mette 48 secondi).
 
-### 🎪 Circo dei Disperati (cooperativo)
-
-- **Tutti nella stessa squadra.** Ognuno ha un ruolo diverso sul telefono (lo vede già sulla scheda iniziale, con le sue regole) e fa la sua micro-azione insieme agli altri. Sulla TV c'è il tendone del circo con gli artisti e una sola **Barra della Sopravvivenza**: parte dal 100%, non si ricarica mai e scende a ogni errore. Mentre si gioca **non si vede chi sbaglia** (il pubblico fischia e tira pomodori a caso sulla pista): lo dice la Pagella, alla fine.
-- **I 5 ruoli**:
-
-  | Ruolo | Sul telefono | Errore |
-  |---|---|---|
-  | 🥁 Batterista | 3 pad colorati: le luci suonano una sequenza (3 o 4 note), poi la si rifà uguale e a tempo, seguendo il cursore | pad sbagliato, nota fuori tempo o saltata |
-  | 🤹 Giocoliere | telefono sul tavolo, 3 dita della stessa mano su 3 dei 4 cerchi; quando un cerchio diventa verde ci si sposta il dito del cerchio arancione | un dito fermo che si stacca, o troppo lento (poi si rimettono 3 dita sui cerchi blu) |
-  | 🧽 Straccio | il pubblico tira pomodori, uova e torte sul vetro: si strofina per pulire | la barra dello sporco si riempie |
-  | 🎯 Cecchino | un cursore va avanti e indietro; a ogni SPARA! si tocca quando è nel verde (che si restringe) | tocco fuori dal verde o tempo scaduto |
-  | 🧭 Navigatore | swipe nella direzione della freccia prima che finisca il tempo | direzione sbagliata o troppo lento |
-
-- **45 secondi in 3 fasi**: Riscaldamento (0–15 s, 8% a errore), Il Ritmo (15–30 s, sfide più veloci del 40%, 12%), Il Caos (30–45 s, velocità massima, 18%). Il danno dipende dalla grandezza della squadra (con 5 giocatori è quello base): con 3 giocatori un errore nel Caos toglie il 25%, con 8 il 13%. Non è proprio “5 diviso i giocatori”: così una squadra da 8 si salverebbe 3 volte su 4 e una da 3 meno di una su 2; con questa regola si salvano più o meno allo stesso modo.
-- **Il Caos** (fase 3): arrivano tre sorprese, una per tipo, in ordine a caso: 🔄 **Inversione** (3 s: il Navigatore deve fare lo swipe al contrario, il suo schermo diventa viola), 📳 **Terremoto** (2 s: i telefoni vibrano e gli schermi tremano), 🔀 **Scambio di ruoli** (5 s: due giocatori si ritrovano il ruolo dell'altro, senza preavviso). Senza Navigatore l'inversione non c'è.
-- **Squadre**: da 3 a 5 giocatori un ruolo a testa; da 6 a 8 tutti i ruoli più dei doppioni (per esempio 2 Batteristi): i doppioni ricevono le stesse sfide, e se sbagliano tutti e due la stessa sfida il danno conta una volta sola (scatta col primo). Da 9 giocatori si gioca in **due squadre** (🦁 Leoni ed 🐘 Elefanti, persone divise a metà) con due barre e **le stesse identiche sfide**.
-- **La Pagella del Disastro**: alla fine (45 secondi, o barra a zero) la TV mostra per ognuno quanti errori ha fatto e **in che secondo**, poi il verdetto.
-- **Punti** (decidono la classifica del minigioco; a pari punti sta sopra chi ha sbagliato meno, poi chi ha fatto meno danni):
-  - barra salva: +2 a tutti; chi ha fatto **0 errori** +2, altrimenti l'**MVP** (meno errori) +1;
-  - barra a zero: il **Colpevole** (più errori; a pari errori, più danni) finisce col faccione sulla TV: −1, oppure −2 se da solo ha fatto almeno il 40% degli errori della squadra;
-  - se crollano tutte e due le squadre, quella durata di più prende +1 di consolazione.
-
-  Nel torneo resta la regola di sempre: 1 punto per ogni avversario battuto, +2 al primo.
-- Le CPU sbagliano come persone vere, più o meno secondo la potenza. Se il telefono di qualcuno si spegne, una CPU Normale fa il suo ruolo finché non rientra (🤖 sul suo nome).
-- Una partita dura circa un minuto (45 secondi più la Pagella). Una squadra di 5 persone alla prima partita si salva più o meno una volta su due.
-
 ### 🎭 Trova l'Intruso (nascondino tra la folla)
 
 - **Sulla TV** c'è una piazza in festa (fontana, mercato, giostra, vicolo cieco, palco) piena di **passanti tutti uguali**: mantello grigio e maschera bianca. **I giocatori sono identici ai passanti**: stesso aspetto, stessa velocità, nessun nome. Nemmeno il tuo personaggio è segnato.
@@ -179,7 +143,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - **Monete 🪙**: compaiono ogni tanto e restano 5 secondi; le raccolgono solo i giocatori (i passanti ci passano sopra). +1, ma la moneta che sparisce sotto i tuoi piedi ti tradisce.
 - **Acqua alta 🌊**: a 55 secondi compare il cerchio sicuro (tratteggiato); da 60 secondi l'acqua sale tre volte (a 60, 70 e 80 s) fino a un cerchio grande un quarto della piazza. Chi resta nell'acqua per 3 secondi viene portato via. Molti passanti curiosi vanno a vedere l'acqua e ci restano: la folla si dirada e alla fine si resta in pochi (resa dei conti).
 - **In alto a destra** compaiono solo gli eliminati e gli errori, **mai chi ha colpito**. Chi viene eliminato vede sul telefono chi l'ha steso.
-- **Fine del round** (90 secondi, oppure quando resta un solo giocatore): giù le maschere, la TV mostra chi era chi e la tabella dei punti del round. Si giocano **3 round** (circa 5 minuti in tutto); vince chi fa più punti sommando i tre round.
+- **Fine del round** (90 secondi, oppure quando resta un solo giocatore): giù le maschere, la TV mostra chi era chi e la tabella dei punti del round. Nel **torneo** si giocano **2 round** (circa 3 minuti e mezzo in tutto), in **scelta libera** **3 round** (circa 5 minuti); vince chi fa più punti sommando i round. Il gioco lo sa da `ctx.modo` (`'torneo'` o `'libera'`) e i round sono `roundPer(modo)` in `regole.js`.
 
   | Azione | Punti |
   |---|---|
@@ -203,45 +167,27 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 
 > ⚠️ **BOT DA CREARE / CALIBRARE** — le CPU di questo gioco sono un cervello unico e semplice, fatto solo per poterlo giocare anche in pochi. **Le tre potenze (🐣 🙂 🔥) per ora giocano tutte uguali.** Da rifare con il banco di prova come negli altri giochi.
 
-- **La TV mostra solo quello che vedono i sopravvissuti.** Il labirinto è al buio: si vedono i coni di luce delle torce accese (che svelano muri e batterie), i ping, l'uscita e il **ricordo** dei muri già illuminati (appena visibile, così la mappa si disegna man mano). Chi ha la torcia spenta è invisibile anche sulla TV.
-- **L'Uomo Nero è invisibile**: appare solo quando una torcia lo colpisce (il cono diventa **bianco** e la sagoma resta 1 secondo). Le sagome uguali che girano da 6 giocatori in su sono gli **Echi**: innocui, si dissolvono quando ti arrivano addosso. Il battito sul telefono lo dà solo l'Uomo Nero vero.
+- **La TV mostra solo quello che vedono i sopravvissuti.** Il labirinto è al buio: si vedono i coni di luce delle torce sempre accese (che svelano muri e batterie), l'uscita e il **ricordo** dei muri già illuminati (appena visibile, così la mappa si disegna man mano).
+- **L'Uomo Nero è invisibile**: sulla TV appare solo quando una torcia lo colpisce (il cono diventa **bianco** e la sagoma resta 1 secondo). Da 10 giocatori in su girano anche alcuni **Echi**: sagome uguali ma innocue, che si dissolvono al contatto. Il battito sul telefono lo dà solo l'Uomo Nero vero.
 - **Chi fa l'Uomo Nero**: nel torneo chi è più indietro in classifica, in scelta libera chi l'ha fatto meno volte nella serata. Sulla scheda iniziale c'è **🔄 Cambia Uomo Nero**.
-- **Sopravvissuti** (telefono: mappa privata dove ci sei solo tu + D-pad + TORCIA + PING):
-  - **D-pad**: ci si muove nei corridoi; tenendo una direzione chiusa si va dritti e si gira appena si può. Da fermi il D-pad gira la torcia (per mirare).
-  - **🔦 TORCIA** accesa/spenta: accesa vedi e illumini, ma sulla TV (e quindi per l'Uomo Nero) sei visibile; spenta sei invisibile ma non vedi chi arriva.
-  - **🔋 Batterie**: stai fermo **2 secondi** sopra, **con la torcia accesa** (quindi visibile). Brillano piano anche al buio, così si sa dove andare.
-  - **🚪 Uscita**: la porta sul lato destro, si apre solo quando **tutte** le batterie sono cariche.
-  - **📍 PING** (ogni 8 s): un punto di luce sulla TV per 3 secondi, dove sei tu. Al massimo 3 ping insieme per tutta la squadra (il quarto cancella il più vecchio).
+- **Sopravvissuti** (telefono: mappa privata + **solo joystick**):
+  - **Joystick**: muoviti nei corridoi; la torcia è sempre accesa e guarda verso dove cammini (da fermo resta dov'era).
+  - **🔋 Batterie**: basta starci sopra **2 secondi** per caricarla. Brillano piano anche al buio, così si sa dove andare.
+  - **🚪 Uscita**: la porta sul lato destro, si apre quando **tutte** le batterie sono cariche.
   - **💓 Battito**: se l'Uomo Nero è entro 3 caselle il telefono vibra e il bordo pulsa di rosso, più veloce quando è più vicino. Non dice dove.
-  - La mappa del telefono mostra i muri già illuminati da qualcuno e quelli che hai "toccato" passando, le batterie, l'uscita, i Marchi e i ping.
-  - **Presi o scappati** non si sta a guardare: si tocca la mappa del telefono per mandare un ping dove serve.
-- **Uomo Nero** (telefono: sonar + D-pad + MORSA + poteri). Va **1,15 volte** più veloce. Sul telefono vede solo i **muri entro 2 caselle** (e il ricordo di quelli già visti), ma **chi ha la torcia accesa lo vede esattamente** (pallino giallo con il cono, come sulla TV). Chi ha la torcia spenta compare solo come **cerchio arancione** "qualcuno è lì" (senza nome né direzione), uno ogni 1,5 secondi a turno.
+  - La mappa del telefono mostra i muri già illuminati da qualcuno e quelli che hai toccato passando, le batterie e l'uscita.
+- **Uomo Nero** (telefono: sonar + joystick + **✊ AFFERRA**). Va **1,05 volte** più veloce dei sopravvissuti (2,95 contro 2,8 caselle/s). Sul telefono vede i **muri entro 2,5 caselle** (con il ricordo di quelli già visti) e tutti i sopravvissuti in gioco con i loro coni di torcia.
+  - **✊ AFFERRA**: presa a corto raggio davanti a te (1,35 caselle, senza muri in mezzo). Se colpisci togli 1 vita (3 s di rallentamento al 35% e la vittima ha 3 s di immunità); se manchi, **AFFERRA** si ricarica in **3 secondi**.
+- **Fine**: quando tutti sono scappati o presi, oppure allo scadere del tempo (chi resta dentro conta come fermato). Alla fine si accende la luce e si vede tutto.
 
-  | Potere | Ricarica | Da quanti giocatori | Effetto |
-  |---|---|---|---|
-  | ✊ Morsa | — | sempre | afferra chi è attaccato a te (niente muri in mezzo) |
-  | 😱 Urlo | 12 s | sempre | per 3 s chi ha la torcia **accesa** è paralizzato: torcia bloccata accesa e passo rallentato (−40%); sul telefono del Boss diventano rossi. Chi ha la torcia spenta è immune |
-  | ☠️ Marchio | 20 s | 6+ | un cerchio rosso dove sei, per 15 s: chi ci resta dentro 3 secondi è preso |
-  | 🌑 Blackout | 25 s | 6+ | tutte le torce spente per 4 secondi (poi si riaccendono da sole) |
-
-  Da 11 giocatori in su i poteri si ricaricano un po' prima (−20%).
-- **Tiro alla fune (Morsa)**: dura 2 secondi, fino a 3 se la vittima tocca a raffica il suo pulsante gigante. L'Uomo Nero deve toccare senza fermarsi: se smette per mezzo secondo la vittima scappa. **Salvataggio**: se un altro sopravvissuto gli punta la torcia addosso, l'Uomo Nero resta **accecato** (4 s al 40% della velocità, senza poter afferrare) e la vittima è libera. Se nessuno arriva la vittima è presa e l'Uomo Nero si riprende in 1,5 s. Chi si libera ha 2,5 s in cui non può essere riafferrato.
-- **Fine**: quando tutti sono scappati o presi, oppure allo scadere del tempo (chi resta dentro "resta al buio" e conta come fermato). Alla fine si accende la luce e si vede tutto.
-
-  | Giocatori | Batterie | Echi | Tempo | Vite | Poteri |
+  | Giocatori | Labirinto | Batterie | Echi | Tempo | Vite |
   |---|---|---|---|---|---|
-  | 3–5 | 5 | 0 | 120 s | 2 | Morsa + Urlo |
-  | 6–10 | 7 | 6–8 | 150 s | 1 | + Marchio + Blackout |
-  | 11–16 | 9 | 12–15 | 180 s | 1 | tutti, ricarica −20% |
+  | 3 | 19×11 | 3 | 0 | 90 s | 3 |
+  | 4–6 | 19×11 | 4–6 | 0 | 90 s | 2 |
+  | 7–10 | 25×14 | 6–7 | 0–1 | 120 s | 1 |
+  | 11–16 | 31×17 | 8–10 | 2–5 | 150 s | 1 |
 
-- **Punti**: sopravvissuto +4 se scappa, +1 per ogni batteria caricata, +1 per ogni salvataggio. Uomo Nero: 5 × la parte di sopravvissuti fermati (presi o rimasti dentro), +2 se non scappa nessuno (**Notte eterna**). Così sta sopra chi ha preso e sotto chi è scappato.
-- **Cose cambiate rispetto all'idea iniziale** (per renderlo più divertente):
-  - L'**Urlo** come scritto ("rivela chi ha la torcia accesa") non serviva: le torce accese si vedono già sulla TV. Ora **paralizza** chi ha la torcia accesa (torcia bloccata accesa + più lento), e chi l'ha spenta resta immune.
-  - **2 vite da 3 a 5 giocatori**: provando, in pochi l'Uomo Nero prendeva tutti in mezzo minuto. La prima Morsa persa ferisce soltanto (come le bolle in più del Polpo).
-  - Fare l'Uomo Nero era troppo difficile: sulla TV non vedi te stesso e dovevi confrontare due schermi. Ora **sul suo telefono vede esattamente chi ha la torcia accesa** (sono informazioni che tutti vedono già sulla TV). Per questo il **blip** riguarda solo chi ha la torcia spenta, e quando sono 1–2 arriva più di rado (ognuno al massimo ogni 4,5 s), altrimenti l'ultimo nascosto non ha scampo.
-  - Il **ricordo dei muri** già illuminati (TV e telefono) e le **batterie che brillano piano** anche al buio: senza, si girava a vuoto in un labirinto tutto nero.
-  - Nel **Marchio** il cerchio si vede (chi ci entra ha 3 secondi per uscire), e il **Blackout** riaccende le torce da solo alla fine.
-  - **Echi** e **ping dagli eliminati** come descritto sopra; il labirinto ha molti anelli (in un labirinto "perfetto" chi è inseguito non ha vie di fuga).
+- **Punti**: sopravvissuto +4 se scappa, +1 per ogni batteria caricata. Uomo Nero: 5 × la parte di sopravvissuti fermati (presi o rimasti dentro), +2 se non scappa nessuno (**Notte eterna**). Così sta sopra chi ha preso e sotto chi è scappato.
 - Se il telefono di qualcuno si spegne, una CPU gioca al suo posto finché non rientra.
 
 ### 🥊 Fight Club (scommesse e duelli)
@@ -287,50 +233,14 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
   - **Pareggio**: niente punti a nessuno.
 - Se il telefono di un gladiatore si spegne, una CPU combatte al suo posto finché non rientra; chi è nel pubblico e si scollega semplicemente non punta.
 
-### 🛸 Abduction (mimetizzati nel gregge)
+### 🐐 Il Capro Espiatorio (voto pubblico)
 
-> ⚠️ **BOT DA CREARE / CALIBRARE** — le CPU di questo gioco sono un cervello unico e semplice, fatto solo per poterlo giocare anche in pochi. **Le tre potenze (🐣 🙂 🔥) per ora giocano tutte uguali.** Da rifare con il banco di prova come negli altri giochi.
+> ⚠️ **BOT DA CREARE / CALIBRARE** — c'è un solo bot minimale (vota a caso, spesso il più votato in TV, ogni tanto cambia idea), uguale per tutte le potenze: serve solo per poter provare il gioco in pochi.
 
-- **Sulla TV** c'è un campo di notte visto dall'alto, con **40–80 mucche tutte uguali** (40 in 3 giocatori, 80 in 16). **Le mucche dei giocatori sono identiche alle altre**: stesso aspetto, stessa velocità, nessun nome. A destra c'è la classifica dei punti, sempre visibile.
-- **Il disco volante** pattuglia il campo a **zig-zag** (a righe o a colonne) o a **spirale** (verso fuori o verso dentro), ogni tanto si ferma qualche secondo a scrutare. Il cerchio verde per terra è il **raggio traente**.
-- **Sotto il raggio**: le mucche vere si immobilizzano (testa alta, occhi sgranati) e ripartono un attimo dopo che il raggio se n'è andato. Se ci sei tu e stai **fermo**, hai la stessa posa e il disco ti scambia per una mucca vera. Se ti **muovi** o **bruchi** vieni **rapito**: perdi **tutti** i punti e resti fuori 3 secondi. C'è un attimo (0,3 s) per mollare il joystick o BRUCA se il raggio ti arriva addosso.
-- **Telefono**:
-  - **📡 Radar**: per i primi 3 secondi (e durante il 3, 2, 1) mostra dove sei, con il disco. Poi si spegne: **la tua mucca te la devi ricordare** guardando la TV.
-  - **Joystick** (sinistra): ti muovi alla stessa velocità delle mucche vere, in qualsiasi direzione.
-  - **🌿 BRUCA** (destra, tieni premuto): il pulsante si riempie in 3 secondi; arrivato in fondo **+10** (e si continua, se tieni premuto). Se molli prima, niente. Mentre bruchi stai fermo.
-  - **💥 SPINGI** (destra, tocco): una testata alla mucca davanti a te (dove guardi, poco più di una mucca di distanza) che la sposta di una casella. Ricarica 4 s. Sulla TV non si vede chi ha dato la testata, solo la mucca che scivola. Se davanti non c'è nessuno non succede niente (e non parte la ricarica).
-- **Spinte**:
-  - Una mucca spinta **sotto il raggio** (o che è già sotto e viene spostata) si muove, quindi il disco la prende. Se è un giocatore perde tutti i punti e **chi l'ha spinto ne ruba metà**. Se è una mucca vera il disco se la porta via e basta.
-  - Una testata **fuori dal raggio** interrompe la brucata di chi la riceve (0 punti, deve ripremere BRUCA).
-  - Chi viene rapito vede sul telefono chi l'ha spinto; chi spinge un giocatore lo scopre subito (+ i punti rubati), chi spinge una mucca vera lo sa dal messaggio "era una mucca vera".
-- **Rientro**: dopo 3 secondi il disco ti rimette giù di nascosto, **al posto di una mucca vera lontana dal raggio** (sulla TV non si vede nulla). Il radar si riaccende per 3 secondi. Così, rapimento dopo rapimento, il gregge si assottiglia e nascondersi diventa più difficile.
-- **Ultimi 15 secondi**: il disco si arrabbia (luci rosse) e va più veloce (+35%), ma **ogni brucata vale +20**.
-- **Fine** (60 secondi, round secco): la TV mostra chi era chi (anello colorato, faccia e nome sopra le mucche dei giocatori). Vince chi ha più punti.
-
-  | Azione | Punti |
-  |---|---|
-  | brucata completa (3 s) | +10 (+20 negli ultimi 15 s) |
-  | brucata interrotta o mollata | 0 |
-  | rapito dal disco | perdi tutti i punti |
-  | spingere nel raggio un giocatore | +metà dei punti che perde |
-
-  | Giocatori | Mucche vere | Dischi | Raggio |
-  |---|---|---|---|
-  | 3–6 | 40–49 | 1 | normale |
-  | 7–9 | 52–58 | 1 | più grande |
-  | 10–16 | 62–80 | 2 | normale |
-
-- **Cose cambiate rispetto all'idea iniziale** (per renderlo più divertente):
-  - **Le mucche vere sotto il raggio si immobilizzano**: altrimenti chi sta fermo non si potrebbe confondere con loro (anche le mucche vere camminano e brucano). E il disco prende qualsiasi mucca che si muove sotto il raggio, anche quelle vere spinte da qualcuno: una regola sola, uguale per tutti.
-  - **Chi spinge un giocatore nel raggio gli ruba metà dei punti**: senza premio spingere serviva solo a far perdere gli altri; così è un vero colpo bastardo, e chi ruba diventa a sua volta il bersaglio.
-  - **La testata interrompe anche le brucate** (fuori dal raggio): si può dare fastidio anche quando il disco è lontano.
-  - **0,3 secondi di tolleranza** sotto il raggio: senza, bastava un dito che scivola sul joystick per perdere tutto.
-  - **Radar anche durante il 3, 2, 1**: 3 secondi per trovare la propria mucca tra 40 erano pochissimi.
-  - **Rientro al posto di una mucca vera** (invisibile sulla TV): se il disco ti rimettesse giù davanti a tutti, saprebbero subito chi sei.
-  - **Ultimi 15 secondi più veloci ma a +20**: un finale in cui rischiare (push-your-luck) conviene davvero.
-  - **Classifica sempre visibile sulla TV**: il +10 che compare accanto a un nome nell'istante in cui una mucca alza la testa… tradisce chi l'ha fatto. Gli occhi attenti lo notano.
-  - **Due dischi da 10 giocatori in su**: con un disco solo in un campo così affollato si rischiava troppo poco.
-- Se il telefono di qualcuno si spegne, una CPU gioca al suo posto finché non rientra.
+- Un solo round da **20 secondi**. Sul telefono c'è la griglia con le facce di tutti gli altri: tocca per votare, puoi cambiare voto quante volte vuoi.
+- Sulla TV gli avatar sono in cerchio, ognuno con un peso da 1 tonnellata appeso a una corda: a ogni voto la corda si sfilaccia e sotto al peso compaiono i pallini colorati (con l'iniziale) di chi lo sta votando.
+- **Nebbia**: a 5 secondi dalla fine la TV smette di aggiornarsi, ma sui telefoni si può ancora cambiare voto.
+- **Punti**: il Capro (il più votato; se sono pari, tutti i parimerito) **-3**; chi ha il voto sul Capro allo scadere **+1** (Branco); chi finisce con zero voti **+2** (Fantasma).
 
 ## Cose da sapere
 
@@ -408,18 +318,17 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 4. Aggiungi l'id in `ELENCO` dentro `public/games/index.js`.
 5. Le CPU: dentro `bot(id, dt)` usa `const cpu = ctx.cpu(id)` (vedi `public/games/cpu.js`): `cpu.livello`, `cpu.per(facile, normale, difficile)`, `cpu.reazione()` (tempi di reazione umani), `cpu.errore(sigma)`, `cpu.tratti` (carattere), `cpu.mem` (memoria del bot). Le regole da rispettare e gli obiettivi di bilanciamento sono in `test/bench/SPECIFICA.md`.
 6. `npm test` fa giocare automaticamente ogni minigioco a 3, 8 e 16 bot (di tutte e tre le potenze) e controlla che finisca con una classifica valida.
- Il test vuole che una partita stia sotto i 5 minuti simulati; un gioco più lungo (come Trova l'Intruso, con 3 round) lo dichiara con `durataMax: secondi` nel suo `host.js`.
-7. Giochi a ruoli (come Il Polpo): aggiungi a `host.js` `ruoli(giocatori, { punti, storico, escludi })`, che restituisce `{ id: 'nomeRuolo' }`, e `infoRuoli: { nomeRuolo: { emoji, nome, titolo, regole, speciale, badge } }` (`badge`: un'emoji sul gettone della scheda iniziale anche per i ruoli normali, per esempio la squadra nel Circo). La scheda iniziale mostra il ruolo speciale e il pulsante "Cambia", ogni telefono legge le regole del suo ruolo e il gioco trova i ruoli in `ctx.ruoli`. `punti` è la classifica del torneo (o `null`), `storico` quante volte ognuno ha avuto un ruolo speciale nella serata.
+ Il test vuole che una partita stia sotto i 5 minuti simulati; un gioco più lungo (come Trova l'Intruso, con 3 round in scelta libera) lo dichiara con `durataMax: secondi` nel suo `host.js`. Se la durata dipende dalla modalità (`ctx.modo`: `'torneo'` o `'libera'`, passata dal runner e dal banco) il gioco dichiara anche `durataMaxPer(modo)` (e, se cambiano le regole mostrate, `comeSiGiocaPer(modo)`): il test lo prova in tutte e due le modalità.
+7. Giochi a ruoli (come Il Polpo): aggiungi a `host.js` `ruoli(giocatori, { punti, storico, escludi })`, che restituisce `{ id: 'nomeRuolo' }`, e `infoRuoli: { nomeRuolo: { emoji, nome, titolo, regole, speciale, badge } }` (`badge`: un'emoji sul gettone della scheda iniziale anche per i ruoli normali). La scheda iniziale mostra il ruolo speciale e il pulsante "Cambia", ogni telefono legge le regole del suo ruolo e il gioco trova i ruoli in `ctx.ruoli`. `punti` è la classifica del torneo (o `null`), `storico` quante volte ognuno ha avuto un ruolo speciale nella serata.
 
 ### Test
 
 `npm test` esegue:
 - le regole (punti, pari merito, cerchio perfetto, taglio a metà, colori, numero unico, percorsi, ruoli e punti del Polpo, fondale sempre attraversabile, bombe/vite/gesti/timer di Detonazione, binari di Mani Incrociate);
-- le regole del Circo dei Disperati (`test/circo.test.mjs`): danni, squadre e ruoli da 3 a 16 giocatori, sfide dal seme, Caos, punti, e dei "robot" che giocano ogni ruolo sul telefono simulato (chi gioca perfetto non sbaglia mai, chi sta fermo sbaglia sempre);
-- le regole dell'Uomo Nero (`test/uomonero.test.mjs`): batterie/Echi/tempo/vite per numero di giocatori, labirinto tutto raggiungibile e uguale dallo stesso seme, movimento nei corridoi, luce che non passa i muri, durata della Morsa, ruoli e punti;
+- le regole dell'Uomo Nero (`test/uomonero.test.mjs`): batterie/Echi/tempo/vite per numero di giocatori, labirinto tutto raggiungibile e uguale dallo stesso seme, movimento nei corridoi, luce che non passa i muri, presa AFFERRA, ruoli e punti;
 - le regole di Fight Club (`test/fightclub.test.mjs`): numero di duelli e calendario (tutti combattono lo stesso numero di volte, coppie varie), cursore e zone, punti (Miracolo, quota alta, pareggio);
-- le regole di Abduction (`test/abduction.test.mjs`): mucche e dischi per numero di giocatori, giro del disco sempre nel campo, brucata (3 s = +10, mollata = 0, +20 alla fine), raggio (fermo = salvo, muoversi o brucare = rapito, tolleranza), spinte (nel raggio con furto di metà dei punti, fuori dal raggio interrompe la brucata, mucca vera rapita), rientro al posto di una mucca vera con il radar, mucche vere mai rapite da sole, fine a 60 s;
-- le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, e che la TV non dica mai chi è un giocatore;
+- le regole del Capro Espiatorio (`test/capro.test.mjs`): Capro, parimerito, Branco, Fantasma, voti a se stessi ignorati;
+- le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
 - una partita simulata di ogni minigioco con bot;
 - una simulazione di rete con il server vero, uno schermo e 16 telefoni finti (ingresso, riconnessione, festa piena);
 - i personaggi salvati (galleria, ripresa del posto da un altro telefono, modifica, eliminazione, riavvio del server) e la loro gestione dallo schermo (nuovo, modifica anche di chi è nella festa, niente eliminazione di chi è dentro). I test usano una cartella temporanea, quindi non toccano i tuoi personaggi.
@@ -434,6 +343,5 @@ Non fa parte di `npm test` (ci mette qualche minuto): si lancia a mano da `test/
 - `node test/bench/polpo.mjs` — Il Polpo: equilibrio per numero di giocatori (quanti pesci arrivano, quanti punti prende il Polpo), pesci e Polpi CPU contro le persone simulate.
 - `node test/bench/bomba.mjs` — Detonazione: tempo per passare la bomba, ordine dei livelli, CPU contro persone simulate (media ed esperta), durata per numero di giocatori.
 - `node test/bench/pollici.mjs` — Mani Incrociate: ordine dei livelli, CPU contro persone simulate (media ed esperta), errori e tempi per livello, durata per numero di giocatori. Le mani simulate (CPU e persone) sono in `public/games/pollici/mani.js`.
-- `node test/bench/circo.mjs` — Circo dei Disperati: quante volte la squadra si salva (da 3 a 16 giocatori, persone e CPU), equilibrio tra i ruoli (errori e Colpevoli per ruolo), CPU contro persone simulate, ordine dei livelli. Le mani simulate sono in `public/games/circo/artisti.js`.
-- `node test/bench/intruso.mjs` — Trova l'Intruso: ordine dei livelli, CPU contro persone simulate (4 e 8 giocatori), durata dei round, quanti passanti restano alla fine, eliminazioni ed errori per round. Si può lanciare una parte sola: `node test/bench/intruso.mjs 100 persone4` (oppure `ordine`, `persone8`, `durata`). La mente dei bot è in `public/games/intruso/mente.js`, i passanti in `folla.js`, la simulazione in `mondo.js`.
+- `node test/bench/intruso.mjs` — Trova l'Intruso: ordine dei livelli, CPU contro persone simulate (4 e 8 giocatori), durata dei round, quanti passanti restano alla fine, eliminazioni ed errori per round. Gioca come in scelta libera (3 round, circa 5 minuti a partita); con `torneo` come ultimo argomento gioca 2 round come nel torneo (circa 3 minuti e mezzo). Si può lanciare una parte sola: `node test/bench/intruso.mjs 100 persone4` (oppure `ordine`, `persone8`, `durata`), per esempio `node test/bench/intruso.mjs 60 durata torneo`. La mente dei bot è in `public/games/intruso/mente.js`, i passanti in `folla.js`, la simulazione in `mondo.js`.
 - `test/bench/SPECIFICA.md` — le regole delle CPU; `test/bench/RAPPORTO.md` — l'ultima revisione.

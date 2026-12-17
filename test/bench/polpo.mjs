@@ -22,21 +22,16 @@
 // - vede i passaggi tra gli scogli e ci va (la stessa "strada" delle CPU, percorso.js),
 //   con qualche esitazione: decide ogni 0,2–0,3 s;
 // - tempo di reazione log-normale, mediana 0,36 s (come cpu.reazione del Normale);
-// - si accorge di un preavviso che la riguarda 7 volte su 10 e scappa, e usa lo scatto
-//   per scappare 6 volte su 10 (se è pronto);
-// - usa lo scatto spesso anche per correre (le persone lo premono appena si ricarica);
-// - si accorge del mirino addosso 1 volta su 2 e cambia direzione;
-// - con la Marea cerca riparo 1 volta su 2;
-// - coralli: se ne vede uno vicino (< 220 px) ci va 1 volta su 2;
-// - comandi invertiti: capisce e corregge dopo ~1 s.
+// - si accorge di un preavviso del tentacolo 7 volte su 10 e scappa;
+// - si accorge del mirino addosso 1 volta su 2 e fa zig-zag;
+// - coralli: se ne vede uno vicino (< 220 px) ci va 1 volta su 2.
 // Bravura presa a caso dalla popolazione (z gaussiana): cambia attenzione e reazione.
 //
 // Persona-Polpo (dito sulla mappa del telefono, occhi sulla TV):
-// - insegue soprattutto chi è davanti (6 volte su 10), altrimenti chi è vicino al mirino;
+// - insegue chi è davanti (5 volte su 10), altrimenti chi è vicino al mirino;
 //   se un pesce ha una sola bolla, lo nota 1 volta su 2;
-// - muove il mirino a ~1100 px/s, mira dove il pesce è ora (anticipa poco), errore ~30 px;
-// - lancia il tentacolo appena può; la spinta a volte (e sul pesce tenuto 1 volta su 3);
-// - la medusa ogni tanto davanti a un pesce; la Marea a metà partita, quando se ne ricorda.
+// - muove il mirino a ~1050 px/s, anticipa poco il movimento, errore ~32 px;
+// - preme TENTACOLO quando arriva sul punto e la ricarica è pronta.
 // =============================================================================
 
 import { pathToFileURL } from 'node:url';
@@ -44,7 +39,7 @@ import { carica, partita } from './lib.mjs';
 import { gauss } from '../../public/games/cpu.js';
 import { puntiDaGruppi } from '../../public/shared/util.js';
 import { creaPercorso } from '../../public/games/polpo/percorso.js';
-import { suMappa, POTERI } from '../../public/games/polpo/regole.js';
+import { suMappa, TENTACOLO, configPolpo } from '../../public/games/polpo/regole.js';
 
 const argomenti = process.argv.slice(2);
 const VELOCE = argomenti.includes('--veloce');
@@ -68,10 +63,6 @@ function personaPesce(io) {
   const reazione = () => Math.min(2, 0.36 * Math.exp(-0.1 * z + gauss() * 0.22));
   const attenzione = clamp(0.7 + 0.1 * z, 0.4, 0.95);
   const schiva = clamp(0.5 + 0.15 * z, 0.15, 0.9);
-  const riparo = clamp(0.5 + 0.15 * z, 0.15, 0.9);
-  const scattoFuga = 0.6;
-  const scattoCorsa = clamp(0.5 + 0.2 * gauss(), 0.1, 0.9);
-  const adatta = () => Math.min(3, Math.exp(gauss() * 0.3 - 0.1 * z));
   let t = 0;
   let tDecidi = 0;
   let strada = null;
@@ -79,76 +70,40 @@ function personaPesce(io) {
   let fuga = null;
   const visti = new Map();
   let mirato = null;
-  let marea = null;
   let zig = 1;
   let tZig = 0;
   let bersaglio = null;
   const valutati = new Set();
   let jx = 0;
   let jy = 0;
-  let adattaDa = -1;
-  let fineInv = -1;
-  let eraInv = false;
-  let pronto = 0; // quando lo scatto torna disponibile (la persona vede il suo telefono)
-  let letti = 0;
-  const scatta = () => {
-    if (t >= pronto) io.input({ s: 1 });
-  };
   return {
     aggiorna(dt) {
       t += dt;
-      while (letti < io.messaggi.length) {
-        const m = io.messaggi[letti++];
-        if (m.ev === 'scatto') pronto = t + (m.dur || 2) + (m.cd || 5);
-      }
       const tv = io.ctx.__gioco.tv();
       const me = tv.pesci.find((p) => p.id === io.id);
       if (!me || !me.inGioco) return;
       if (!strada) strada = creaPercorso(tv.fondale, { raggio: tv.raggio });
       for (const a of tv.attacchi) {
-        const k = `${a.tipo}${a.x.toFixed(0)}${a.y.toFixed(0)}`;
+        const k = `${a.x.toFixed(0)},${a.y.toFixed(0)}`;
         if (!visti.has(k)) visti.set(k, { vede: Math.random() < attenzione, quando: t + reazione() });
         const v = visti.get(k);
         if (!v.vede || t < v.quando || v.fatto) continue;
         const d = Math.hypot(me.x - a.x, me.y - a.y);
-        if (d > a.raggio + tv.raggio + 14) continue;
+        if (d > a.raggio + tv.raggio + 14 * tv.scala) continue;
         v.fatto = true;
         const ex = (me.x - a.x) / (d || 1) + 0.5;
         const ey = d < 6 ? (Math.random() < 0.5 ? 1 : -1) : (me.y - a.y) / d;
-        if (Math.random() < scattoFuga) scatta();
         fuga = { d: [ex, ey], fino: t + a.resta + 0.15 };
         bersaglio = null;
       }
-      if (tv.marea != null && !marea) marea = { vede: Math.random() < riparo, quando: t + reazione() * 1.2 };
-      if (tv.marea == null) marea = null;
-      if (marea && marea.vede && t >= marea.quando && !marea.meta) {
-        let best = null;
-        let bd = Infinity;
-        for (const s of tv.fondale.scogli) {
-          if (s.corsia !== me.corsia) continue;
-          const mx = s.x - s.r - 40 * tv.scala;
-          const d = Math.hypot(mx - me.x, s.y - me.y);
-          if (d / (tv.V * 1.5) < tv.marea - 0.2 && d < bd && strada.dritto(me.x, me.y, mx, s.y)) {
-            bd = d;
-            best = { x: mx, y: s.y };
-          }
-        }
-        marea.meta = best || { nessuna: true };
-      }
-      const mirino = tv.polpi.find((o) => Math.hypot(o.mx - me.x, o.my - me.y) < 150 * tv.scala);
+      const mirino = tv.polpi.find((o) => Math.hypot(o.mx - me.x, o.my - me.y) < 145 * tv.scala);
       if (!mirino) mirato = null;
       else if (!mirato) mirato = { o: mirino, vede: Math.random() < schiva, quando: t + reazione() };
-      if (me.invertito && !eraInv) adattaDa = t + adatta();
-      if (!me.invertito && eraInv) fineInv = t + reazione();
-      eraInv = me.invertito;
       if (t >= tDecidi) {
         tDecidi = t + 0.2 + Math.random() * 0.1;
         let d;
         if (fuga && t < fuga.fino) d = fuga.d;
-        else if (marea && marea.meta && !marea.meta.nessuna) {
-          const m = marea.meta;
-          d = Math.hypot(m.x - me.x, m.y - me.y) < 12 ? [0, 0] : [m.x - me.x, m.y - me.y];
-        } else {
+        else {
           fuga = null;
           for (const c of tv.coralli) {
             const k = `${c.x.toFixed(0)},${c.y.toFixed(0)}`;
@@ -167,15 +122,10 @@ function personaPesce(io) {
             }
             if (strada.dritto(me.x, me.y, me.x + 28 * tv.scala, me.y + zig * 28 * tv.scala)) d = [1, zig];
           }
-          if (t >= pronto && Math.random() < scattoCorsa * 0.3) scatta();
         }
         rotta = dir8(d[0], d[1]);
       }
-      let [ux, uy] = rotta;
-      if ((me.invertito && adattaDa >= 0 && t >= adattaDa) || (!me.invertito && t < fineInv)) {
-        ux = -ux;
-        uy = -uy;
-      }
+      const [ux, uy] = rotta;
       if (ux !== jx || uy !== jy) {
         jx = ux;
         jy = uy;
@@ -188,28 +138,21 @@ function personaPesce(io) {
 function personaPolpo(io) {
   const z = gauss();
   const reazione = () => Math.min(2, 0.36 * Math.exp(-0.1 * z + gauss() * 0.22));
-  const vel = 1100 * Math.exp(0.15 * z);
-  const errore = 30 * Math.exp(-0.25 * z);
-  const anticipo = clamp(0.25 + 0.15 * z, 0, 0.7);
-  const tMarea = 18 + Math.random() * 25;
+  const vel = 1050 * Math.exp(0.15 * z);
+  const errore = 34 * Math.exp(-0.25 * z);
+  const anticipo = clamp(0.25 + 0.15 * z, 0, 0.65);
   let t = 0;
   let piano = null;
   let tDecidi = 0.8;
   let tInvio = 0;
   let tUltimo = 0;
   const prima = new Map();
-  let energia = 6;
-  let cd = {};
-  let mareaUsata = false;
-  const pronto = (k) => (cd[k] || 0) <= t && energia >= POTERI[k].costo && !(k === 'marea' && mareaUsata);
   return {
     aggiorna(dt) {
       t += dt;
       const tv = io.ctx.__gioco.tv();
       const me = tv.polpi.find((o) => o.id === io.id);
       if (!me) return;
-      energia = me.energia; // la persona vede la sua barra sul telefono
-      mareaUsata = tv.mareaUsata;
       const vivi = tv.pesci.filter((p) => p.inGioco);
       if (!vivi.length) return;
       // velocità dei pesci stimata dal movimento
@@ -217,33 +160,25 @@ function personaPolpo(io) {
         const v = prima.get(p.id);
         prima.set(p.id, { x: p.x, y: p.y, t, vx: v && t > v.t ? (p.x - v.x) / (t - v.t) : 0, vy: v && t > v.t ? (p.y - v.y) / (t - v.t) : 0 });
       }
-      const lancia = (k) => {
-        io.input({ p: k });
-        cd[k] = t + POTERI[k].cd;
-      };
-      if (!mareaUsata && t > tMarea && pronto('marea') && Math.random() < 0.5 * dt) return lancia('marea');
+      if (me.cd > 0) return;
       if (!piano && t >= tDecidi) {
         tDecidi = t + 0.45 + Math.random() * 0.3;
+        const afferrabili = vivi.filter((p) => !p.presa && !p.immune);
+        if (!afferrabili.length) return;
         let q;
-        const ultima = vivi.filter((p) => p.bolle === 1);
-        if (ultima.length && Math.random() < 0.5) q = ultima[Math.floor(Math.random() * ultima.length)];
-        else if (Math.random() < 0.6) q = vivi.reduce((a, b) => (b.x > a.x ? b : a));
-        else q = vivi.reduce((a, b) => (Math.hypot(b.x - me.mx, b.y - me.my) < Math.hypot(a.x - me.mx, a.y - me.my) ? b : a));
-        const tenuto = vivi.find((p) => p.presa);
-        let tipo = null;
-        if (tenuto && pronto('spinta') && Math.random() < 0.33) {
-          q = tenuto;
-          tipo = 'spinta';
-        } else if (pronto('tentacolo') && !q.presa && !q.immune) tipo = 'tentacolo';
-        else if (pronto('medusa') && Math.random() < 0.2) tipo = 'medusa';
-        else if (pronto('spinta') && Math.random() < 0.3) tipo = 'spinta';
-        if (tipo) piano = { q: q.id, tipo, ex: gauss() * errore, ey: gauss() * errore, scade: t + 2.5, pronto: null };
+        const ultima = afferrabili.filter((p) => p.bolle === 1);
+        const fermo = afferrabili.find((p) => p.corallo);
+        if (fermo && Math.random() < 0.4) q = fermo;
+        else if (ultima.length && Math.random() < 0.45) q = ultima[Math.floor(Math.random() * ultima.length)];
+        else if (Math.random() < 0.55) q = afferrabili.reduce((a, b) => (b.x > a.x ? b : a));
+        else q = afferrabili.reduce((a, b) => (Math.hypot(b.x - me.mx, b.y - me.my) < Math.hypot(a.x - me.mx, a.y - me.my) ? b : a));
+        piano = { q: q.id, ex: gauss() * errore * tv.scala, ey: gauss() * errore * tv.scala, scade: t + 2.2, pronto: null };
       }
       if (!piano) return;
       const p = vivi.find((x) => x.id === piano.q);
       if (!p || t > piano.scade) return void (piano = null);
       const v = prima.get(p.id);
-      const lead = piano.tipo === 'medusa' ? 1.8 : anticipo * POTERI[piano.tipo].tell;
+      const lead = p.corallo ? 0 : anticipo * (TENTACOLO.tell + 0.15);
       const tx = p.x + v.vx * lead + piano.ex;
       const ty = p.y + v.vy * lead + piano.ey;
       const dx = tx - me.mx;
@@ -255,10 +190,10 @@ function personaPolpo(io) {
         tInvio = t + 0.04;
         io.input({ m: suMappa(me.mx + (dx / d) * passo, me.my + (dy / d) * passo) });
       }
-      if (d < 30 * tv.scala) {
+      if (d < 34 * tv.scala && me.cd <= 0) {
         if (piano.pronto == null) piano.pronto = t + reazione() * 0.5;
         if (t >= piano.pronto) {
-          if (pronto(piano.tipo)) lancia(piano.tipo);
+          io.input({ t: 1 });
           piano = null;
         }
       }
@@ -269,7 +204,6 @@ function personaPolpo(io) {
 // ---------------------------------------------------------------------------
 
 const def = conTv(await carica('polpo'));
-const polpiPer = (n) => (n >= 10 ? 2 : 1);
 const opz = { secondiMax: 120 };
 const arrivato = (r, id) => (r.dettagli[id] || '').includes('Arrivato');
 const catturato = (r, id) => (r.dettagli[id] || '').includes('Catturato');
@@ -299,7 +233,7 @@ function gioca(specs, volte) {
 function equilibrio() {
   console.log(`\n1. Equilibrio, tutte CPU Normali (${VOLTE} partite per numero di giocatori): obiettivo 45–65% di pesci arrivati`);
   for (const n of [3, 4, 5, 6, 8, 9, 11, 14, 16]) {
-    const np = polpiPer(n);
+    const np = configPolpo(n).polpi;
     const specs = Array.from({ length: n }, (_, i) => (i < np ? { livello: 1, ruolo: 'polpo' } : { livello: 1 }));
     let arr = 0;
     let catt = 0;

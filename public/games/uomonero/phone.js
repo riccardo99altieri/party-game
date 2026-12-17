@@ -1,10 +1,9 @@
 // L'Uomo Nero sul telefono: due interfacce, scelte dal ruolo.
 // Sopravvissuto: mappa privata (solo tu, i muri già illuminati e quelli che hai toccato),
-// D-pad, TORCIA, PING e il battito quando l'Uomo Nero è vicino.
-// Uomo Nero: sonar (muri entro 2 caselle), blip "c'è qualcuno lì", D-pad, MORSA e poteri.
-// In entrambi, durante la Morsa, un pulsante gigante da toccare a raffica.
+// solo joystick (la torcia è sempre accesa) e il battito quando l'Uomo Nero è vicino.
+// Uomo Nero: sonar (muri entro 2,5 caselle), tutti i sopravvissuti, joystick e AFFERRA.
 
-import { decodifica, indice, NORD, SUD, OVEST, EST, TORCIA, SONAR, BLIP, PING, POTERI } from './regole.js';
+import { decodifica, indice, NORD, SUD, OVEST, EST, TORCIA, SONAR, AFFERRA } from './regole.js';
 
 const TAU = Math.PI * 2;
 
@@ -25,33 +24,21 @@ const STILE = `
   .un-stato.oro { color:#ffd23f; transform:scale(1.06); }
   .un-stato.viola { color:#c9a7ff; transform:scale(1.06); }
   .un-pad { flex:1; display:flex; gap:10px; padding:0 12px calc(14px + env(safe-area-inset-bottom)); min-height:0; }
-  .un-joy { flex:1.3; border-radius:28px; background:rgba(255,255,255,0.05); border:3px dashed rgba(255,255,255,0.18); }
-  .un-btns { flex:1; display:flex; flex-direction:column; gap:10px; min-height:0; }
-  .un-btns > div { display:flex; min-height:0; }
+  .un-joy { flex:1; border-radius:28px; background:rgba(255,255,255,0.05); border:3px dashed rgba(255,255,255,0.18); }
+  .un.boss .un-joy { flex:1.3; }
+  .un-btns { flex:1; display:flex; min-height:0; }
   .un-btns .pad-btn { border-radius:24px; font-size:21px; line-height:1.15; position:relative; overflow:hidden; }
   .un .pad-btn .cd { position:absolute; inset:0; background:rgba(10,6,24,0.7); transform-origin:bottom; transform:scaleY(0); pointer-events:none; }
   .un .pad-btn.spento { filter:grayscale(0.85) brightness(0.55); }
-  .un-poteri { display:flex; gap:8px; padding:0 12px 10px; }
-  .un-poteri > div { flex:1; display:flex; height:64px; }
-  .un-poteri .pad-btn { border-radius:18px; font-size:15px; line-height:1.1; position:relative; overflow:hidden; box-shadow:0 6px 0 var(--scuro); }
   .un.b1 { animation:un-battito 1s infinite; }
   .un.b2 { animation:un-battito .62s infinite; }
   .un.b3 { animation:un-battito .36s infinite; }
   @keyframes un-battito { 0%,100% { box-shadow:inset 0 0 0 0 rgba(255,30,60,0); } 15% { box-shadow:inset 0 0 0 8px #ff2a3d, inset 0 0 70px rgba(255,30,60,0.6); } 35% { box-shadow:inset 0 0 0 3px rgba(255,30,60,0.4); } 50% { box-shadow:inset 0 0 0 7px #ff2a3d, inset 0 0 50px rgba(255,30,60,0.45); } }
-  .un.marchio { box-shadow:inset 0 0 0 7px #ff4d6d, inset 0 0 80px rgba(255,40,70,0.6); }
   .un-fuori { flex:1; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; padding:0 18px calc(14px + env(safe-area-inset-bottom)); }
   .un-fuori h1 { margin:0; font-size:28px; }
   .un-fuori p { margin:0; font-size:17px; opacity:.9; }
   .un.fuori .un-pad { display:none; }
   .un.fuori .un-fuori { display:flex; }
-  .un-morsa { position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:20px; background:rgba(60,4,20,0.92); }
-  .un-morsa[hidden] { display:none; }
-  .un-morsa h1 { margin:0; font-size:30px; text-align:center; }
-  .un-morsa p { margin:0; font-size:17px; text-align:center; opacity:.9; }
-  .un-morsa .barra { width:85%; height:22px; border-radius:11px; background:rgba(255,255,255,0.15); overflow:hidden; }
-  .un-morsa .barra i { display:block; height:100%; width:0; background:#ff2a3d; }
-  .un-morsa .grosso { width:min(70vw, 42vh); aspect-ratio:1; display:flex; }
-  .un-morsa .grosso .pad-btn { border-radius:50%; font-size:30px; }
 `;
 
 function orologio() {
@@ -63,17 +50,10 @@ function orologio() {
 }
 
 // Mappa sul telefono: dimensioni prese dal labirinto, conversione da caselle a pixel.
-function creaMappa(api, box, v, toccata) {
+function creaMappa(api, box, v) {
   box.style.width = `min(calc(100% - 20px), calc(40vh * ${v.col} / ${v.rig}))`;
   box.style.aspectRatio = `${v.col} / ${v.rig}`;
-  const tela = api.widgets.canvasPieno(box, () => {});
-  if (toccata) {
-    box.addEventListener('pointerdown', (e) => {
-      const [x, y] = tela.punto(e);
-      toccata((x / tela.w) * v.col, (y / tela.h) * v.rig);
-    });
-  }
-  return tela;
+  return api.widgets.canvasPieno(box, () => {});
 }
 
 function muri(g, lab, x, y, k) {
@@ -96,8 +76,8 @@ function muri(g, lab, x, y, k) {
   }
 }
 
-// Batterie, uscita, Marchi e ping: le cose che si vedono sulla TV anche al buio.
-function segnali(g, v, k, now, { batt, bt, ap, mk, pg }) {
+// Batterie e uscita: le cose fisse della mappa che brillano anche al buio.
+function segnali(g, v, k, now, { batt, bt, ap }) {
   batt.forEach(([x, y], i) => {
     if (bt[i] === '1') return;
     g.fillStyle = `rgba(255,210,63,${0.6 + 0.3 * Math.sin(now / 300 + i)})`;
@@ -106,27 +86,6 @@ function segnali(g, v, k, now, { batt, bt, ap, mk, pg }) {
   const [ux, uy] = v.uscita;
   g.fillStyle = ap ? '#4cd97b' : '#ff4d6d';
   g.fillRect((ux + 1) * k - Math.max(3, k * 0.18), (uy + 0.1) * k, Math.max(3, k * 0.18), k * 0.8);
-  for (const [x, y] of mk || []) {
-    g.beginPath();
-    g.arc(x * k, y * k, POTERI.marchio.raggio * k, 0, TAU);
-    g.fillStyle = 'rgba(220,30,60,0.25)';
-    g.fill();
-    g.strokeStyle = '#ff4d6d';
-    g.lineWidth = 2;
-    g.stroke();
-  }
-  for (const [x, y, c] of pg || []) {
-    const f = (now / 900) % 1;
-    g.strokeStyle = c;
-    g.lineWidth = 2.5;
-    g.beginPath();
-    g.arc(x * k, y * k, k * (0.2 + f), 0, TAU);
-    g.stroke();
-    g.fillStyle = c;
-    g.beginPath();
-    g.arc(x * k, y * k, Math.max(3, k * 0.18), 0, TAU);
-    g.fill();
-  }
 }
 
 function etichetta(g, testo, x, y, w) {
@@ -140,23 +99,6 @@ function etichetta(g, testo, x, y, w) {
   g.strokeText(testo, tx, ty);
   g.fillStyle = '#fff';
   g.fillText(testo, tx, ty);
-}
-
-function morsaOverlay(el, api, titolo, sotto, testo, colore) {
-  const box = document.createElement('div');
-  box.className = 'un-morsa';
-  box.hidden = true;
-  box.innerHTML = `<h1>${titolo}</h1><p>${sotto}</p><div class="barra"><i></i></div><div class="grosso"></div>`;
-  el.appendChild(box);
-  api.widgets.pulsante(box.querySelector('.grosso'), {
-    testo,
-    colore,
-    onPremi: () => {
-      api.invia({ tap: 1 });
-      api.vibra(12);
-    },
-  });
-  return { box, barra: box.querySelector('.barra i') };
 }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -173,7 +115,6 @@ function montaSopr(el, api, s) {
       <div class="un-stato">🔦 Trova le batterie</div>
       <div class="un-pad">
         <div class="un-joy"></div>
-        <div class="un-btns"><div class="b-torcia" style="flex:2"></div><div class="b-ping" style="flex:1"></div></div>
       </div>
       <div class="un-fuori"></div>
       <div class="tel-msg" hidden></div>
@@ -194,42 +135,13 @@ function montaSopr(el, api, s) {
   let pos = { x: v.p ? v.p[0] : 0.5, y: v.p ? v.p[1] : 0.5 };
   let vista = { ...pos };
   let ang = v.a || 0;
-  let torcia = !!v.tr;
-  let mondo = { batt: v.batt || [], bt: v.bt || '', ap: v.ap, mk: [], pg: [] };
+  let mondo = { batt: v.batt || [], bt: v.bt || '', ap: v.ap };
   let battito = 0;
   let carica = 0;
-  let terrore = false;
-  let buio = false;
-  let marchio = 0;
-  let cdPing = 0;
   let avvisoFino = 0;
   let prossimoBattito = 0;
 
-  const bTorcia = api.widgets.pulsante(el.querySelector('.b-torcia'), {
-    testo: '<span class="ico" style="font-size:40px">🔦</span><br><span class="lbl">TORCIA</span>',
-    colore: '#f2b33d',
-    onPremi: () => {
-      api.invia({ to: 1 });
-      api.vibra(15);
-    },
-  });
-  const bPing = api.widgets.pulsante(el.querySelector('.b-ping'), {
-    testo: '📍 PING<div class="cd"></div>',
-    colore: '#3ec6ff',
-    onPremi: () => {
-      if (performance.now() < cdPing) return;
-      api.invia({ pg: 1 });
-    },
-  });
-  const cdBox = bPing.querySelector('.cd');
-  const m = morsaOverlay(radice, api, "👤 L'UOMO NERO TI HA PRESO!", 'Dimenati! Gli altri ti salvano puntandogli la torcia addosso', '👋<br>DIMENATI!', '#ff4d6d');
-
-  const tela = creaMappa(api, el.querySelector('.un-mappa'), v, (x, y) => {
-    // da fuori (preso o scappato) si tocca la mappa per mandare un ping
-    if (v.vivo !== false && !v.fuggito) return;
-    if (performance.now() < cdPing || v.finito) return;
-    api.invia({ pg: [Math.round(x * 100) / 100, Math.round(y * 100) / 100] });
-  });
+  const tela = creaMappa(api, el.querySelector('.un-mappa'), v);
 
   function caricaEsp(txt) {
     esp = new Uint8Array(v.col * v.rig);
@@ -260,14 +172,12 @@ function montaSopr(el, api, s) {
     if (v.vivo === false || v.fuggito) return;
     const px = vista.x * k;
     const py = vista.y * k;
-    if (torcia && !buio) {
-      g.beginPath();
-      g.moveTo(px, py);
-      g.arc(px, py, TORCIA.raggio * k, ang - TORCIA.apertura, ang + TORCIA.apertura);
-      g.closePath();
-      g.fillStyle = 'rgba(255,214,120,0.22)';
-      g.fill();
-    }
+    g.beginPath();
+    g.moveTo(px, py);
+    g.arc(px, py, TORCIA.raggio * k, ang - TORCIA.apertura, ang + TORCIA.apertura);
+    g.closePath();
+    g.fillStyle = 'rgba(255,214,120,0.22)';
+    g.fill();
     const puls = (now / 700) % 1;
     g.beginPath();
     g.arc(px, py, k * 0.3 + puls * k * 0.6, 0, TAU);
@@ -293,14 +203,11 @@ function montaSopr(el, api, s) {
 
   function base() {
     if (v.finito) return '🏁 Fine!';
-    if (buio) return '🌑 BLACKOUT! Torce spente…';
-    if (marchio > 0) return '☠️ Sei nel Marchio! ESCI SUBITO!';
-    if (terrore) return '😱 Paralizzato dalla paura!';
     if (carica > 0) return `🔋 Carico… ${Math.round(carica * 100)}%`;
     if (battito >= 2) return "💓 L'Uomo Nero è VICINISSIMO!";
     if (battito === 1) return "💓 L'Uomo Nero è vicino…";
     if (mondo.ap) return "🚪 L'uscita è aperta: scappa! (a destra)";
-    return torcia ? '🔦 Cerca le batterie 🔋' : '🌑 Torcia spenta: sei invisibile';
+    return '🔦 Cerca le batterie 🔋';
   }
   function avviso(testo, classe, durata = 1.8) {
     stato.textContent = testo;
@@ -310,12 +217,7 @@ function montaSopr(el, api, s) {
   function scriviStato() {
     if (avvisoFino) return;
     stato.textContent = base();
-    stato.className = `un-stato ${buio ? 'viola' : marchio > 0 || terrore || battito >= 2 ? 'male' : carica > 0 || mondo.ap ? 'oro' : ''}`;
-  }
-  function scriviTorcia() {
-    bTorcia.querySelector('.lbl').textContent = buio ? 'BLACKOUT' : torcia ? 'ACCESA' : 'SPENTA';
-    bTorcia.querySelector('.ico').textContent = torcia && !buio ? '🔦' : '🌑';
-    bTorcia.classList.toggle('spento', !torcia || buio);
+    stato.className = `un-stato ${battito >= 2 ? 'male' : carica > 0 || mondo.ap ? 'oro' : ''}`;
   }
   function scriviTesta() {
     const tot = mondo.batt.length;
@@ -328,7 +230,6 @@ function montaSopr(el, api, s) {
     const dt = Math.min(0.1, (now - ultimo) / 1000);
     ultimo = now;
     tTempo.textContent = `⏱ ${Math.ceil(tempo.resta())}`;
-    cdBox.style.transform = `scaleY(${Math.max(0, cdPing - now) / (PING.cd * 1000)})`;
     if (avvisoFino && now > avvisoFino) {
       avvisoFino = 0;
       scriviStato();
@@ -337,7 +238,6 @@ function montaSopr(el, api, s) {
     radice.classList.toggle('b1', vivo && battito === 1);
     radice.classList.toggle('b2', vivo && battito === 2);
     radice.classList.toggle('b3', vivo && battito === 3);
-    radice.classList.toggle('marchio', vivo && marchio > 0);
     if (vivo && battito > 0 && now > prossimoBattito) {
       api.vibra(battito === 3 ? [60, 60, 60] : [45, 90, 45]);
       prossimoBattito = now + [0, 1000, 620, 360][battito];
@@ -357,24 +257,21 @@ function montaSopr(el, api, s) {
       if (nuovoLab) vista = { ...pos };
     }
     ang = v.a ?? ang;
-    torcia = !!v.tr;
     mondo.batt = v.batt || mondo.batt;
     mondo.bt = v.bt ?? mondo.bt;
     mondo.ap = v.ap;
     tempo.imposta(v.resta ?? 0);
     radice.classList.toggle('fuori', v.vivo === false || !!v.fuggito);
-    m.box.hidden = !v.morsa || v.finito;
     if (v.vivo === false || v.fuggito) {
       battito = 0;
       fuori.innerHTML = v.fuggito
-        ? `<h1>🚪 Sei scappato!</h1><p>Sei in salvo. Puoi ancora aiutare: <b>tocca la mappa</b> per mandare un ping sulla TV (ogni ${PING.cd} s).</p>`
-        : `<h1>${v.causa === 'marchio' ? '☠️ Preso dal Marchio' : "👤 L'Uomo Nero ti ha preso"}</h1><p>Non è finita: <b>tocca la mappa</b> per mandare un ping agli altri (ogni ${PING.cd} s). L'Uomo Nero era <b>${esc(v.boss)}</b>.</p>`;
+        ? '<h1>🚪 Sei scappato!</h1><p>Sei in salvo! Fai il tifo guardando la TV.</p>'
+        : `<h1>👤 L'Uomo Nero ti ha preso</h1><p>Guarda la TV per vedere come va a finire! L'Uomo Nero era <b>${esc(v.boss)}</b>.</p>`;
     }
     if (v.finito && v.ris) {
       msg.hidden = false;
       msg.innerHTML = `<div class="emoji-grande">${v.fuggito ? '🚪' : v.ris.notte ? '👤' : '🔦'}</div><h1>${v.ris.punti} punti</h1><p>${esc(v.ris.det)}</p><p>Scappati ${v.ris.fuggiti} su ${v.ris.tot} · l'Uomo Nero era <b>${esc(v.boss)}</b></p>`;
     } else msg.hidden = true;
-    scriviTorcia();
     scriviTesta();
     scriviStato();
   }
@@ -389,19 +286,10 @@ function montaSopr(el, api, s) {
       if (d.s != null) tempo.imposta(d.s);
       if (d.x) for (const i of d.x) esp[i] = 1;
       if (d.bt != null) mondo.bt = d.bt;
-      if (d.pg) mondo.pg = d.pg;
-      if (d.mk) mondo.mk = d.mk;
       if (d.ap != null) mondo.ap = !!d.ap;
-      if (d.tr != null) torcia = !!d.tr;
-      if (d.bo != null) buio = !!d.bo;
-      if (d.pr != null) m.barra.style.width = `${Math.round(d.pr * 100)}%`;
       if (d.s != null) {
-        // messaggio periodico dello schermo (gli eventi arrivano a parte)
         battito = d.b || 0;
         carica = d.c || 0;
-        terrore = !!d.te;
-        marchio = d.mz || 0;
-        scriviTorcia();
         scriviTesta();
         scriviStato();
       }
@@ -414,44 +302,13 @@ function montaSopr(el, api, s) {
           avviso("🚪 L'USCITA È APERTA! Corri a destra!", 'bene', 3);
           api.vibra([80, 50, 80, 50, 160]);
           break;
-        case 'morsa':
-          avviso(`😱 ${d.chi} è nella Morsa! Puntagli la torcia vicino!`, 'male', 2.5);
-          api.vibra([100, 50, 100]);
-          break;
-        case 'eroe':
-          avviso(`🔦 Hai salvato ${d.chi}! +1`, 'bene', 2.5);
-          api.vibra([30, 30, 120]);
-          break;
-        case 'salvato':
-          avviso(`🙏 ${d.da} ti ha salvato! Scappa!`, 'bene', 2.5);
-          break;
-        case 'libero':
-          avviso('💨 Sei sgusciato via! Scappa!', 'bene', 2);
-          break;
-        case 'urlo':
-          avviso('😱 URLO! Torcia bloccata, gambe di piombo!', 'male', d.dur || 3);
-          api.vibra([200, 60, 200]);
-          break;
-        case 'blackout':
-          avviso('🌑 BLACKOUT! Tutte le torce spente!', 'viola', d.dur || 4);
-          api.vibra([300]);
-          break;
-        case 'nobuio':
-          avviso('🌑 Durante il blackout la torcia non si accende', 'viola', 1.4);
-          break;
-        case 'noterrore':
-          avviso('😱 Hai troppa paura per spegnerla!', 'male', 1.4);
-          break;
         case 'ferito':
-          avviso('🩸 Ferito! Ti resta una vita sola: scappa!', 'male', 2.5);
+          avviso(d.vite === 1 ? '🩸 Ferito! Ti resta una vita sola: scappa!' : `🩸 Ferito! Ti restano ${d.vite} vite`, 'male', 2.5);
           api.vibra([150, 60, 150]);
           break;
         case 'eco':
           avviso('👻 Era solo un Eco… (sparito)', 'viola', 2);
           api.vibra(40);
-          break;
-        case 'ping':
-          cdPing = performance.now() + (d.cd || PING.cd) * 1000;
           break;
       }
     },
@@ -468,21 +325,18 @@ function montaSopr(el, api, s) {
 
 function montaBoss(el, api, s) {
   let v = s || {};
-  const poteri = v.poteri || ['urlo'];
   el.innerHTML = `
     <div class="un boss">
       <div class="un-testa"><span>👤 Uomo Nero</span><span class="un-tempo">⏱ 0</span><span class="un-presi">💀 0/0</span></div>
       <div class="un-mappa"></div>
       <div class="un-stato">👤 Caccia!</div>
-      <div class="un-poteri">${poteri.map((k) => `<div data-k="${k}"></div>`).join('')}</div>
       <div class="un-pad">
         <div class="un-joy"></div>
-        <div class="un-btns"><div class="b-morsa" style="flex:1"></div></div>
+        <div class="un-btns"><div class="b-afferra" style="flex:1"></div></div>
       </div>
       <div class="tel-msg" hidden></div>
     </div>
     <style>${STILE}</style>`;
-  const radice = el.querySelector('.un');
   const tTempo = el.querySelector('.un-tempo');
   const tPresi = el.querySelector('.un-presi');
   const stato = el.querySelector('.un-stato');
@@ -495,37 +349,24 @@ function montaBoss(el, api, s) {
   const ricordo = new Uint8Array(v.col * v.rig);
   let pos = { x: v.p ? v.p[0] : 0.5, y: v.p ? v.p[1] : 0.5 };
   let vista = { ...pos };
-  let mondo = { batt: v.batt || [], bt: v.bt || '', ap: v.ap, mk: [], pg: [] };
-  const blips = []; // { x, y, t }
-  let accese = []; // [x, y, verso, paralizzato] di chi ha la torcia accesa
-  let cd = {};
+  let ang = v.a ?? Math.PI;
+  let mondo = { batt: v.batt || [], bt: v.bt || '', ap: v.ap };
+  let accese = []; // [x, y, verso, immune] dei sopravvissuti in gioco
+  let cd = 0;
   let rec = 0;
-  let mancata = false;
   let avvisoFino = 0;
 
-  const bMorsa = api.widgets.pulsante(el.querySelector('.b-morsa'), {
-    testo: '<span style="font-size:44px">✊</span><br>MORSA',
+  const bAfferra = api.widgets.pulsante(el.querySelector('.b-afferra'), {
+    testo: '<span style="font-size:44px">✊</span><br>AFFERRA<div class="cd"></div>',
     colore: '#7c3aed',
     onPremi: () => {
-      api.invia({ m: 1 });
+      if (rec > 0 || cd > 0) return;
+      api.invia({ a: 1 });
       api.vibra(20);
     },
   });
-  const bottoni = {};
-  for (const k of poteri) {
-    const P = POTERI[k];
-    bottoni[k] = api.widgets.pulsante(el.querySelector(`[data-k="${k}"]`), {
-      testo: `${P.emoji} ${P.nome.toUpperCase()}<div class="cd"></div>`,
-      colore: k === 'urlo' ? '#e11d48' : k === 'marchio' ? '#9f1239' : '#4338ca',
-      onPremi: () => {
-        if ((cd[k] || 0) > 0) return;
-        api.invia({ k });
-        api.vibra(25);
-      },
-    });
-  }
-  const m = morsaOverlay(radice, api, '✊ MORSA!', 'Tocca a raffica senza fermarti! Se ti puntano la torcia addosso resti accecato', '👊<br>STRINGI!', '#7c3aed');
-  const tela = creaMappa(api, el.querySelector('.un-mappa'), v, null);
+  const cdBox = bAfferra.querySelector('.cd');
+  const tela = creaMappa(api, el.querySelector('.un-mappa'), v);
 
   function disegna(now, dt) {
     const { g, w } = tela;
@@ -534,7 +375,7 @@ function montaBoss(el, api, s) {
     vista.y += (pos.y - vista.y) * Math.min(1, dt * 14);
     g.fillStyle = '#040308';
     g.fillRect(0, 0, w, tela.h);
-    // sonar: le caselle entro 2 si vedono bene e restano nel ricordo
+    // sonar: le caselle entro 2,5 si vedono bene e restano nel ricordo
     const vicine = [];
     for (let y = Math.max(0, Math.floor(vista.y - SONAR)); y <= Math.min(v.rig - 1, Math.floor(vista.y + SONAR)); y++) {
       for (let x = Math.max(0, Math.floor(vista.x - SONAR)); x <= Math.min(v.col - 1, Math.floor(vista.x + SONAR)); x++) {
@@ -568,27 +409,22 @@ function montaBoss(el, api, s) {
     g.arc(px, py, onda * (SONAR + 0.5) * k, 0, TAU);
     g.stroke();
     segnali(g, v, k, now, mondo);
-    // blip: "qualcuno è lì"
-    for (let i = blips.length - 1; i >= 0; i--) {
-      const b = blips[i];
-      const a = 1 - (now - b.t) / (BLIP.vita * 1000);
-      if (a <= 0) {
-        blips.splice(i, 1);
-        continue;
-      }
-      g.beginPath();
-      g.arc(b.x * k, b.y * k, BLIP.raggio * k, 0, TAU);
-      g.fillStyle = `rgba(255,140,40,${0.22 * a})`;
-      g.fill();
-      g.strokeStyle = `rgba(255,160,60,${0.8 * a})`;
-      g.lineWidth = 2;
-      g.stroke();
-    }
-    // le torce accese: posizione esatta (pallino giallo, rosso se paralizzato dall'Urlo)
-    const puls = 0.5 + 0.5 * Math.sin(now / 140);
-    for (const [x, y, a, te] of accese) {
+    // arco frontale della presa AFFERRA
+    g.beginPath();
+    g.moveTo(px, py);
+    g.arc(px, py, AFFERRA.raggio * k, ang - AFFERRA.apertura, ang + AFFERRA.apertura);
+    g.closePath();
+    g.fillStyle = rec > 0 || cd > 0 ? 'rgba(159,143,191,0.12)' : 'rgba(255,42,61,0.18)';
+    g.fill();
+    g.strokeStyle = rec > 0 || cd > 0 ? 'rgba(159,143,191,0.35)' : 'rgba(255,42,61,0.55)';
+    g.lineWidth = 1.5;
+    g.stroke();
+    // sopravvissuti: cono di torcia e pallino giallo (traslucido se appena ferito e immune)
+    for (const [x, y, a, immune] of accese) {
       const lx = x * k;
       const ly = y * k;
+      g.save();
+      if (immune) g.globalAlpha = 0.45;
       g.beginPath();
       g.moveTo(lx, ly);
       g.arc(lx, ly, TORCIA.raggio * k, a - TORCIA.apertura, a + TORCIA.apertura);
@@ -596,12 +432,13 @@ function montaBoss(el, api, s) {
       g.fillStyle = 'rgba(255,214,120,0.14)';
       g.fill();
       g.beginPath();
-      g.arc(lx, ly, Math.max(4, k * 0.28) * (te ? 1 + 0.25 * puls : 1), 0, TAU);
-      g.fillStyle = te ? '#ff4d6d' : '#ffd23f';
+      g.arc(lx, ly, Math.max(4, k * 0.28), 0, TAU);
+      g.fillStyle = '#ffd23f';
       g.fill();
       g.lineWidth = 2;
       g.strokeStyle = '#1b1030';
       g.stroke();
+      g.restore();
     }
     g.save();
     g.shadowColor = '#ff2a3d';
@@ -616,8 +453,9 @@ function montaBoss(el, api, s) {
 
   function base() {
     if (v.finito) return '🏁 Fine!';
-    if (rec > 0) return '💫 Stordito… un attimo';
-    return accese.length ? '👤 I pallini gialli hanno la torcia accesa: prendili!' : '👤 Tutti al buio: segui i cerchi arancioni';
+    if (rec > 0) return '💫 Riprendi fiato…';
+    if (cd > 0) return '⏳ AFFERRA in ricarica…';
+    return '👤 Avvicinati e premi AFFERRA!';
   }
   function avviso(testo, classe, durata = 1.8) {
     stato.textContent = testo;
@@ -627,7 +465,7 @@ function montaBoss(el, api, s) {
   function scriviStato() {
     if (avvisoFino) return;
     stato.textContent = base();
-    stato.className = `un-stato ${rec > 0 ? 'viola' : ''}`;
+    stato.className = `un-stato ${rec > 0 || cd > 0 ? 'viola' : ''}`;
   }
 
   let ultimo = performance.now();
@@ -635,11 +473,11 @@ function montaBoss(el, api, s) {
     const dt = Math.min(0.1, (now - ultimo) / 1000);
     ultimo = now;
     tTempo.textContent = `⏱ ${Math.ceil(tempo.resta())}`;
-    for (const k of poteri) {
-      const max = (v.cdMax && v.cdMax[k]) || POTERI[k].cd;
-      bottoni[k].querySelector('.cd').style.transform = `scaleY(${Math.min(1, (cd[k] || 0) / max)})`;
-    }
-    bMorsa.classList.toggle('spento', rec > 0 || mancata);
+    if (rec > 0) rec = Math.max(0, rec - dt);
+    if (cd > 0) cd = Math.max(0, cd - dt);
+    const attesa = Math.max(rec / AFFERRA.recupero, cd / AFFERRA.cdMancata);
+    cdBox.style.transform = `scaleY(${Math.min(1, attesa)})`;
+    bAfferra.classList.toggle('spento', rec > 0 || cd > 0);
     if (avvisoFino && now > avvisoFino) {
       avvisoFino = 0;
       scriviStato();
@@ -657,13 +495,12 @@ function montaBoss(el, api, s) {
       pos = { x: v.p[0], y: v.p[1] };
       if (nuovoLab) vista = { ...pos };
     }
+    if (v.a != null) ang = v.a;
     mondo.batt = v.batt || mondo.batt;
     mondo.bt = v.bt ?? mondo.bt;
     mondo.ap = v.ap;
     tempo.imposta(v.resta ?? 0);
     tPresi.textContent = `💀 ${v.presi || 0}/${v.tot || 0}`;
-    m.box.hidden = !v.morsa || v.finito;
-    if (v.morsa) m.box.querySelector('h1').textContent = `✊ HAI PRESO ${String(v.morsa).toUpperCase()}!`;
     if (v.finito && v.ris) {
       msg.hidden = false;
       msg.innerHTML = `<div class="emoji-grande">👤</div><h1>${v.ris.punti} punti</h1><p>${esc(v.ris.det)}</p><p>Scappati ${v.ris.fuggiti} su ${v.ris.tot}</p>`;
@@ -677,40 +514,28 @@ function montaBoss(el, api, s) {
     messaggio(d) {
       if (!d) return;
       if (d.p) pos = { x: d.p[0], y: d.p[1] };
+      if (d.a != null) ang = d.a;
       if (d.s != null) tempo.imposta(d.s);
       if (d.bt != null) mondo.bt = d.bt;
-      if (d.mk) mondo.mk = d.mk;
-      if (d.cd) cd = d.cd;
-      if (d.rec != null) {
-        const prima = rec;
-        rec = d.rec;
-        if (!!prima !== !!rec) scriviStato();
+      if (d.ap != null) mondo.ap = !!d.ap;
+      if (d.rec != null || d.cd != null) {
+        if (d.rec != null) rec = d.rec;
+        if (d.cd != null) cd = d.cd;
+        scriviStato();
       }
-      if (d.cm != null) mancata = !!d.cm;
-      if (d.vs) {
-        const prima = accese.length;
-        accese = d.vs;
-        if (!prima !== !accese.length) scriviStato();
-      }
-      if (d.pr != null) m.barra.style.width = `${Math.round(d.pr * 100)}%`;
-      if (d.bl) {
-        blips.push({ x: d.bl[0], y: d.bl[1], t: performance.now() });
-        api.vibra(15);
-      }
+      if (d.vs) accese = d.vs;
       switch (d.ev) {
         case 'vuoto':
-          avviso('✊ Nessuno a portata…', '', 1);
+          cd = d.cd || AFFERRA.cdMancata;
+          avviso('✊ Nessuno a portata…', 'viola', 1.4);
+          scriviStato();
           break;
         case 'preso':
           avviso(`💀 Preso ${d.chi}!`, 'bene', 2.2);
           api.vibra([40, 40, 160]);
           break;
         case 'ferito':
-          avviso(`🩸 Hai ferito ${d.chi}: la prossima volta è tuo!`, 'bene', 2.2);
-          break;
-        case 'accecato':
-          avviso(`🔦 ${d.da} ti ha accecato!`, 'male', 2.5);
-          api.vibra([250]);
+          avviso(`🩸 Ferito ${d.chi}! (${d.vite === 1 ? 'gli resta 1 vita' : `restano ${d.vite} vite`})`, 'bene', 2.2);
           break;
       }
     },

@@ -1,6 +1,7 @@
 // Banco di prova di Trova l'Intruso: livelli delle CPU, confronto con le persone simulate,
 // durata dei round e quanti passanti restano alla fine.
-// Uso: node test/bench/intruso.mjs [volte]
+// Uso: node test/bench/intruso.mjs [volte] [parte] [torneo]
+// Di solito si gioca come in scelta libera (3 round); con `torneo` come nel torneo (2 round).
 //
 // ============================================================================
 // TABELLA DI RIFERIMENTO "UMANA" (persona media alla prima partita)
@@ -30,6 +31,8 @@ import { gauss } from '../../public/games/cpu.js';
 const volte = Number(process.argv[2]) || 60;
 // node test/bench/intruso.mjs 100 persone4  -> solo una parte (ordine, persone4, persone8, durata)
 const parte = process.argv[3] || '';
+// ... oppure node test/bench/intruso.mjs 100 durata torneo  -> 2 round invece di 3
+const modo = process.argv[4] === 'torneo' ? 'torneo' : 'libera';
 const fai = (k) => !parte || parte === k;
 const base = await carica('intruso');
 const def = { ...base, crea: (ctx) => (ctx.__gioco = base.crea(ctx)) };
@@ -103,7 +106,7 @@ if (fai('ordine')) {
   const ultimo = [0, 0, 0];
   const punti = [0, 0, 0];
   for (let k = 0; k < volte; k++) {
-    const r = partita(def, [{ livello: 0 }, { livello: 1 }, { livello: 2 }, { livello: 1 }, { livello: 1 }]);
+    const r = partita(def, [{ livello: 0 }, { livello: 1 }, { livello: 2 }, { livello: 1 }, { livello: 1 }], { modo });
     const peggio = Math.max(...Object.values(r.pos));
     for (let i = 0; i < 3; i++) {
       const id = r.ids[i];
@@ -129,7 +132,7 @@ for (const n of [4, 8]) {
     let pUm = 0;
     for (let k = 0; k < volte; k++) {
       const specs = [{ livello: liv }, ...Array.from({ length: n - 1 }, () => ({ umano: persona }))];
-      const r = partita(def, specs);
+      const r = partita(def, specs, { modo });
       const c = r.punteggi[r.ids[0]];
       pCpu += c;
       for (const id of r.ids.slice(1)) {
@@ -144,12 +147,12 @@ for (const n of [4, 8]) {
 }
 
 // 3. Durata e ritmo con sole CPU Normali.
-if (fai('durata')) console.log(`\n== Durata (CPU Normali, ${Math.ceil(volte / 3)} partite per gruppo) ==`);
+if (fai('durata')) console.log(`\n== Durata (CPU Normali, ${Math.ceil(volte / 3)} partite per gruppo, ${modo === 'torneo' ? '2 round: torneo' : '3 round: scelta libera'}) ==`);
 for (const n of fai('durata') ? [3, 4, 8, 16] : []) {
   const acc = { round: [], motivi: {}, passanti: [], kill: 0, errori: 0, monete: 0 };
   const quante = Math.ceil(volte / 3);
   let durata = 0;
-  for (let k = 0; k < quante; k++) durata += partita(conRound(acc), Array.from({ length: n }, () => ({ livello: 1 }))).secondi;
+  for (let k = 0; k < quante; k++) durata += partita(conRound(acc), Array.from({ length: n }, () => ({ livello: 1 })), { modo }).secondi;
   const nr = acc.round.length;
   console.log(
     `  ${String(n).padStart(2)} giocatori: partita ${(durata / quante).toFixed(0)} s · round ${media(acc.round).toFixed(0)} s · finiti col tempo ${pct((acc.motivi.tempo || 0) / nr)} · passanti alla fine ${media(acc.passanti).toFixed(0)} · a round: eliminati ${(acc.kill / nr).toFixed(1)}, errori ${(acc.errori / nr).toFixed(1)}, monete ${(acc.monete / nr).toFixed(1)}`,

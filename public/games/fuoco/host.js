@@ -18,7 +18,7 @@ export default {
   comeSiGioca: [
     'Guarda lo schermo grande, non il telefono',
     'Quando compare FUOCO! tocca il pulsante il più in fretta possibile',
-    'Se spari prima del tempo: penalità! Attento alle finte…',
+    'Se spari prima del tempo: penalità! Le finte (FUNGO!, FUMO!…) fanno lo stesso botto e lampo: fidati solo della parola',
   ],
   controllo: 'pulsante',
   crea,
@@ -70,6 +70,14 @@ function crea(ctx) {
     sfx.bip();
   }
   nuovoRound();
+
+  // Lampo, scossa e botto del vero FUOCO! e delle finte sono la stessa cosa (stessa
+  // forza, stesso volume, stessa funzione): l'unica differenza è la parola sul cartello.
+  function botto() {
+    fx.lampo('#fff', 0.2);
+    fx.scuoti(10);
+    sfx.segnale();
+  }
 
   function spara(q, quando) {
     if (spari[q.id] || finito) return;
@@ -250,15 +258,18 @@ function crea(ctx) {
       }
       if (finito) return;
       if (fase === 'pronti') {
-        finta = finte.find((f) => tFase >= f.t && tFase < f.t + 0.9) || null;
         if (tFase >= attesa) {
           fase = 'fuoco';
           tFase = 0;
           oraSegnale = ctx.ora();
           finta = null;
-          fx.lampo('#fff', 0.2);
-          fx.scuoti(10);
-          sfx.boom();
+          botto();
+        } else {
+          // Una finta nuova sul cartello (diversa da quella del fotogramma prima)
+          // fa lo stesso botto del vero segnale: parte una volta sola, quando compare.
+          const prima = finta;
+          finta = finte.find((f) => tFase >= f.t && tFase < f.t + 0.9) || null;
+          if (finta && finta !== prima) botto();
         }
       } else if (fase === 'fuoco') {
         if (gioc.every((q) => spari[q.id]) || tFase >= FINESTRA) chiudiRound();
@@ -285,11 +296,11 @@ function crea(ctx) {
       let scritta = 'Pronti…';
       let colore = '#fff3d6';
       let dim = 110;
-      if (fase === 'pronti' && finta) {
-        scritta = finta.parola;
-        colore = '#ffd23f';
-      } else if (fase === 'fuoco') {
-        scritta = 'FUOCO!';
+      // Cartello identico per il vero segnale e per le finte (colore, taglia, tremolio):
+      // cambia solo la parola.
+      const allarme = fase === 'fuoco' || (fase === 'pronti' && finta);
+      if (allarme) {
+        scritta = fase === 'fuoco' ? 'FUOCO!' : finta.parola;
         colore = '#ff3b3b';
         dim = 150 + Math.sin(t * 40) * 6;
       } else if (fase === 'esito') {
@@ -299,7 +310,7 @@ function crea(ctx) {
         colore = '#ffd23f';
         dim = 90;
       }
-      ctx.testo(g, scritta, cx + (fase === 'fuoco' ? rand(-4, 4) : 0), 192, { dim, colore, bordo: 14, maxW: 800 });
+      ctx.testo(g, scritta, cx + (allarme ? rand(-4, 4) : 0), 192, { dim, colore, bordo: 14, maxW: 800 });
       ctx.pannello(g, 40, 20, 330, 76, { r: 38 });
       ctx.testo(g, `Round ${round + 1} di ${ROUND}`, 205, 58, { dim: 38 });
 

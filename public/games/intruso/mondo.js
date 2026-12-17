@@ -22,7 +22,7 @@ import {
   OGNI_TICK,
   PODIO_DA,
   PUNTI,
-  ROUND,
+  ROUND_LIBERA,
   config,
   puntiRound,
   nuoveVoci,
@@ -48,7 +48,7 @@ const SPAVENTO = 120; // i passanti così vicini a un pugno scappano (a volte)
 const CURIOSI_ACQUA = [0.25, 0.3, 0.38];
 const DISTRATTI = 0.15;
 
-export function creaMondo({ ids, rng = Math.random, cfg = config(ids.length) }) {
+export function creaMondo({ ids, rng = Math.random, cfg = config(ids.length), rounds = ROUND_LIBERA }) {
   const n = ids.length;
   const giocatori = new Map(ids.map((id) => [id, { id, tot: 0, rounds: [], voci: nuoveVoci(), ent: null, morte: null }]));
   let contaMonete = 0;
@@ -56,6 +56,7 @@ export function creaMondo({ ids, rng = Math.random, cfg = config(ids.length) }) 
   const M = {
     n,
     cfg,
+    rounds, // quanti round si giocano (2 nel torneo, 3 in scelta libera)
     giocatori,
     round: -1,
     t: 0,
@@ -73,7 +74,7 @@ export function creaMondo({ ids, rng = Math.random, cfg = config(ids.length) }) 
     raggio: () => raggioZona(M.piano, M.t),
     prossimo: () => prossimoRaggio(M.piano, M.t),
     zona: () => zonaObiettivo(M.piano, M.t),
-    ultimoRound: () => M.round >= ROUND - 1,
+    ultimoRound: () => M.round >= rounds - 1,
   };
 
   const evento = (e) => M.eventi.push({ t: M.t, ...e });

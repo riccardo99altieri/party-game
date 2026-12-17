@@ -98,6 +98,15 @@ function limita(nome, ms) {
   return true;
 }
 
+// Botti del segnale di Mezzogiorno di Fuoco: stessa durata, stesso volume, timbro
+// appena diverso. Il vero "FUOCO!" e le finte ne pescano uno a caso, con la stessa
+// funzione, così a orecchio non si distinguono. [rumore: freq, a, durata] [colpo: freq, a, durata]
+const BOTTI = [
+  [800, 60, 0.7, 90, 30, 0.5],
+  [950, 70, 0.66, 100, 34, 0.46],
+  [700, 50, 0.74, 80, 28, 0.54],
+];
+
 export const sfx = {
   click: () => tono(880, 0.06, { tipo: 'square', vol: 0.08 }),
   bip: () => tono(660, 0.14, { tipo: 'square', vol: 0.12 }),
@@ -157,6 +166,11 @@ export const sfx = {
   boom: () => {
     rumore(0.7, { freq: 800, a: 60, vol: 0.5 });
     tono(90, 0.5, { a: 30, tipo: 'triangle', vol: 0.4 });
+  },
+  segnale: () => {
+    const [freq, a, dur, fCol, aCol, durCol] = BOTTI[Math.floor(Math.random() * BOTTI.length)];
+    rumore(dur, { freq, a, vol: 0.5 });
+    tono(fCol, durCol, { a: aCol, tipo: 'triangle', vol: 0.4 });
   },
   punto: (i = 0) => tono(523 * Math.pow(2, (i % 12) / 12), 0.12, { tipo: 'triangle', vol: 0.15 }),
 };

@@ -1,8 +1,8 @@
 // L'Uomo Nero: uno contro tutti nel buio. I sopravvissuti girano per un labirinto al buio
-// con la torcia, caricano le batterie e scappano dall'uscita; l'Uomo Nero è invisibile
-// (la luce lo svela) e li afferra con la Morsa. La TV mostra solo quello che vedono i
-// sopravvissuti: coni di luce, ping, il ricordo dei muri già illuminati.
-// Regole pure (labirinto, luce, punti) in regole.js.
+// con la torcia sempre accesa, caricano le batterie e scappano dall'uscita; l'Uomo Nero è
+// invisibile sulla TV (la luce lo svela) e li afferra da vicino. La TV mostra solo quello
+// che vedono i sopravvissuti: coni di luce e il ricordo dei muri già illuminati.
+// Regole pure (labirinto, luce, presa, punti) in regole.js.
 //
 // BOT DA CREARE / CALIBRARE: le CPU qui sotto sono un cervello unico e semplice, solo per
 // rendere giocabile il gioco anche in pochi. Le tre potenze per ora giocano uguale.
@@ -12,12 +12,8 @@ import {
   VEL,
   TORCIA,
   CARICA,
-  PING,
-  MORSA,
-  RECUPERO,
-  POTERI,
+  AFFERRA,
   BATTITO,
-  BLIP,
   RIVELA,
   NORD,
   OVEST,
@@ -30,10 +26,12 @@ import {
   distanze,
   indice,
   muovi,
+  casella,
   vede,
   nelCono,
   conoLuce,
-  velocitaMorsa,
+  nelRaggioAfferra,
+  bersaglioAfferra,
   scegliRuoli,
   punteggi,
 } from './regole.js';
@@ -45,10 +43,10 @@ export default {
   colore: '#4c4f9e',
   descrizione: "Labirinto al buio: carica le batterie e scappa. L'Uomo Nero è invisibile, solo la luce lo svela!",
   comeSiGioca: [
-    "🔦 Sopravvissuti: caricate tutte le batterie 🔋 e scappate dall'uscita 🚪 prima che finisca il tempo",
-    '🔋 Per caricare una batteria stai fermo 2 secondi sopra, con la torcia accesa',
-    "🌑 Torcia spenta: sei invisibile anche sulla TV, ma l'Uomo Nero non lo vedi arrivare",
-    "👤 L'Uomo Nero è invisibile: se afferra qualcuno, puntategli la torcia addosso per salvarlo!",
+    "🔦 Sopravvissuti: muovetevi col joystick, caricate tutte le batterie 🔋 e scappate dall'uscita 🚪",
+    '🔋 Per caricare una batteria basta starci sopra 2 secondi',
+    "👤 L'Uomo Nero è invisibile sulla TV: appare solo quando lo illumini con la torcia",
+    "✊ L'Uomo Nero vi dà la caccia col joystick e il pulsante AFFERRA (se manca, si ricarica in 3 s)",
   ],
   controllo: 'buio',
   ruoli: (giocatori, info = {}) => scegliRuoli(giocatori, { punti: info.punti, volte: (info.storico || {}).uomonero, escludi: info.escludi }),
@@ -60,10 +58,9 @@ export default {
       articolo: "L'",
       titolo: "L'UOMO NERO",
       regole: [
-        'Sulla TV sei invisibile: muoviti col D-pad guardando il telefono, dove vedi solo i muri vicini (sonar)',
-        'Sul telefono vedi esattamente chi ha la torcia accesa (pallini gialli); i cerchi arancioni sono "qualcuno al buio è lì"',
-        'MORSA quando sei attaccato a qualcuno, poi tocca a raffica: se ti puntano la torcia addosso resti accecato',
-        '😱 URLO: chi ha la torcia accesa resta paralizzato dalla paura per 3 secondi (torcia bloccata, va piano)',
+        'Sulla TV sei invisibile: guarda il telefono, dove vedi i muri vicini (sonar) e tutti i sopravvissuti',
+        'Avvicinati col joystick (meglio da dietro le loro torce!) e premi AFFERRA davanti a te',
+        'Se colpisci, il sopravvissuto è preso (o perde una vita); se manchi, AFFERRA si ricarica in 3 secondi',
         'Più sopravvissuti fermi (presi o rimasti dentro), più sali in classifica!',
       ],
     },
@@ -72,11 +69,10 @@ export default {
       nome: 'Sopravvissuto',
       titolo: 'UN SOPRAVVISSUTO',
       regole: [
-        "Carica tutte le batterie 🔋 (fermo 2 s sopra, torcia accesa) e poi scappa dall'uscita 🚪",
-        "TORCIA accesa: vedi e illumini l'Uomo Nero, ma lui vede te. Spenta: invisibile, anche sulla TV",
-        "Bordo rosso e vibrazione = l'Uomo Nero è vicino (non dice dove)",
-        'PING: un punto di luce sulla TV per 3 s, per chiamare gli altri (ma svela dove sei)',
-        "Se l'Uomo Nero afferra qualcuno, puntategli la torcia addosso: lo accecate e il vostro amico è salvo",
+        'Muoviti col joystick: la torcia è sempre accesa davanti a te e svela muri e Uomo Nero',
+        "Stai 2 secondi sopra ogni batteria 🔋 per caricarla; quando sono tutte cariche si apre l'uscita 🚪 a destra",
+        "Bordo rosso e vibrazione = l'Uomo Nero è vicino (non dice dove): cambia strada!",
+        "Scappa dall'uscita prima che finisca il tempo: +4 se esci, +1 per ogni batteria caricata",
       ],
     },
   },
@@ -120,21 +116,14 @@ function crea(ctx) {
     p,
     ...nuovaEnt(mappa.partenze[i]),
     ang: 0,
-    torcia: true,
     vivo: true,
     fuggito: false,
     preso: false,
-    causa: null,
     batterie: 0,
-    salvataggi: 0,
     carica: 0,
-    cdPing: 0,
     immune: 0,
-    terrore: 0,
-    marchio: 0,
     vite: cfg.vite,
     battito: 0,
-    tocchi: [],
     passo: 0,
   }));
   const perId = new Map(sopr.map((s) => [s.id, s]));
@@ -145,9 +134,7 @@ function crea(ctx) {
     ang: Math.PI,
     luce: 0,
     recupero: 0,
-    accecato: 0,
-    cd: { urlo: 0, marchio: 0, blackout: 0 },
-    cdMorsa: 0,
+    cdAfferra: 0,
     passo: 0,
   };
   const batterie = mappa.batterie.map(([x, y]) => ({ x, y, presa: false, luce: 0 }));
@@ -168,15 +155,7 @@ function crea(ctx) {
   let esito = null;
   let luceFinale = 0;
   let aperta = false;
-  let blackout = 0;
-  let lampoUrlo = 0;
-  const pings = []; // { x, y, colore, t }
-  const marchi = []; // { x, y, t }
-  let morsa = null; // { v, t, prog, ultimoBoss }
   let banner = null; // { testo, colore, t }
-  let tBlip = 0;
-  let codaBlip = [];
-  let ultimoBlip = null;
   let tStream = 0;
   let tLuce = 0;
   let tBattito = 0;
@@ -185,7 +164,6 @@ function crea(ctx) {
   let nuovi = [];
 
   const nome = (s) => s.p.nome;
-  const torciaAccesa = (s) => inGioco(s) && s.torcia && blackout <= 0;
   const prese = () => batterie.filter((b) => b.presa).length;
   const avvisa = (id, ev, extra = {}) => {
     const p = ctx.giocatore(id);
@@ -291,12 +269,9 @@ function crea(ctx) {
       ap: aperta ? 1 : 0,
       p: [r2(s.x), r2(s.y)],
       a: r2(s.ang),
-      tr: s.torcia ? 1 : 0,
       vite: s.vite,
       vivo: s.vivo,
       fuggito: s.fuggito,
-      causa: s.causa,
-      morsa: morsa && morsa.v === s ? 1 : 0,
       resta: resta(),
       finito,
       ris: risultato(s.id),
@@ -306,12 +281,10 @@ function crea(ctx) {
     ctx.vista(boss.id, {
       ...base,
       ruolo: 'uomonero',
-      poteri: cfg.poteri,
-      cdMax: Object.fromEntries(cfg.poteri.map((k) => [k, POTERI[k].cd * cfg.cdScala])),
       bt: btTxt(),
       ap: aperta ? 1 : 0,
       p: [r2(boss.x), r2(boss.y)],
-      morsa: morsa ? nome(morsa.v) : null,
+      a: r2(boss.ang),
       presi: sopr.filter((s) => s.preso).length,
       tot: sopr.length,
       resta: resta(),
@@ -327,38 +300,30 @@ function crea(ctx) {
 
   function stream() {
     const bt = btTxt();
-    const pg = pings.map((p) => [r2(p.x), r2(p.y), p.colore]);
-    const mk = marchi.map((m) => [m.x, m.y]);
     const x = nuovi.length ? nuovi : null;
     nuovi = [];
     for (const s of sopr) {
       if (s.p.bot) continue;
-      const d = { s: resta(), bt, pg, mk, bo: blackout > 0 ? 1 : 0, ap: aperta ? 1 : 0 };
+      const d = { s: resta(), bt, ap: aperta ? 1 : 0 };
       if (x) d.x = x;
       if (inGioco(s)) {
         d.p = [r2(s.x), r2(s.y)];
         d.a = r2(s.ang);
-        d.tr = s.torcia ? 1 : 0;
         d.b = s.battito;
         d.c = s.carica > 0 ? r2(s.carica / CARICA) : 0;
-        d.te = s.terrore > 0 ? 1 : 0;
-        d.mz = s.marchio > 0 ? r2(s.marchio / POTERI.marchio.letale) : 0;
-        if (morsa && morsa.v === s) d.pr = r2(morsa.prog);
       }
       ctx.invia(s.id, d);
     }
     if (!boss.p.bot) {
       ctx.invia(boss.id, {
         p: [r2(boss.x), r2(boss.y)],
+        a: r2(boss.ang),
         s: resta(),
         bt,
-        mk,
-        cd: Object.fromEntries(cfg.poteri.map((k) => [k, r2(boss.cd[k])])),
+        ap: aperta ? 1 : 0,
         rec: boss.recupero > 0 ? r2(boss.recupero) : 0,
-        cm: boss.cdMorsa > 0 ? 1 : 0,
-        // chi ha la torcia accesa: posizione esatta, verso della torcia, paralizzato dall'Urlo
-        vs: sopr.filter(torciaAccesa).map((s) => [r2(s.x), r2(s.y), r2(s.ang), s.terrore > 0 ? 1 : 0]),
-        pr: morsa ? r2(morsa.prog) : null,
+        cd: boss.cdAfferra > 0 ? r2(boss.cdAfferra) : 0,
+        vs: sopr.filter(inGioco).map((s) => [r2(s.x), r2(s.y), r2(s.ang), s.immune > 0 ? 1 : 0]),
       });
     }
   }
@@ -366,128 +331,41 @@ function crea(ctx) {
   // ---------------------------------------------------------------------------
   // Azioni
 
-  function cambiaTorcia(s) {
-    if (!inGioco(s)) return;
-    if (blackout > 0) return avvisa(s.id, 'nobuio');
-    if (s.terrore > 0 && s.torcia) return avvisa(s.id, 'noterrore');
-    s.torcia = !s.torcia;
-    if (!s.torcia) s.carica = 0;
-    sfx.click();
-  }
-
-  function ping(s, x, y) {
-    if (s.cdPing > 0) return;
-    s.cdPing = PING.cd;
-    pings.push({ x: clamp(x, 0.3, lab.col - 0.3), y: clamp(y, 0.3, lab.rig - 0.3), colore: s.p.colore, t: 0 });
-    while (pings.length > PING.max) pings.shift();
-    sfx.pop();
-    avvisa(s.id, 'ping', { cd: PING.cd });
-  }
-
-  function tentaMorsa() {
-    if (morsa || boss.recupero > 0 || boss.cdMorsa > 0 || finito) return;
-    let preda = null;
-    let bd = MORSA.raggio;
-    for (const s of sopr) {
-      if (!inGioco(s) || s.immune > 0) continue;
-      const d = dist(s, boss);
-      if (d <= bd && vede(lab, boss.x, boss.y, s.x, s.y)) {
-        bd = d;
-        preda = s;
-      }
-    }
+  function tentaAfferra() {
+    if (boss.recupero > 0 || boss.cdAfferra > 0 || finito) return;
+    const preda = bersaglioAfferra(
+      lab,
+      boss,
+      sopr.filter((s) => inGioco(s) && s.immune <= 0),
+    );
     if (!preda) {
-      boss.cdMorsa = MORSA.mancata;
-      avvisa(boss.id, 'vuoto');
+      boss.cdAfferra = AFFERRA.cdMancata;
+      sfx.whoosh();
+      avvisa(boss.id, 'vuoto', { cd: AFFERRA.cdMancata });
       return;
     }
-    morsa = { v: preda, t: 0, prog: 0, ultimoBoss: t };
-    preda.tocchi = [];
     preda.carica = 0;
-    sfx.colpo();
-    fx.scuoti(8);
-    annuncia(`😱 ${nome(preda)} è nella MORSA! Puntate la torcia sull'Uomo Nero!`, '#ff8fb3');
-    for (const s of sopr) if (s !== preda && inGioco(s)) avvisa(s.id, 'morsa', { chi: nome(preda) });
-    vistaSopr(preda);
-    vistaBoss();
-  }
-
-  function fineMorsa(come, eroe = null) {
-    const v = morsa.v;
-    morsa = null;
-    if (come === 'preso' && v.vite > 1) {
-      v.vite--;
-      v.immune = 3;
-      boss.recupero = RECUPERO.preso;
-      sfx.colpo(1.5);
+    boss.recupero = AFFERRA.recupero;
+    boss.luce = RIVELA;
+    if (preda.vite > 1) {
+      preda.vite--;
+      preda.immune = AFFERRA.immune;
+      sfx.colpo(1.3);
       fx.scuoti(10);
-      annuncia(`🩸 ${nome(v)} è ferito! Gli resta una vita sola`, '#ff8fb3');
-      avvisa(v.id, 'ferito', { vite: v.vite });
-      avvisa(boss.id, 'ferito', { chi: nome(v) });
-    } else if (come === 'preso') {
-      v.vivo = false;
-      v.preso = true;
-      v.causa = 'morsa';
-      boss.recupero = RECUPERO.preso;
+      fx.particelle(X(preda.x), Y(preda.y), { n: 18, colori: ['#ff4d6d', '#ffe08a'], vel: 220, vita: 0.6 });
+      annuncia(`🩸 ${nome(preda)} è ferito! Gli ${preda.vite === 1 ? 'resta una vita' : `restano ${preda.vite} vite`}`, '#ff8fb3');
+      avvisa(preda.id, 'ferito', { vite: preda.vite });
+      avvisa(boss.id, 'ferito', { chi: nome(preda), vite: preda.vite });
+    } else {
+      preda.vivo = false;
+      preda.preso = true;
       sfx.boom();
       fx.scuoti(14);
-      fx.particelle(X(v.x), Y(v.y), { n: 30, colori: ['#1b1030', '#4c1d95', '#000'], vel: 260, vita: 0.9 });
-      annuncia(`💀 L'Uomo Nero ha preso ${nome(v)}!`, '#ff4d6d');
-      avvisa(boss.id, 'preso', { chi: nome(v) });
-    } else {
-      v.immune = MORSA.immune;
-      if (come === 'salvato') {
-        boss.recupero = RECUPERO.accecato;
-        boss.accecato = RECUPERO.accecato;
-        boss.luce = 1.5;
-        eroe.salvataggi++;
-        sfx.ding();
-        fx.lampo('#ffffff', 0.35);
-        fx.particelle(X(boss.x), Y(boss.y), { n: 26, colori: ['#fff', '#ffe08a'], vel: 300, vita: 0.6 });
-        annuncia(`🔦 ${nome(eroe)} ha accecato l'Uomo Nero! ${nome(v)} è salvo!`, '#ffe08a');
-        avvisa(eroe.id, 'eroe', { chi: nome(v) });
-        avvisa(v.id, 'salvato', { da: nome(eroe) });
-        avvisa(boss.id, 'accecato', { da: nome(eroe) });
-      } else {
-        boss.recupero = RECUPERO.liberato;
-        sfx.whoosh();
-        annuncia(`💨 ${nome(v)} è sgusciato via!`, '#9fe0ff');
-        avvisa(v.id, 'libero');
-      }
+      fx.particelle(X(preda.x), Y(preda.y), { n: 30, colori: ['#1b1030', '#4c1d95', '#000'], vel: 260, vita: 0.9 });
+      annuncia(`💀 L'Uomo Nero ha preso ${nome(preda)}!`, '#ff4d6d');
+      avvisa(boss.id, 'preso', { chi: nome(preda) });
     }
-    vistaSopr(v);
-    vistaBoss();
-  }
-
-  function potere(k) {
-    if (!cfg.poteri.includes(k) || boss.cd[k] > 0 || morsa || finito) return;
-    const P = POTERI[k];
-    boss.cd[k] = P.cd * cfg.cdScala;
-    if (k === 'urlo') {
-      lampoUrlo = 0.6;
-      sfx.boom();
-      fx.scuoti(10);
-      let colpiti = 0;
-      for (const s of sopr) {
-        if (!torciaAccesa(s)) continue;
-        s.terrore = P.durata;
-        colpiti++;
-        avvisa(s.id, 'urlo', { dur: P.durata });
-      }
-      annuncia(colpiti ? `😱 URLO! ${colpiti === 1 ? 'Chi aveva la torcia accesa è paralizzato' : `${colpiti} sopravvissuti paralizzati dalla paura`}` : '😱 URLO! …ma tutte le torce erano spente', '#ff8fb3');
-    } else if (k === 'marchio') {
-      marchi.push({ x: boss.cx + 0.5, y: boss.cy + 0.5, t: 0 });
-      sfx.zap();
-      annuncia("☠️ L'Uomo Nero ha lasciato un Marchio: state fuori dal cerchio!", '#ff6b6b');
-    } else if (k === 'blackout') {
-      blackout = P.durata;
-      for (const s of sopr) {
-        s.carica = 0;
-        if (inGioco(s)) avvisa(s.id, 'blackout', { dur: P.durata });
-      }
-      sfx.fallimento();
-      annuncia('🌑 BLACKOUT! Tutte le torce spente per 4 secondi', '#c9a7ff');
-    }
+    vistaSopr(preda);
     vistaBoss();
   }
 
@@ -495,22 +373,12 @@ function crea(ctx) {
     if (!d || finito) return;
     if (id === boss.id) {
       if (Array.isArray(d.j)) boss.vuole = dir8(Number(d.j[0]) || 0, Number(d.j[1]) || 0);
-      if (d.m) tentaMorsa();
-      if (d.tap && morsa) morsa.ultimoBoss = t;
-      if (typeof d.k === 'string') potere(d.k);
+      if (d.a) tentaAfferra();
       return;
     }
     const s = perId.get(id);
-    if (!s) return;
-    if (!inGioco(s)) {
-      // da fuori (presi o scappati) si può ancora aiutare: ping dove si tocca la mappa
-      if (Array.isArray(d.pg) && isFinite(Number(d.pg[0])) && isFinite(Number(d.pg[1]))) ping(s, Number(d.pg[0]), Number(d.pg[1]));
-      return;
-    }
+    if (!s || !inGioco(s)) return;
     if (Array.isArray(d.j)) s.vuole = dir8(Number(d.j[0]) || 0, Number(d.j[1]) || 0);
-    if (d.to) cambiaTorcia(s);
-    if (d.pg) ping(s, s.x, s.y);
-    if (d.tap && morsa && morsa.v === s) s.tocchi.push(t);
   }
 
   // ---------------------------------------------------------------------------
@@ -519,11 +387,9 @@ function crea(ctx) {
   function termina() {
     if (finito) return;
     finito = true;
-    morsa = null;
-    blackout = 0;
     for (const s of sopr) s.vuole = [0, 0];
     boss.vuole = [0, 0];
-    esito = punteggi({ boss: boss.id, sopr: sopr.map((s) => ({ id: s.id, fuggito: s.fuggito, preso: s.preso, batterie: s.batterie, salvataggi: s.salvataggi })) });
+    esito = punteggi({ boss: boss.id, sopr: sopr.map((s) => ({ id: s.id, fuggito: s.fuggito, preso: s.preso, batterie: s.batterie })) });
     if (esito.notte) {
       sfx.boom();
       fx.scuoti(14);
@@ -539,48 +405,26 @@ function crea(ctx) {
   // Simulazione
 
   function aggiornaSopr(s, dt) {
-    s.cdPing = Math.max(0, s.cdPing - dt);
     s.immune = Math.max(0, s.immune - dt);
-    s.terrore = Math.max(0, s.terrore - dt);
     if (!inGioco(s)) return;
-    const preso = morsa && morsa.v === s;
-    if (!preso) {
-      const v = VEL.sopravvissuto * (s.terrore > 0 ? POTERI.urlo.lento : 1);
-      const prima = [s.x, s.y];
-      muovi(lab, s, v * dt);
-      s.passo += Math.hypot(s.x - prima[0], s.y - prima[1]);
-    }
-    // la torcia guarda dove vai; da fermo il D-pad la gira (così si mira anche contro un muro)
-    const vx = s.dir ? s.dir[0] : s.vuole[0];
-    const vy = s.dir ? s.dir[1] : s.vuole[1];
-    if (!preso && (vx || vy)) s.ang += clamp(angDiff(s.ang, Math.atan2(vy, vx)), -14 * dt, 14 * dt);
-    // batteria: fermo al centro della casella, torcia accesa
-    const b = !s.dir && !preso && torciaAccesa(s) ? batterie.find((q) => !q.presa && q.x === s.cx && q.y === s.cy) : null;
+    const prima = [s.x, s.y];
+    muovi(lab, s, VEL.sopravvissuto * dt);
+    s.passo += Math.hypot(s.x - prima[0], s.y - prima[1]);
+    // la torcia guarda verso dove cammini; da fermo resta dov'era
+    if (s.dir) s.ang += clamp(angDiff(s.ang, Math.atan2(s.dir[1], s.dir[0])), -14 * dt, 14 * dt);
+    // batteria: basta restarci sopra 2 secondi
+    const [bx, by] = casella(s);
+    const b = batterie.find((q) => !q.presa && q.x === bx && q.y === by);
     if (b) {
       s.carica += dt;
       if (s.carica >= CARICA) carica(s, b);
     } else s.carica = 0;
     // uscita
-    if (aperta && Math.floor(s.x) === uscita[0] && Math.floor(s.y) === uscita[1]) {
+    if (aperta && bx === uscita[0] && by === uscita[1]) {
       s.fuggito = true;
-      s.torcia = false;
       sfx.fanfara();
       fx.coriandoli(40);
       annuncia(`🚪 ${nome(s)} è scappato!`, '#4cd97b');
-      vistaSopr(s);
-      vistaBoss();
-      return;
-    }
-    // Marchio: 3 secondi dentro e sei preso
-    const dentro = marchi.some((m) => Math.hypot(m.x - s.x, m.y - s.y) <= POTERI.marchio.raggio);
-    s.marchio = dentro ? s.marchio + dt : 0;
-    if (s.marchio >= POTERI.marchio.letale) {
-      s.vivo = false;
-      s.preso = true;
-      s.causa = 'marchio';
-      sfx.boom();
-      fx.particelle(X(s.x), Y(s.y), { n: 26, colori: ['#ff4d6d', '#1b1030'], vel: 240, vita: 0.8 });
-      annuncia(`☠️ ${nome(s)} è rimasto nel Marchio!`, '#ff4d6d');
       vistaSopr(s);
       vistaBoss();
     }
@@ -604,13 +448,10 @@ function crea(ctx) {
 
   function aggiornaBoss(dt) {
     boss.recupero = Math.max(0, boss.recupero - dt);
-    boss.accecato = Math.max(0, boss.accecato - dt);
-    boss.cdMorsa = Math.max(0, boss.cdMorsa - dt);
+    boss.cdAfferra = Math.max(0, boss.cdAfferra - dt);
     boss.luce = Math.max(0, boss.luce - dt);
-    for (const k of Object.keys(boss.cd)) boss.cd[k] = Math.max(0, boss.cd[k] - dt);
-    if (morsa) return;
     const prima = [boss.x, boss.y];
-    muovi(lab, boss, VEL.boss * (boss.recupero > 0 ? RECUPERO.lento : 1) * dt);
+    muovi(lab, boss, VEL.boss * (boss.recupero > 0 ? AFFERRA.lento : 1) * dt);
     boss.passo += Math.hypot(boss.x - prima[0], boss.y - prima[1]);
     if (boss.dir) boss.ang = Math.atan2(boss.dir[1], boss.dir[0]);
   }
@@ -644,7 +485,7 @@ function crea(ctx) {
 
   // Luce: chi è nel cono (Boss, Echi, batterie) e quali caselle restano "ricordate".
   function aggiornaLuce(dt) {
-    torce = blackout > 0 || finito ? [] : sopr.filter(torciaAccesa).map((s) => ({ s, x: s.x, y: s.y, ang: s.ang, bianca: false }));
+    torce = finito ? [] : sopr.filter(inGioco).map((s) => ({ s, x: s.x, y: s.y, ang: s.ang, bianca: false }));
     for (const tc of torce) {
       if (nelCono(lab, tc, boss.x, boss.y, 0.3)) {
         tc.bianca = true;
@@ -672,47 +513,11 @@ function crea(ctx) {
         }
       }
     }
-    // anche un ping illumina un po' intorno
-    for (const p of pings) {
-      for (let y = Math.max(0, Math.floor(p.y) - 1); y <= Math.min(lab.rig - 1, Math.floor(p.y) + 1); y++) {
-        for (let x = Math.max(0, Math.floor(p.x) - 1); x <= Math.min(lab.col - 1, Math.floor(p.x) + 1); x++) {
-          if (vede(lab, p.x, p.y, x + 0.5, y + 0.5)) esplora(indice(lab, x, y));
-        }
-      }
-    }
-  }
-
-  function aggiornaMorsa(dt) {
-    if (!morsa) return;
-    const v = morsa.v;
-    morsa.t += dt;
-    v.tocchi = v.tocchi.filter((x) => t - x < 1);
-    morsa.prog += dt * velocitaMorsa(v.tocchi.length);
-    const eroe = torce.find((tc) => tc.s !== v && nelCono(lab, tc, boss.x, boss.y, 0.3));
-    if (eroe) return fineMorsa('salvato', eroe.s);
-    if (t - morsa.ultimoBoss > MORSA.tapBoss) return fineMorsa('liberato');
-    if (morsa.prog >= 1) fineMorsa('preso');
-  }
-
-  function blip() {
-    // solo chi è al buio: chi ha la torcia accesa l'Uomo Nero lo vede già sul telefono
-    const nascosti = sopr.filter((s) => inGioco(s) && !torciaAccesa(s));
-    if (!nascosti.length) return;
-    codaBlip = codaBlip.filter((s) => nascosti.includes(s));
-    if (!codaBlip.length) codaBlip = [...nascosti].sort(() => Math.random() - 0.5);
-    const s = codaBlip.shift();
-    // il cerchio (raggio 2) contiene il sopravvissuto, ma non è centrato su di lui
-    const a = Math.random() * TAU;
-    const r = Math.sqrt(Math.random()) * (BLIP.raggio - 0.5);
-    const x = clamp(s.x + Math.cos(a) * r, 0.5, lab.col - 0.5);
-    const y = clamp(s.y + Math.sin(a) * r, 0.5, lab.rig - 0.5);
-    ultimoBlip = { x, y, t };
-    if (!boss.p.bot) ctx.invia(boss.id, { bl: [r2(x), r2(y)] });
   }
 
   // ---------------------------------------------------------------------------
   // CPU (BOT DA CREARE / CALIBRARE): conoscono il labirinto e vedono quello che mostra
-  // la TV (torce accese, sagome illuminate, ping) più il proprio telefono (battito, blip).
+  // la TV (torce, sagome illuminate) più il proprio telefono (battito).
 
   const cacheD = new Map();
   function dDa(x, y) {
@@ -760,46 +565,30 @@ function crea(ctx) {
     const m = cpu.mem;
     if (!m.pronto) {
       m.pronto = true;
-      m.tDec = cpu.num(0, 0.5);
-      m.tTap = 0;
+      m.tDec = cpu.num(0, 0.4);
       m.fuga = 0;
-      m.pausa = 0;
+      m.da = null;
       m.bersaglio = null;
-      m.coraggio = cpu.tratti.aggressivita;
       m.prudenza = cpu.tratti.prudenza;
-      m.torciaViaggio = true;
     }
     if (!inGioco(s)) return;
-    if (morsa && morsa.v === s) {
-      m.tTap -= dt;
-      if (m.tTap <= 0) {
-        input(s.id, { tap: 1 });
-        m.tTap = cpu.num(0.12, 0.3);
-      }
-      return;
-    }
     m.tDec -= dt;
     if (m.tDec > 0) return;
-    m.tDec = cpu.num(0.15, 0.35);
+    m.tDec = cpu.num(0.16, 0.34);
     // sagome illuminate vicine (Boss o Eco, non si distinguono) o battito forte: scappa
     const sagoma = [boss, ...echi.filter((e) => e.via <= 0)].find((e) => e.luce > 0 && dist(e, s) < 5);
     if (sagoma && t > m.fuga) {
-      m.fuga = t + cpu.num(1.5, 3);
+      m.fuga = t + cpu.num(1.5, 2.7);
       m.da = [sagoma.x, sagoma.y];
-      m.torciaFuga = cpu.prob(0.5 + 0.4 * m.prudenza);
-      if (cpu.prob(0.25)) input(s.id, { pg: 1 });
+    }
+    if (s.battito >= 2 && t >= m.fuga && cpu.prob(0.45 + 0.35 * m.prudenza)) {
+      m.fuga = t + cpu.num(1.1, 2.1);
+      m.da = [s.x + (s.dir ? s.dir[0] * 2 : 0), s.y + (s.dir ? s.dir[1] * 2 : 0)];
     }
     let vuole;
-    let vuoleTorcia = m.torciaViaggio;
-    const vittima = morsa && morsa.v !== s ? morsa.v : null;
     if (t < m.fuga && m.da) {
       vuole = lontanoDa(s, ...m.da);
-      vuoleTorcia = !m.torciaFuga;
-    } else if (vittima && m.coraggio > 0.2 && passi(s, vittima.cx, vittima.cy) < 12) {
-      vuole = verso(s, vittima.cx, vittima.cy);
-      vuoleTorcia = true;
     } else {
-      if (cpu.prob(0.04)) m.pausa = t + cpu.num(0.3, 0.9);
       const libere = batterie.filter((b) => !b.presa);
       if (libere.length) {
         if (!m.bersaglio || m.bersaglio.presa) {
@@ -807,22 +596,12 @@ function crea(ctx) {
           m.bersaglio = libere
             .map((b) => ({ b, v: passi(s, b.x, b.y) + 6 * altri.filter((x) => x === b).length + cpu.num(0, 3) }))
             .sort((a, b) => a.v - b.v)[0].b;
-          m.torciaViaggio = cpu.prob(0.45 + 0.4 * m.coraggio - 0.3 * m.prudenza);
         }
         vuole = verso(s, m.bersaglio.x, m.bersaglio.y);
-        if (!s.dir && s.cx === m.bersaglio.x && s.cy === m.bersaglio.y) vuoleTorcia = true;
-      } else vuole = verso(s, uscita[0], uscita[1]);
-      if (t < m.pausa) vuole = [0, 0];
+      } else {
+        vuole = verso(s, uscita[0], uscita[1]);
+      }
     }
-    // battito forte senza sapere da dove: a volte torna indietro
-    if (s.battito >= 2 && !vittima && t >= m.fuga && cpu.prob(0.35 + 0.3 * m.prudenza)) {
-      m.fuga = t + cpu.num(1, 2);
-      m.da = [s.x + (s.dir ? s.dir[0] * 2 : 0), s.y + (s.dir ? s.dir[1] * 2 : 0)];
-      m.torciaFuga = true;
-    }
-    // col battito spegne la torcia (a meno che stia caricando quasi tutta la batteria)
-    if (s.battito >= 1 && !(s.carica > 1.2) && !vittima && cpu.prob(0.5 + 0.4 * m.prudenza)) vuoleTorcia = false;
-    if (!!vuoleTorcia !== s.torcia && blackout <= 0 && !(s.terrore > 0)) input(s.id, { to: 1 });
     input(s.id, { j: vuole });
   }
 
@@ -832,67 +611,28 @@ function crea(ctx) {
     if (!m.pronto) {
       m.pronto = true;
       m.tDec = 0;
-      m.tTap = 0;
-      m.giro = null;
-      m.ultimo = null;
-    }
-    if (morsa) {
-      m.tTap -= dt;
-      if (m.tTap <= 0) {
-        input(boss.id, { tap: 1 });
-        m.tTap = cpu.num(0.15, 0.32);
-      }
-      return;
     }
     m.tDec -= dt;
     if (m.tDec > 0) return;
-    m.tDec = cpu.num(0.3, 0.55);
-    // afferra chi è attaccato (se ha la torcia spenta tira a indovinare)
-    if (boss.recupero <= 0 && boss.cdMorsa <= 0) {
-      const vicini = sopr.filter((s) => inGioco(s) && s.immune <= 0 && dist(s, boss) <= MORSA.raggio && vede(lab, boss.x, boss.y, s.x, s.y));
-      if (vicini.length && (vicini.some(torciaAccesa) || cpu.prob(0.15))) {
-        input(boss.id, { m: 1 });
+    m.tDec = cpu.num(0.22, 0.42);
+    // afferra chi è davanti entro il raggio (ogni tanto prova un pelo presto e va a vuoto)
+    if (boss.recupero <= 0 && boss.cdAfferra <= 0) {
+      const inPortata = sopr.filter((s) => inGioco(s) && s.immune <= 0 && nelRaggioAfferra(lab, boss, s.x, s.y));
+      const quasi = !inPortata.length && sopr.some((s) => inGioco(s) && s.immune <= 0 && dist(s, boss) <= AFFERRA.raggio + 0.6 && vede(lab, boss.x, boss.y, s.x, s.y));
+      if (inPortata.length || (quasi && cpu.prob(0.22))) {
+        input(boss.id, { a: 1 });
         return;
       }
     }
-    const da = prossima(boss);
-    // non guarda la TV di continuo: a volte non si accorge di una torcia
-    const visti = cpu.prob(0.85) ? sopr.filter(torciaAccesa) : [];
-    let meta = null;
-    if (visti.length) {
-      const d = dDa(...da);
-      const s = visti.sort((a, b) => d[indice(lab, a.cx, a.cy)] - d[indice(lab, b.cx, b.cy)])[0];
-      meta = [s.cx, s.cy];
-      m.ultimo = { meta, t };
-    } else if (pings.length) {
-      const p = pings[pings.length - 1];
-      meta = [Math.floor(p.x), Math.floor(p.y)];
-    } else if (ultimoBlip && t - ultimoBlip.t < 3) {
-      meta = [Math.floor(ultimoBlip.x), Math.floor(ultimoBlip.y)];
-    } else if (m.ultimo && t - m.ultimo.t < 5) {
-      meta = m.ultimo.meta;
-    } else {
-      if (!m.giro || (boss.cx === m.giro[0] && boss.cy === m.giro[1])) {
-        const libere = batterie.filter((b) => !b.presa);
-        const b = libere.length ? cpu.scegli(libere) : null;
-        m.giro = aperta || !b ? [...uscita] : [b.x, b.y];
-        if (aperta && cpu.prob(0.5)) m.giro = cellaLontana();
-      }
-      meta = m.giro;
-    }
-    // poteri
-    const vicino = (s, r) => dist(s, boss) <= r;
-    if (cfg.poteri.includes('urlo') && boss.cd.urlo <= 0 && visti.some((s) => vicino(s, 6))) input(boss.id, { k: 'urlo' });
-    else if (cfg.poteri.includes('blackout') && boss.cd.blackout <= 0 && visti.some((s) => vicino(s, 2.5)) && cpu.prob(0.5)) input(boss.id, { k: 'blackout' });
-    else if (cfg.poteri.includes('marchio') && boss.cd.marchio <= 0 && cpu.prob(0.3)) {
-      const vicinoBatteria = batterie.some((b) => !b.presa && Math.hypot(b.x + 0.5 - boss.x, b.y + 0.5 - boss.y) <= 1.5);
-      const vicinoUscita = aperta && Math.hypot(uscita[0] + 0.5 - boss.x, uscita[1] + 0.5 - boss.y) <= 2;
-      if (vicinoBatteria || vicinoUscita) input(boss.id, { k: 'marchio' });
-    }
-    // al buio sbaglia strada ogni tanto (una persona vede solo i muri vicini)
-    const lontano = Math.hypot(meta[0] + 0.5 - boss.x, meta[1] + 0.5 - boss.y) > 3;
-    let j = verso(boss, ...meta);
-    if (lontano && cpu.prob(0.15)) {
+    const vivi = sopr.filter((s) => inGioco(s) && s.immune <= 0);
+    const pool = vivi.length ? vivi : sopr.filter(inGioco);
+    if (!pool.length) return;
+    const d = dDa(...prossima(boss));
+    const tgt = pool.sort((a, b) => d[indice(lab, a.cx, a.cy)] - d[indice(lab, b.cx, b.cy)])[0];
+    // al buio sbaglia svolta ogni tanto (sul telefono vede solo i muri vicini)
+    const lontano = Math.hypot(tgt.x - boss.x, tgt.y - boss.y) > 3;
+    let j = verso(boss, tgt.cx, tgt.cy);
+    if (lontano && cpu.prob(0.18)) {
       const [x, y] = prossima(boss);
       const op = PASSI.filter(([b]) => lab.celle[indice(lab, x, y)] & b);
       if (op.length) j = (([, dx, dy]) => [dx, dy])(cpu.scegli(op));
@@ -986,36 +726,36 @@ function crea(ctx) {
   }
 
   function disegnaSopr(g, s) {
-    const preso = morsa && morsa.v === s;
     const h = C * 0.95;
     const px = X(s.x);
     const py = Y(s.y) + h * 0.38;
     g.save();
+    if (s.immune > 0) g.globalAlpha = 0.55 + 0.45 * Math.sin(t * 20);
+    g.save();
     g.fillStyle = shade(s.p.colore, -0.1);
-    g.globalAlpha = 0.7;
+    g.globalAlpha *= 0.7;
     g.beginPath();
     g.ellipse(px, py, C * 0.32, C * 0.12, 0, 0, TAU);
     g.fill();
     g.restore();
-    const moto = s.dir && !preso;
+    const moto = !!s.dir;
     ctx.avatar(g, s.p.av, px, py, h, {
-      pose: preso ? 'hit' : !s.vivo ? 'sad' : moto ? 'run' : 'idle',
+      pose: !s.vivo ? 'sad' : s.immune > 0 ? 'hit' : moto ? 'run' : 'idle',
       t: moto ? s.passo * 0.5 : t,
       look: [Math.cos(s.ang), Math.sin(s.ang) * 0.5],
-      espr: preso || s.terrore > 0 ? 'sorpreso' : null,
+      espr: s.immune > 0 ? 'sorpreso' : null,
       ombra: false,
     });
     // la torcia in mano
-    if (torciaAccesa(s)) {
-      g.fillStyle = '#fff2b0';
-      g.beginPath();
-      g.arc(px + Math.cos(s.ang) * C * 0.28, py - h * 0.45 + Math.sin(s.ang) * C * 0.2, C * 0.07, 0, TAU);
-      g.fill();
-    }
+    g.fillStyle = '#fff2b0';
+    g.beginPath();
+    g.arc(px + Math.cos(s.ang) * C * 0.28, py - h * 0.45 + Math.sin(s.ang) * C * 0.2, C * 0.07, 0, TAU);
+    g.fill();
+    g.restore();
   }
 
   function luci(g, conCarica) {
-    // poligoni di luce, in pixel: torce, alone di chi la tiene, ping
+    // poligoni di luce, in pixel: torce e alone intorno a chi le tiene
     for (const tc of torce) {
       const pts = conoLuce(lab, tc);
       const gr = g.createRadialGradient(X(tc.x), Y(tc.y), C * 0.2, X(tc.x), Y(tc.y), TORCIA.raggio * C);
@@ -1035,17 +775,6 @@ function crea(ctx) {
         g.fill();
       }
     }
-    if (conCarica) return;
-    for (const p of pings) {
-      const k = 1 - p.t / PING.durata;
-      const gr = g.createRadialGradient(X(p.x), Y(p.y), 0, X(p.x), Y(p.y), C * 1.6);
-      gr.addColorStop(0, `rgba(0,0,0,${0.9 * k})`);
-      gr.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = gr;
-      g.beginPath();
-      g.arc(X(p.x), Y(p.y), C * 1.6, 0, TAU);
-      g.fill();
-    }
   }
 
   function disegnaBuio(g) {
@@ -1061,74 +790,6 @@ function crea(ctx) {
     g.save();
     g.globalCompositeOperation = 'lighter';
     luci(g, true);
-    g.restore();
-  }
-
-  function disegnaMarchio(g, m) {
-    const k = m.t / POTERI.marchio.durata;
-    const r = POTERI.marchio.raggio * C;
-    g.save();
-    g.translate(X(m.x), Y(m.y));
-    g.globalAlpha = (k > 0.85 ? (1 - k) / 0.15 : 1) * (0.55 + 0.2 * Math.sin(t * 5));
-    g.fillStyle = 'rgba(200,20,50,0.18)';
-    g.beginPath();
-    g.arc(0, 0, r, 0, TAU);
-    g.fill();
-    g.strokeStyle = '#ff4d6d';
-    g.lineWidth = 4;
-    g.setLineDash([14, 10]);
-    g.rotate(t * 0.8);
-    g.stroke();
-    g.setLineDash([]);
-    g.restore();
-    ctx.testo(g, '☠️', X(m.x), Y(m.y), { dim: C * 0.5, bordo: 0 });
-  }
-
-  function disegnaMorsa(g) {
-    if (!morsa) return;
-    const v = morsa.v;
-    const px = X(v.x);
-    const py = Y(v.y);
-    const puls = 0.5 + 0.5 * Math.sin(t * 14);
-    g.save();
-    g.strokeStyle = `rgba(255,255,255,${0.6 + 0.4 * puls})`;
-    g.lineWidth = 5;
-    g.shadowColor = '#fff';
-    g.shadowBlur = 20;
-    g.beginPath();
-    g.arc(px, py, C * (0.85 + 0.2 * puls), 0, TAU);
-    g.stroke();
-    g.shadowBlur = 0;
-    g.strokeStyle = '#ff2a3d';
-    g.lineWidth = 9;
-    g.beginPath();
-    g.arc(px, py, C * 1.15, -Math.PI / 2, -Math.PI / 2 + TAU * morsa.prog);
-    g.stroke();
-    g.restore();
-    disegnaSopr(g, v);
-    ctx.etichetta(g, `AIUTO! ${nome(v)}`, px, py - C * 1.35, '#ff4d6d', { dim: 22 });
-  }
-
-  function disegnaPing(g, p) {
-    const k = p.t / PING.durata;
-    const px = X(p.x);
-    const py = Y(p.y);
-    g.save();
-    g.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
-    for (let i = 0; i < 2; i++) {
-      const f = (t * 1.2 + i * 0.5) % 1;
-      g.strokeStyle = p.colore;
-      g.lineWidth = 4;
-      g.beginPath();
-      g.arc(px, py, C * (0.25 + f * 1.1), 0, TAU);
-      g.stroke();
-    }
-    g.fillStyle = p.colore;
-    g.shadowColor = p.colore;
-    g.shadowBlur = 24;
-    g.beginPath();
-    g.arc(px, py, C * 0.2, 0, TAU);
-    g.fill();
     g.restore();
   }
 
@@ -1169,9 +830,6 @@ function crea(ctx) {
 
     aggiorna(dt) {
       if (banner) banner.t += dt;
-      lampoUrlo = Math.max(0, lampoUrlo - dt);
-      for (const p of pings) p.t += dt;
-      while (pings.length && pings[0].t >= PING.durata) pings.shift();
       if (finito) {
         luceFinale = Math.min(1, luceFinale + dt);
         if (fineTra > 0) {
@@ -1184,19 +842,10 @@ function crea(ctx) {
       // pilota automatico per chi ha il telefono spento
       for (const s of sopr) if (!s.p.bot && !ctx.connesso(s.id)) botSopr(s, dt);
       if (!boss.p.bot && !ctx.connesso(boss.id)) botBoss(dt);
-      if (blackout > 0) {
-        blackout -= dt;
-        if (blackout <= 0) annuncia('🔦 Le torce si riaccendono…', '#ffe08a');
-      }
-      for (let i = marchi.length - 1; i >= 0; i--) {
-        marchi[i].t += dt;
-        if (marchi[i].t >= POTERI.marchio.durata) marchi.splice(i, 1);
-      }
       aggiornaBoss(dt);
       for (const s of sopr) aggiornaSopr(s, dt);
       for (const e of echi) aggiornaEco(e, dt);
       aggiornaLuce(dt);
-      aggiornaMorsa(dt);
       tBattito -= dt;
       if (tBattito <= 0) {
         tBattito = 0.2;
@@ -1204,12 +853,6 @@ function crea(ctx) {
           const d = inGioco(s) ? dist(s, boss) : 99;
           s.battito = d <= 1.5 ? 3 : d <= 2.25 ? 2 : d <= BATTITO ? 1 : 0;
         }
-      }
-      tBlip += dt;
-      const ogni = Math.max(BLIP.ogni, BLIP.minimo / Math.max(1, sopr.filter((s) => inGioco(s) && !torciaAccesa(s)).length));
-      if (tBlip >= ogni) {
-        tBlip = 0;
-        blip();
       }
       tStream -= dt;
       if (tStream <= 0) {
@@ -1223,21 +866,19 @@ function crea(ctx) {
       g.drawImage(fondo, 0, 0);
       for (const b of batterie) if (!b.presa) disegnaBatteria(g, b, true);
       // sotto il buio: si vede solo ciò che è illuminato
-      for (const s of [...sopr].sort((a, b) => a.y - b.y)) if (inGioco(s) && !(morsa && morsa.v === s)) disegnaSopr(g, s);
+      for (const s of [...sopr].sort((a, b) => a.y - b.y)) if (inGioco(s)) disegnaSopr(g, s);
       if (luceFinale > 0) {
         for (const e of echi) if (e.via <= 0) sagoma(g, e.x, e.y, 0.7, C * 1.15);
         sagoma(g, boss.x, boss.y, 1, C * 1.25);
       }
       disegnaBuio(g);
-      // sopra il buio: ricordo dei muri, batterie che brillano, uscita, segnali
+      // sopra il buio: ricordo dei muri, batterie che brillano, uscita
       g.save();
       g.globalAlpha = 0.3 * (1 - luceFinale);
       g.drawImage(memoria, 0, 0);
       g.restore();
       for (const b of batterie) if (!b.presa && luceFinale < 1) disegnaBatteria(g, b, b.luce > 0);
       disegnaUscita(g);
-      for (const m of marchi) disegnaMarchio(g, m);
-      for (const p of pings) disegnaPing(g, p);
       for (const s of sopr) {
         if (!inGioco(s)) continue;
         if (s.carica > 0) {
@@ -1247,18 +888,11 @@ function crea(ctx) {
           g.arc(X(s.cx + 0.5), Y(s.cy + 0.5), C * 0.62, -Math.PI / 2, -Math.PI / 2 + TAU * (s.carica / CARICA));
           g.stroke();
         }
-        if (torciaAccesa(s) || t < 4 || luceFinale > 0) ctx.etichetta(g, nome(s), X(s.x), Y(s.y) - C * 0.78, s.p.colore, { dim: Math.max(15, C * 0.26), maxW: C * 2.2 });
-        if (s.terrore > 0) ctx.testo(g, '😱', X(s.x) + C * 0.45, Y(s.y) - C * 0.4, { dim: C * 0.4, bordo: 0 });
+        ctx.etichetta(g, nome(s), X(s.x), Y(s.y) - C * 0.78, s.p.colore, { dim: Math.max(15, C * 0.26), maxW: C * 2.2 });
       }
       for (const e of echi) if (e.via <= 0 && e.luce > 0 && luceFinale === 0) sagoma(g, e.x, e.y, Math.min(1, e.luce * 1.5), C * 1.25);
       if (boss.luce > 0 && luceFinale === 0) sagoma(g, boss.x, boss.y, Math.min(1, boss.luce * 1.5), C * 1.25);
-      if (boss.accecato > 0) ctx.testo(g, '💫', X(boss.x), Y(boss.y) - C * 1.1, { dim: C * 0.5, bordo: 0 });
       if (luceFinale > 0) ctx.etichetta(g, `👤 ${boss.p.nome}`, X(boss.x), Y(boss.y) - C * 1.3, '#1b1030', { dim: 24 });
-      disegnaMorsa(g);
-      if (lampoUrlo > 0) {
-        g.fillStyle = `rgba(255,30,60,${lampoUrlo * 0.3})`;
-        g.fillRect(0, 0, W, H);
-      }
       disegnaHud(g);
       disegnaFine(g);
     },

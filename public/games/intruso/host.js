@@ -1,12 +1,13 @@
 // Trova l'Intruso: tutti contro tutti, di nascosto. Ognuno è un personaggio identico in
 // mezzo a decine di passanti uguali; solo il proprio telefono dice chi si è. Si cammina
 // come i passanti (8 direzioni, stessa velocità) e si stendono gli altri giocatori con un
-// pugno; un pugno a un passante invece ti fa scoprire. 3 round, punti sommati.
+// pugno; un pugno a un passante invece ti fa scoprire. 2 round nel torneo, 3 in scelta
+// libera (ctx.modo), punti sommati.
 // La simulazione è in mondo.js, i passanti in folla.js, i bot in mente.js.
 
 import { TAU, clamp, shade, ease } from '../../shared/util.js';
 import {
-  ROUND,
+  roundPer,
   DURATA,
   CD_PUGNO,
   T_PUGNO,
@@ -32,20 +33,34 @@ const T_PRONTI = 3; // conto alla rovescia dei round dopo il primo
 const S = 1.12; // grandezza dei personaggi
 const T_FEED = 3.5;
 
+// Le regole e la durata dipendono dai round, quindi dalla modalità ('torneo' | 'libera').
+function regole(modo) {
+  return [
+    "📱 Il pallino verde sul telefono sei tu: trovati sulla TV e cammina come i passanti (e non far vedere il telefono!)",
+    '👊 PUGNO a chi ti sta accanto: se è un giocatore è fuori (+3), se è un passante ti scoprono tutti (−1)',
+    "⏱ Mai fermo più di 3 s: i passanti si incuriosiscono. Da 60 s sale l'acqua: stai nel cerchio",
+    `🏆 ${roundPer(modo)} round · +1 ogni 10 s in vita · 🪙 +1 · vivo alla fine +2 · ultimo rimasto +5`,
+  ];
+}
+
+// Round da 90 s più le pause (rivelazione, tabella, conto alla rovescia tra un round e l'altro)
+// e un margine per i round che durano fino all'ultimo.
+function durataMax(modo) {
+  const rounds = roundPer(modo);
+  return Math.ceil(rounds * (DURATA + T_SVELA + T_TABELLA) + (rounds - 1) * T_PRONTI + 30);
+}
+
 export default {
   id: 'intruso',
   nome: "Trova l'Intruso",
   emoji: '🎭',
   colore: '#64748b',
   descrizione: 'Sei uno dei tanti passanti tutti uguali: nasconditi tra la folla e stendi gli altri giocatori, senza farti scoprire!',
-  comeSiGioca: [
-    "📱 Il pallino verde sul telefono sei tu: trovati sulla TV e cammina come i passanti (e non far vedere il telefono!)",
-    '👊 PUGNO a chi ti sta accanto: se è un giocatore è fuori (+3), se è un passante ti scoprono tutti (−1)',
-    "⏱ Mai fermo più di 3 s: i passanti si incuriosiscono. Da 60 s sale l'acqua: stai nel cerchio",
-    '🏆 3 round · +1 ogni 10 s in vita · 🪙 +1 · vivo alla fine +2 · ultimo rimasto +5',
-  ],
+  comeSiGioca: regole('libera'), // (quello che si vede se non si sa la modalità)
+  comeSiGiocaPer: regole,
   controllo: 'stealth',
-  durataMax: 330, // 3 round da 90 s più le pause tra un round e l'altro
+  durataMax: durataMax('libera'),
+  durataMaxPer: durataMax,
   crea,
 };
 
@@ -55,7 +70,8 @@ function crea(ctx) {
   const ids = ctx.giocatori.map((p) => p.id);
   const perId = new Map(ctx.giocatori.map((p) => [p.id, p]));
   const nome = (id) => (perId.get(id) || {}).nome || '?';
-  const mondo = creaMondo({ ids });
+  const rounds = roundPer(ctx.modo);
+  const mondo = creaMondo({ ids, rounds });
   const menti = new Map(); // id -> mente (bot o pilota automatico)
 
   let fase = 'attesa'; // attesa (3, 2, 1 del primo round) → gioco → svela → tabella → pronti → gioco …
@@ -85,7 +101,7 @@ function crea(ctx) {
     const v = {
       fase: fase === 'attesa' ? 'pronti' : fase,
       round: mondo.round + 1,
-      rounds: ROUND,
+      rounds,
       tot: g.tot,
       punti: fase === 'gioco' || fase === 'pronti' || fase === 'attesa' ? puntiRound(g.voci) : g.rounds[g.rounds.length - 1]?.punti ?? 0,
       vivo: e.vivo,
@@ -740,7 +756,7 @@ function crea(ctx) {
   function disegnaHud(g) {
     const vivi = mondo.vivi().length;
     ctx.pannello(g, 24, 16, 310, 70, { r: 35 });
-    ctx.testo(g, `🎭 Round ${mondo.round + 1}/${ROUND}`, 179, 52, { dim: 34 });
+    ctx.testo(g, `🎭 Round ${mondo.round + 1}/${rounds}`, 179, 52, { dim: 34 });
     ctx.barraTempo(g, Math.max(0, DURATA - mondo.t), DURATA, { w: 720, x: W / 2 - 380, y: 38 });
     ctx.pannello(g, W - 380, 16, 356, 70, { r: 35 });
     ctx.testo(g, `🧍 In gioco: ${vivi}/${n}`, W - 202, 52, { dim: 34 });
@@ -801,7 +817,7 @@ function crea(ctx) {
     const x = W / 2 - w / 2;
     const y = Math.max(20, H / 2 - hTot / 2);
     ctx.pannello(g, x, y, w, hTot, { r: 30, colore: 'rgba(25,12,60,0.92)' });
-    ctx.testo(g, `Fine del round ${mondo.round + 1} di ${ROUND}`, W / 2, y + 44, { dim: 42, colore: '#ffd23f' });
+    ctx.testo(g, `Fine del round ${mondo.round + 1} di ${rounds}`, W / 2, y + 44, { dim: 42, colore: '#ffd23f' });
     const col = { nome: x + 150, tick: x + 520, monete: x + 610, kill: x + 700, err: x + 790, bonus: x + 880, round: x + 990, tot: x + 1130 };
     const hy = y + 100;
     const head = [

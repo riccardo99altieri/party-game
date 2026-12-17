@@ -18,46 +18,37 @@ export const PASSI = [
 ];
 const bitDi = (dx, dy) => (dx > 0 ? EST : dx < 0 ? OVEST : dy > 0 ? SUD : NORD);
 
-// Velocità in caselle al secondo: il Boss va 1,15 volte i sopravvissuti.
-export const VEL = { sopravvissuto: 2.8, boss: 3.2, eco: 2.5 };
+// Velocità in caselle al secondo: il Boss è appena più veloce dei sopravvissuti.
+export const VEL = { sopravvissuto: 2.8, boss: 2.95, eco: 2.5 };
 // Cono della torcia: lunghezza (caselle) e metà dell'apertura (radianti, ~32°).
 export const TORCIA = { raggio: 4.5, apertura: 0.56 };
-export const CARICA = 2; // secondi fermi sulla batteria, con la torcia accesa
-export const PING = { cd: 8, durata: 3, max: 3 };
-// Morsa: dura 2 s se la vittima non si dimena, fino a 3 s se tocca a raffica (6 tocchi al secondo).
-// Il Boss deve toccare almeno ogni 0,5 s; si afferra chi è entro 1,3 caselle senza muri in mezzo.
-export const MORSA = { breve: 2, lunga: 3, tapsPieni: 6, tapBoss: 0.5, raggio: 1.3, immune: 2.5, mancata: 0.8 };
-// Dopo la Morsa il Boss va al 40% della velocità e non può afferrare.
-export const RECUPERO = { accecato: 4, preso: 1.5, liberato: 1, lento: 0.4 };
-export const POTERI = {
-  urlo: { nome: 'Urlo', emoji: '😱', cd: 12, durata: 3, lento: 0.6 },
-  marchio: { nome: 'Marchio', emoji: '☠️', cd: 20, durata: 15, raggio: 1.6, letale: 3 },
-  blackout: { nome: 'Blackout', emoji: '🌑', cd: 25, durata: 4 },
+export const CARICA = 2; // secondi sopra la batteria
+// Presa a corto raggio davanti all'Uomo Nero: se manca si ricarica; se colpisce rallenta.
+export const AFFERRA = {
+  raggio: 1.35,
+  vicino: 0.45,
+  apertura: 1.1, // ~63° per lato (~126° arco frontale)
+  cdMancata: 3,
+  recupero: 3,
+  lento: 0.35,
+  immune: 3,
 };
-export const ORDINE_POTERI = ['urlo', 'marchio', 'blackout'];
 export const BATTITO = 3; // caselle: entro questa distanza dal Boss il telefono pulsa
-// Un blip ogni 1,5 s, a turno tra i sopravvissuti; quando ne restano meno di 3 si allunga,
-// così ognuno viene "sentito" al massimo ogni 4,5 s.
-export const BLIP = { ogni: 1.5, minimo: 4.5, raggio: 2, vita: 3 };
 export const RIVELA = 1; // secondi in cui la sagoma colpita dalla luce resta visibile
-export const SONAR = 2; // caselle viste dal Boss intorno a sé
+export const SONAR = 2.5; // caselle viste dal Boss intorno a sé
 
 // Tutto quello che cambia col numero di giocatori (n = totale, Boss compreso).
 export function config(n) {
-  const fascia = n <= 5 ? 0 : n <= 10 ? 1 : 2;
+  const fascia = n <= 6 ? 0 : n <= 10 ? 1 : 2;
   return {
     fascia,
     colonne: [19, 25, 31][fascia],
     righe: [11, 14, 17][fascia],
-    batterie: [5, 7, 9][fascia],
-    echi: fascia === 0 ? 0 : fascia === 1 ? Math.round(4 + n * 0.4) : Math.round(5.4 + n * 0.6),
-    durata: [120, 150, 180][fascia],
-    poteri: fascia === 0 ? ['urlo'] : ['urlo', 'marchio', 'blackout'],
-    // in pochi un errore costava la partita in mezzo minuto: da 3 a 5 giocatori la prima
-    // Morsa ferisce e basta (come le bolle in più del Polpo)
-    vite: fascia === 0 ? 2 : 1,
-    // con tanta gente da inseguire il Boss ricarica i poteri un po' prima
-    cdScala: fascia === 2 ? 0.8 : 1,
+    batterie: fascia === 0 ? n : Math.min(10, Math.max(6, Math.round(1.5 + n * 0.55))),
+    echi: n <= 9 ? 0 : Math.min(5, Math.round((n - 8) * 0.6)),
+    durata: [90, 120, 150][fascia],
+    // in pochi un errore costa la partita troppo presto: più vite quando i sopravvissuti sono pochi
+    vite: n <= 3 ? 3 : n <= 6 ? 2 : 1,
   };
 }
 
@@ -291,10 +282,29 @@ export function conoLuce(lab, t, raggi = 22) {
   return punti;
 }
 
-// Morsa: più la vittima tocca (tocchi nell'ultimo secondo), più la barra sale piano.
-export function velocitaMorsa(tocchi) {
-  const k = clamp(tocchi / MORSA.tapsPieni, 0, 1);
-  return 1 / (MORSA.breve + (MORSA.lunga - MORSA.breve) * k);
+// Il punto (px, py) è nella portata di AFFERRA del Boss = { x, y, ang }?
+export function nelRaggioAfferra(lab, boss, px, py) {
+  const dx = px - boss.x;
+  const dy = py - boss.y;
+  const d = Math.hypot(dx, dy);
+  if (d > AFFERRA.raggio) return false;
+  if (d > AFFERRA.vicino && Math.abs(angDiff(boss.ang, Math.atan2(dy, dx))) > AFFERRA.apertura) return false;
+  return vede(lab, boss.x, boss.y, px, py);
+}
+
+// Il bersaglio più vicino nella portata di AFFERRA del Boss (o null).
+export function bersaglioAfferra(lab, boss, candidati) {
+  let preda = null;
+  let bd = Infinity;
+  for (const s of candidati) {
+    if (!nelRaggioAfferra(lab, boss, s.x, s.y)) continue;
+    const d = Math.hypot(s.x - boss.x, s.y - boss.y);
+    if (d < bd) {
+      bd = d;
+      preda = s;
+    }
+  }
+  return preda;
 }
 
 // ---------------------------------------------------------------------------
@@ -321,10 +331,10 @@ export function scegliRuoli(giocatori, { punti = null, volte = {}, escludi = [],
 const conta = (v, uno, tanti) => `${v} ${v === 1 ? uno : tanti}`;
 
 // Punteggio (decide la classifica del minigioco).
-// Sopravvissuto: +4 se esce, +1 per ogni batteria caricata, +1 per ogni salvataggio.
+// Sopravvissuto: +4 se esce, +1 per ogni batteria caricata.
 // Uomo Nero: 5 × la parte di sopravvissuti fermati (presi o rimasti dentro), +2 se non
 // esce nessuno. Così sta sopra chi ha preso e sotto chi è scappato.
-// sopr: [{ id, fuggito, preso, batterie, salvataggi }]
+// sopr: [{ id, fuggito, preso, batterie }]
 export function punteggi({ boss, sopr }) {
   const fuggiti = sopr.filter((s) => s.fuggito).length;
   const fermati = sopr.length - fuggiti;
@@ -332,11 +342,10 @@ export function punteggi({ boss, sopr }) {
   const punti = {};
   const dettagli = {};
   for (const s of sopr) {
-    const v = (s.fuggito ? 4 : 0) + s.batterie + s.salvataggi;
+    const v = (s.fuggito ? 4 : 0) + s.batterie;
     punti[s.id] = v;
     const parti = [s.fuggito ? '🚪 Scappato' : s.preso ? '👤 Preso' : '🌑 Rimasto al buio'];
     if (s.batterie) parti.push(`🔋×${s.batterie}`);
-    if (s.salvataggi) parti.push(`🔦 ${conta(s.salvataggi, 'salvataggio', 'salvataggi')}`);
     dettagli[s.id] = `${parti.join(' · ')} = ${conta(v, 'punto', 'punti')}`;
   }
   if (boss) {

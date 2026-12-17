@@ -1,34 +1,36 @@
-// Regole dell'Uomo Nero: labirinto, movimento, luce, Morsa e punti.
+// Regole dell'Uomo Nero: labirinto, movimento, luce, presa AFFERRA e punti.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   config,
   generaMappa,
+  creaLab,
   distanze,
   indice,
   aperto,
   muovi,
   vede,
   nelCono,
-  velocitaMorsa,
+  nelRaggioAfferra,
+  bersaglioAfferra,
   codifica,
   decodifica,
   scegliRuoli,
   punteggi,
-  MORSA,
+  AFFERRA,
+  EST,
+  OVEST,
 } from '../public/games/uomonero/regole.js';
 
 test('scaling per numero di giocatori', () => {
-  assert.deepEqual([3, 5, 6, 10, 11, 16].map((n) => config(n).batterie), [5, 5, 7, 7, 9, 9]);
-  assert.deepEqual([3, 5, 6, 10, 11, 16].map((n) => config(n).durata), [120, 120, 150, 150, 180, 180]);
-  assert.equal(config(4).echi, 0);
-  assert.ok(config(6).echi >= 6 && config(10).echi <= 8);
-  assert.ok(config(11).echi >= 12 && config(16).echi <= 15);
-  assert.deepEqual(config(4).poteri, ['urlo']);
-  assert.deepEqual(config(8).poteri, ['urlo', 'marchio', 'blackout']);
-  assert.equal(config(4).vite, 2);
-  assert.equal(config(6).vite, 1);
+  assert.deepEqual([3, 4, 5, 6, 8, 10, 12, 16].map((n) => config(n).batterie), [3, 4, 5, 6, 6, 7, 8, 10]);
+  assert.deepEqual([3, 6, 7, 10, 11, 16].map((n) => config(n).durata), [90, 90, 120, 120, 150, 150]);
+  assert.deepEqual([3, 4, 6, 7, 16].map((n) => config(n).vite), [3, 2, 2, 1, 1]);
+  assert.equal(config(6).echi, 0);
+  assert.equal(config(9).echi, 0);
+  assert.ok(config(10).echi >= 1 && config(16).echi <= 5);
+  assert.equal(config(4).poteri, undefined);
 });
 
 test('labirinto: tutto raggiungibile, batterie e uscita al loro posto, stesso seme = stessa mappa', () => {
@@ -85,10 +87,21 @@ test('la luce non passa i muri', () => {
   assert.equal(indice(lab, cx, cy), x);
 });
 
-test('Morsa: 2 secondi senza dimenarsi, 3 al massimo', () => {
-  assert.equal(1 / velocitaMorsa(0), MORSA.breve);
-  assert.equal(1 / velocitaMorsa(100), MORSA.lunga);
-  assert.ok(velocitaMorsa(3) < velocitaMorsa(0));
+test('AFFERRA: colpisce solo davanti entro il raggio, senza muri in mezzo, e sceglie il più vicino', () => {
+  const lab = creaLab(3, 1, new Uint8Array([EST, OVEST | EST, OVEST]));
+  const boss = { x: 1.5, y: 0.5, ang: 0 };
+  assert.ok(nelRaggioAfferra(lab, boss, 1.5 + AFFERRA.raggio - 0.1, 0.5), 'davanti entro il raggio');
+  assert.ok(!nelRaggioAfferra(lab, boss, 1.5 + AFFERRA.raggio + 0.1, 0.5), 'fuori raggio');
+  assert.ok(!nelRaggioAfferra(lab, boss, 1.5 - (AFFERRA.vicino + 0.2), 0.5), 'dietro fuori dal contatto diretto');
+  assert.ok(nelRaggioAfferra(lab, boss, 1.5 - (AFFERRA.vicino - 0.1), 0.5), 'a contatto diretto prende comunque');
+  const chiuso = creaLab(3, 1, new Uint8Array([EST, OVEST, 0]));
+  assert.ok(!nelRaggioAfferra(chiuso, boss, 2.4, 0.5), 'un muro in mezzo blocca la presa');
+
+  const lontano = { id: 'l', x: 2.6, y: 0.5 };
+  const vicino = { id: 'v', x: 2.1, y: 0.5 };
+  const dietro = { id: 'd', x: 0.8, y: 0.5 };
+  assert.equal(bersaglioAfferra(lab, boss, [lontano, dietro, vicino]), vicino);
+  assert.equal(bersaglioAfferra(lab, boss, [dietro]), null);
 });
 
 test('ruoli: un solo Uomo Nero, nel torneo chi è più indietro', () => {
@@ -101,12 +114,12 @@ test('ruoli: un solo Uomo Nero, nel torneo chi è più indietro', () => {
 
 test("punti: l'Uomo Nero sta sotto chi scappa e sopra chi ha preso", () => {
   const sopr = [
-    { id: 'a', fuggito: true, preso: false, batterie: 2, salvataggi: 1 },
-    { id: 'b', fuggito: false, preso: true, batterie: 1, salvataggi: 0 },
-    { id: 'c', fuggito: false, preso: true, batterie: 0, salvataggi: 0 },
+    { id: 'a', fuggito: true, preso: false, batterie: 2 },
+    { id: 'b', fuggito: false, preso: true, batterie: 1 },
+    { id: 'c', fuggito: false, preso: true, batterie: 0 },
   ];
   const r = punteggi({ boss: 'x', sopr });
-  assert.equal(r.punti.a, 7);
+  assert.equal(r.punti.a, 6);
   assert.ok(r.punti.x < r.punti.a && r.punti.x > r.punti.b);
   const notte = punteggi({ boss: 'x', sopr: sopr.map((s) => ({ ...s, fuggito: false })) });
   assert.ok(notte.notte && notte.punti.x === 7);

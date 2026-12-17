@@ -24,6 +24,8 @@ export const LUNGHEZZA = 4; // gesti per passare la bomba
 export const TIENI_MS = 500; // quanto tenere premuto
 export const ACC = 0.09; // accelerazione del timer: velocità 1 + ACC·secondi
 export const DURATA = [10, 17]; // durata vera di una bomba (secondi), a caso
+export const INATTIVO = 3; // secondi senza iniziare (prima del primo gesto giusto): esplode subito
+export const RITMO = 2; // secondi massimi tra un gesto giusto e il successivo: esplode subito
 export const PAUSA = 2.5; // secondi tra un'esplosione e la bomba nuova
 export const VOLO = 0.35; // secondi di volo della bomba tra due giocatori
 
@@ -62,3 +64,24 @@ export function creaSequenza(rnd = Math.random, n = LUNGHEZZA) {
 export const inizioDisplay = (T) => T + (ACC * T * T) / 2;
 export const display = (B0, tau) => Math.max(0, B0 - tau - (ACC * tau * tau) / 2);
 export const velocita = (tau) => 1 + ACC * tau;
+
+// Ritmo dei gesti: INATTIVO secondi per il primo gesto giusto, poi RITMO secondi
+// tra un gesto giusto e il successivo. Gli errori non azzerano il conto; i giocatori
+// scollegati (attivo = false, guidati dal bot sostitutivo) non vengono puniti.
+export const ritmoIniziale = () => ({ avviata: false, fermo: 0 });
+export const limiteRitmo = (r) => (r.avviata ? RITMO : INATTIVO);
+
+export function passoRitmo(stato = ritmoIniziale(), { dt = 0, evento = null, attivo = true } = {}) {
+  let avviata = !!stato.avviata;
+  let fermo = stato.fermo || 0;
+  if (evento === 'giusto') {
+    avviata = true;
+    fermo = 0;
+  }
+  if (!attivo) fermo = 0;
+  else if (dt > 0) fermo += dt;
+  const limite = avviata ? RITMO : INATTIVO;
+  const resto = Math.max(0, limite - fermo);
+  const scaduto = attivo && fermo >= limite;
+  return { avviata, fermo, limite, resto, scaduto };
+}

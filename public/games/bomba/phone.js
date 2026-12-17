@@ -2,7 +2,7 @@
 // riconosciuti qui (subito, con la vibrazione) e comunicati allo schermo.
 // Senza bomba: lo schermo rosso d'attesa, sperando che non tocchi a te.
 
-import { GESTI, BOMBE, TIENI_MS, display } from './regole.js';
+import { GESTI, BOMBE, TIENI_MS, RITMO, display } from './regole.js';
 
 const AIUTO = {
   su: 'Scorri il dito verso l’alto',
@@ -32,6 +32,10 @@ export default {
         <div class="dt-pan dt-mano" hidden>
           <div class="dt-top"><span class="dt-tit">💣 HAI LA BOMBA!</span><span class="dt-num"></span></div>
           <div class="dt-seq"></div>
+          <div class="dt-ritmo">
+            <span class="dt-ritmo-lbl">Non fermarti!</span>
+            <div class="dt-ritmo-traccia"><div class="dt-ritmo-fill"></div></div>
+          </div>
           <div class="dt-zona">
             <div class="dt-anello"></div>
             <div class="dt-g-emoji"></div>
@@ -74,6 +78,15 @@ export default {
         .dt-seq span.ok { opacity:1; background:#2fbf63; border-color:#1b1030; }
         .dt-seq span.ok::after { content:'✓'; position:absolute; right:-6px; top:-8px; font-size:18px; font-weight:800; color:#fff;
           background:#1b1030; border-radius:50%; width:22px; height:22px; display:grid; place-items:center; }
+        .dt-ritmo { flex:none; display:flex; align-items:center; gap:10px; padding:0 16px 4px; height:22px; opacity:0; transition:opacity .15s; pointer-events:none; }
+        .dt-ritmo.attivo { opacity:1; }
+        .dt-ritmo-lbl { flex:none; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:#ffd23f; text-shadow:0 1px 2px rgba(0,0,0,.6); }
+        .dt-ritmo-traccia { flex:1; height:8px; background:rgba(18,6,10,.65); border:2px solid rgba(27,16,48,.9); border-radius:99px; overflow:hidden; }
+        .dt-ritmo-fill { width:100%; height:100%; transform-origin:left center; background:#ffd23f; border-radius:99px; }
+        .dt-ritmo.crit .dt-ritmo-lbl { color:#fff; animation:dt-ritmo-lbl .32s ease-in-out infinite alternate; }
+        .dt-ritmo.crit .dt-ritmo-traccia { border-color:#ff8a9d; box-shadow:0 0 8px rgba(255,32,64,.65); }
+        .dt-ritmo.crit .dt-ritmo-fill { background:#ff2040; }
+        @keyframes dt-ritmo-lbl { to { opacity:.55; } }
         .dt-zona { position:relative; flex:1; min-height:0; margin:6px 12px 8px; border-radius:30px; touch-action:none;
           border:5px solid var(--scuro); box-shadow:0 8px 0 var(--scuro); background:rgba(20,6,20,.45);
           display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; overflow:hidden; user-select:none; -webkit-user-select:none; }
@@ -133,6 +146,8 @@ export default {
     const avviso = $('.dt-avviso');
     const numEl = $('.dt-num');
     const seqEl = $('.dt-seq');
+    const ritmoEl = $('.dt-ritmo');
+    const ritmoFill = $('.dt-ritmo-fill');
     const zona = $('.dt-zona');
     const anello = $('.dt-anello');
     const gEmoji = $('.dt-g-emoji');
@@ -147,6 +162,8 @@ export default {
     let bomba = null; // la bomba che ho in mano (dalla vista)
     let prog = 0; // gesti giusti fatti
     let fatto = false;
+    let ritmoAvviato = false;
+    let ritmoScade = 0;
     let ultimoNum = null;
     let pulsa = 0;
     let chiaveMira = null;
@@ -218,8 +235,13 @@ export default {
         lampo('ok');
         if (prog >= bomba.seq.length) {
           fatto = true;
+          ritmoAvviato = false;
           api.invia({ k: bomba.k, fatto: true });
-        } else api.invia({ k: bomba.k, passo: prog });
+        } else {
+          ritmoAvviato = true;
+          ritmoScade = performance.now() + RITMO * 1000;
+          api.invia({ k: bomba.k, passo: prog });
+        }
       } else {
         prog = 0;
         blocco = performance.now() + 250;
@@ -299,11 +321,24 @@ export default {
       const b = v.fase === 'gioco' && v.vivo ? v.bomba : null;
       if (b && (!bomba || b.k !== bomba.k)) {
         // è arrivata la bomba!
-        prog = 0;
+        prog = b.prog || 0;
         fatto = false;
         blocco = 0;
+        if (b.ritmoScade != null) {
+          ritmoAvviato = true;
+          ritmoScade = performance.now() + Math.max(0, b.ritmoScade - api.ora());
+        } else {
+          ritmoAvviato = false;
+          ritmoScade = 0;
+        }
         api.vibra([180, 60, 180]);
         mostraAvviso('💣 Ti è arrivata la bomba! Veloce!', 1300);
+      } else if (b && bomba && b.k === bomba.k && b.ritmoScade != null) {
+        const hostScade = performance.now() + Math.max(0, b.ritmoScade - api.ora());
+        if (!ritmoAvviato || hostScade > ritmoScade + 300) {
+          ritmoAvviato = true;
+          ritmoScade = hostScade;
+        }
       }
       bomba = b;
       mano.hidden = !bomba;
@@ -314,6 +349,9 @@ export default {
         versoEl.innerHTML = bomba.verso ? `Poi vola da: <b>${esc(bomba.verso)}</b>` : '';
         disegnaSeq();
       } else {
+        ritmoAvviato = false;
+        ritmoScade = 0;
+        ritmoEl.classList.remove('attivo', 'crit');
         dita.clear();
         annullaTieni();
       }
@@ -346,7 +384,7 @@ export default {
         ultimoBoom = v.boom.n;
         if (v.boom.io) {
           api.vibra([400, 80, 250]);
-          if (v.vivo) mostraAvviso(`💥 BOOM! Hai perso una vita`, 2200);
+          if (v.vivo) mostraAvviso(v.boom.motivo === 'fermo' ? '💥 Troppo lento! Hai perso una vita' : '💥 BOOM! Hai perso una vita', 2200);
         } else mostraAvviso(v.boom.fuori ? `💀 BOOM! ${v.boom.chi} è fuori!` : `💥 BOOM! ${v.boom.chi} perde una vita`, 2000);
       }
     }
@@ -366,12 +404,21 @@ export default {
           mano.classList.add('batte');
         }
         ultimoNum = n;
+        if (ritmoAvviato && !fatto) {
+          const k = Math.max(0, Math.min(1, (ritmoScade - performance.now()) / (RITMO * 1000)));
+          ritmoEl.classList.add('attivo');
+          ritmoEl.classList.toggle('crit', k <= 0.4);
+          ritmoFill.style.transform = `scaleX(${k.toFixed(4)})`;
+        } else {
+          ritmoEl.classList.remove('attivo', 'crit');
+        }
         if (tieniDa && !usato && !multi) {
           const k = Math.min(1, (performance.now() - tieniDa) / TIENI_MS);
           anello.style.opacity = k > 0.15 ? 1 : 0;
           anello.style.setProperty('--p', k.toFixed(3));
         }
       } else {
+        ritmoEl.classList.remove('attivo', 'crit');
         ultimoNum = null;
         let min = 99;
         for (const x of listaEl.querySelectorAll('.n')) {

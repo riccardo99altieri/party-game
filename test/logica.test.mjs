@@ -7,9 +7,11 @@ import { punteggioCerchio, punteggioTaglio, punteggioPunti, creaPunti, creaForma
 import { esitoRound, massimo, BONUS } from '../public/games/unico/logica.js';
 import { punteggioColore } from '../public/games/colore/host.js';
 import { creaPercorso, LIVELLI } from '../public/games/filo/percorso.js';
-import { configPolpo, scegliRuoli, punteggi, generaFondale } from '../public/games/polpo/regole.js';
+import { configPolpo, scegliRuoli, punteggi, generaFondale, TENTACOLO } from '../public/games/polpo/regole.js';
 import { creaPercorso as creaPercorsoPolpo } from '../public/games/polpo/percorso.js';
-import { bombePer, vitePer, creaSequenza, inizioDisplay, display, velocita, GESTI, LUNGHEZZA } from '../public/games/bomba/regole.js';
+import { bombePer, vitePer, creaSequenza, inizioDisplay, display, velocita, GESTI, LUNGHEZZA, INATTIVO, RITMO, ritmoIniziale, passoRitmo } from '../public/games/bomba/regole.js';
+import { creaCpu } from '../public/games/cpu.js';
+import bombaHost from '../public/games/bomba/host.js';
 import * as MI from '../public/games/pollici/pista.js';
 
 test('punti: 1 per ogni avversario battuto, +2 al vincitore', () => {
@@ -117,20 +119,20 @@ test('joystick a scatti: 8 direzioni e zona morta', () => {
   assert.deepEqual(dir8(-0.8, 0.6), [-1, 1]);
 });
 
-test('Il Polpo: quanti Polpi, quanto forti e quante bolle', () => {
-  assert.deepEqual([3, 6, 7, 9, 10, 12, 13, 16].map((n) => configPolpo(n).polpi), [1, 1, 1, 1, 2, 2, 2, 2]);
-  assert.deepEqual([3, 6, 7, 9, 10, 12, 13, 16].map((n) => configPolpo(n).potenziato), [false, false, true, true, false, false, true, true]);
-  assert.equal(configPolpo(6).energiaMax, 6);
-  assert.equal(configPolpo(8).energiaMax, 8);
-  assert.equal(configPolpo(8).ricarica, 2.5);
-  assert.equal(configPolpo(8).presiTentacolo, 2);
-  assert.equal(configPolpo(12).maxMeduse, 2);
-  assert.equal(configPolpo(13).maxMeduse, 3);
+test('Il Polpo: quanti Polpi, corsie e bolle', () => {
+  assert.deepEqual([3, 6, 9, 10, 12, 16].map((n) => configPolpo(n).polpi), [1, 1, 1, 2, 2, 2]);
   assert.equal(configPolpo(9).corsie, 1);
   assert.equal(configPolpo(10).corsie, 3);
+  assert.equal(configPolpo(5).scala, 1);
+  assert.ok(configPolpo(6).scala < 1);
+  assert.ok(configPolpo(10).scala < configPolpo(6).scala);
   // più pesci deve inseguire ogni Polpo, meno bolle servono per catturarne uno
+  assert.equal(configPolpo(3).bolle, 3);
+  assert.equal(configPolpo(4).bolle, 3);
+  assert.equal(configPolpo(5).bolle, 2);
   assert.ok(configPolpo(3).bolle > configPolpo(6).bolle);
   for (let n = 3; n <= 16; n++) assert.ok(configPolpo(n).bolle >= 2);
+  assert.ok(TENTACOLO.cd > 0 && TENTACOLO.tell > 0 && TENTACOLO.raggio > 0);
 });
 
 test('Il Polpo: chi fa il Polpo', () => {
@@ -214,6 +216,129 @@ test('Detonazione: il timer accelera e arriva a zero esattamente alla fine', () 
     assert.ok(Math.abs(display(B0, T)) < 1e-9);
     assert.ok(display(B0, T / 2) > 0);
     assert.ok(velocita(T) > velocita(0));
+  }
+});
+
+test('Detonazione: ritmo dei gesti (3 s per iniziare, 2 s tra gesti giusti, errori non azzerano)', () => {
+  // Prima del primo gesto vale INATTIVO (3 s)
+  let r = ritmoIniziale();
+  r = passoRitmo(r, { dt: INATTIVO - 0.1 });
+  assert.equal(r.scaduto, false);
+  // Un errore prima del primo gesto non azzera il conto
+  r = passoRitmo(r, { evento: 'errore' });
+  assert.ok(r.fermo >= INATTIVO - 0.1 - 1e-9);
+  r = passoRitmo(r, { dt: 0.2 });
+  assert.equal(r.scaduto, true);
+
+  // Gesti giusti entro RITMO (2 s) azzerano il conto e non fanno esplodere
+  r = ritmoIniziale();
+  r = passoRitmo(r, { dt: 1.0 });
+  r = passoRitmo(r, { evento: 'giusto' });
+  assert.equal(r.avviata, true);
+  assert.equal(r.fermo, 0);
+  r = passoRitmo(r, { dt: RITMO - 0.2 });
+  assert.equal(r.scaduto, false);
+  r = passoRitmo(r, { evento: 'giusto' });
+  assert.equal(r.fermo, 0);
+
+  // Dopo il primo gesto, 2 s di pausa fanno esplodere la bomba
+  r = passoRitmo(r, { dt: RITMO });
+  assert.equal(r.scaduto, true);
+
+  // Un errore dopo il primo gesto fa ricominciare ma NON azzera i 2 s
+  r = passoRitmo(ritmoIniziale(), { evento: 'giusto' });
+  r = passoRitmo(r, { dt: 1.5 });
+  r = passoRitmo(r, { evento: 'errore' });
+  assert.equal(r.avviata, true);
+  assert.equal(r.fermo, 1.5);
+  r = passoRitmo(r, { dt: 0.6 });
+  assert.equal(r.scaduto, true);
+
+  // Chi è scollegato (attivo: false) non viene punito
+  r = passoRitmo(ritmoIniziale(), { evento: 'giusto' });
+  r = passoRitmo(r, { dt: 5, attivo: false });
+  assert.equal(r.scaduto, false);
+  assert.equal(r.fermo, 0);
+});
+
+test('Detonazione: bot segue la stessa regola ritmo, scollegato no', () => {
+  function avviaPartita(specs) {
+    let tempoMs = 1_000_000;
+    const viste = new Map();
+    const efx = new Proxy({}, { get: () => () => {} });
+    const giocatori = specs.map((s, i) => ({
+      id: `p${i}`,
+      nome: `G${i}`,
+      av: {},
+      colore: '#ff0000',
+      bot: !!s.bot,
+      livello: 1,
+    }));
+    const conn = new Map(specs.map((s, i) => [`p${i}`, s.connesso !== false]));
+    const cervelli = new Map();
+    const ctx = {
+      giocatori,
+      W: 1920,
+      H: 1080,
+      fx: efx,
+      sfx: efx,
+      vista: (chi, v) => viste.set(chi, v),
+      ora: () => tempoMs,
+      cpu: (id) => {
+        if (!cervelli.has(id)) cervelli.set(id, creaCpu(giocatori.find((p) => p.id === id)));
+        return cervelli.get(id);
+      },
+      connesso: (id) => !!conn.get(id),
+      dopo: () => {},
+    };
+    const gioco = bombaHost.crea(ctx);
+    gioco.inizia();
+    const dt = 0.05;
+    const avanza = (sec) => {
+      const passi = Math.round(sec / dt);
+      for (let i = 0; i < passi; i++) {
+        tempoMs += dt * 1000;
+        gioco.aggiorna(dt);
+      }
+    };
+    return { gioco, viste, avanza };
+  }
+
+  // 1) Bot fermo: esplode dopo INATTIVO (3 s) prima del primo gesto (molto prima di DURATA[0] = 10 s)
+  {
+    const { gioco, viste, avanza } = avviaPartita([{ bot: true }, { bot: true }, { bot: true }]);
+    avanza(0.8); // nasce la prima bomba a t = 0.7
+    const conBomba = [...viste.entries()].find(([, v]) => v.bomba)?.[0];
+    assert.ok(conBomba);
+    avanza(INATTIVO + 0.15);
+    const st = gioco.statistiche();
+    assert.equal(st[conBomba].scoppiFermo, 1, 'il bot fermo esplode dopo INATTIVO');
+    assert.equal(st[conBomba].scoppiTimer, 0);
+  }
+
+  // 2) Bot che fa il primo gesto giusto poi si ferma: esplode dopo RITMO (2 s)
+  {
+    const { gioco, viste, avanza } = avviaPartita([{ bot: true }, { bot: true }, { bot: true }]);
+    avanza(0.8);
+    const [id, v] = [...viste.entries()].find(([, x]) => x.bomba);
+    gioco.input(id, { k: v.bomba.k, passo: 1 });
+    avanza(RITMO - 0.2);
+    assert.equal(gioco.statistiche()[id].scoppiFermo, 0, 'non ancora esploso prima dei 2 s');
+    avanza(0.35);
+    assert.equal(gioco.statistiche()[id].scoppiFermo, 1, 'esploso dopo 2 s di pausa dopo il primo gesto');
+  }
+
+  // 3) Giocatore scollegato: non esplode per inattività nemmeno oltre INATTIVO
+  {
+    const { gioco, viste, avanza } = avviaPartita([
+      { bot: false, connesso: false },
+      { bot: false, connesso: false },
+      { bot: false, connesso: false },
+    ]);
+    avanza(0.8);
+    const [id] = [...viste.entries()].find(([, x]) => x.bomba);
+    avanza(INATTIVO + 1.5);
+    assert.equal(gioco.statistiche()[id].scoppiFermo, 0, 'lo scollegato non viene punito dal conto');
   }
 });
 

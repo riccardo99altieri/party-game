@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   config,
+  roundPer,
   puntiRound,
   nuoveVoci,
   pianoZona,
@@ -24,12 +25,27 @@ import {
 } from '../public/games/intruso/regole.js';
 import { PAUSA_MAX } from '../public/games/intruso/folla.js';
 import { creaMondo } from '../public/games/intruso/mondo.js';
+import def from '../public/games/intruso/host.js';
+import { partita } from './bench/lib.mjs';
 
 const DT = 1 / 30;
 
+// Il caso è sempre lo stesso a ogni lancio (altrimenti un test sul passante o sulla moneta
+// che capita sotto i piedi falliva una volta ogni tanto). Ogni mondo ha il suo seme;
+// INTRUSO_SEME=n cambia la serie, per provare altri casi.
+function semina(a) {
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+let semi = Number(process.env.INTRUSO_SEME) || 1;
+
 // Un mondo con i giocatori dati e (se serve) senza passanti tra i piedi.
 function mondo(ids = ['a', 'b', 'c'], { senzaPassanti = false } = {}) {
-  const M = creaMondo({ ids });
+  const M = creaMondo({ ids, rng: semina(semi++ * 1000003) });
   M.nuovoRound();
   if (senzaPassanti) for (const e of M.ents) if (e.tipo === 'npc') e.vivo = false, (e.morte = { t: 0, causa: 'test' });
   return M;
@@ -155,6 +171,7 @@ test('pugno senza nessuno vicino: non succede niente (niente ricarica, niente an
   const M = mondo(['a', 'b', 'c'], { senzaPassanti: true });
   metti(ent(M, 'a'), 900, 300);
   metti(ent(M, 'b'), 1500, 700);
+  metti(ent(M, 'c'), 300, 700);
   assert.equal(M.input('a', { p: 1 }).esito, 'vuoto');
   assert.equal(ent(M, 'a').cd, 0);
   assert.equal(ent(M, 'a').pugno, 0);
@@ -169,9 +186,15 @@ test('il pugno va a chi sta davanti', () => {
 });
 
 test('le monete le prendono solo i giocatori e spariscono dopo 5 s', () => {
-  const M = mondo(['a', 'b', 'c'], { senzaPassanti: true });
-  for (const g of M.giocatori.values()) metti(g.ent, 300 + 400 * ['a', 'b', 'c'].indexOf(g.id), 600);
-  passa(M, 4.05);
+  // Una moneta può nascere proprio sotto i piedi di un giocatore e venire presa subito
+  // (circa 1 mondo su 100): in quel caso si prova con un altro mondo.
+  let M;
+  for (let prova = 0; prova < 20; prova++) {
+    M = mondo(['a', 'b', 'c'], { senzaPassanti: true });
+    for (const g of M.giocatori.values()) metti(g.ent, 300 + 400 * ['a', 'b', 'c'].indexOf(g.id), 600);
+    passa(M, 4.05);
+    if (M.monete.length === 2) break;
+  }
   assert.equal(M.monete.length, 2, 'a 4 s compaiono le prime monete (2 con 3 giocatori)');
   const [m1, m2] = M.monete;
   // un passante ci passa sopra: resta
@@ -210,21 +233,34 @@ test("chi resta nell'acqua per 3 s viene portato via", () => {
 });
 
 test('chi sta fermo più di 3 s si ritrova i passanti incuriositi intorno', () => {
-  const M = mondo(['a', 'b', 'c']);
+  // Tutto fisso, niente caso: i curiosi sono solo i passanti che stanno entro 150 px da chi è
+  // fermo, quindi con posizioni a caso (e passanti che camminano via) il test falliva ogni tanto.
+  // Qui: un punto libero, sei passanti in cerchio a 90 px tenuti sul posto, nessun altro passante.
+  const M = mondo(['a', 'b', 'c'], { senzaPassanti: true });
   const a = ent(M, 'a');
-  // qualche passante vicino a lui
-  const vicini = M.ents.filter((e) => e.tipo === 'npc').slice(0, 6);
-  vicini.forEach((e, k) => metti(e, a.x + Math.cos(k) * 90, a.y + Math.sin(k) * 90));
-  for (const e of M.ents) if (!libero(e.x, e.y)) metti(e, 960, 300 + e.i);
+  metti(a, 960, 380);
+  metti(ent(M, 'b'), 1500, 700);
+  metti(ent(M, 'c'), 300, 700);
+  const posti = M.ents
+    .filter((e) => e.tipo === 'npc')
+    .slice(0, 6)
+    .map((e, k) => {
+      e.vivo = true;
+      e.morte = null;
+      return [e, 960 + Math.cos((k * Math.PI) / 3) * 90, 380 + Math.sin((k * Math.PI) / 3) * 90];
+    });
+  for (const [, x, y] of posti) assert.ok(libero(x, y), 'posto libero per il passante');
+  const sulPosto = () => posti.forEach(([e, x, y]) => metti(e, x, y));
+  const curiosi = () => M.ents.filter((e) => e.curioso && e.curioso.ent === a).length;
   M.t = 6; // dopo la grazia iniziale
-  passa(M, 2.5);
-  assert.equal(M.ents.filter((e) => e.curioso && e.curioso.ent === a).length, 0, 'prima dei 3 s nessuno');
-  passa(M, 2);
-  assert.ok(M.ents.filter((e) => e.curioso && e.curioso.ent === a).length >= 2, 'dopo 3 s arrivano i curiosi');
-  assert.ok(M.tv().anelli.length >= 1, 'sulla TV si vede l\'anello');
+  passa(M, 2.5, sulPosto);
+  assert.equal(curiosi(), 0, 'prima dei 3 s nessuno');
+  passa(M, 2, sulPosto);
+  assert.ok(curiosi() >= 2, 'dopo 3 s arrivano i curiosi');
+  assert.ok(M.tv().anelli.length >= 1, "sulla TV si vede l'anello");
   // si rimette a camminare: i curiosi se ne vanno
   passa(M, 3, () => M.input('a', { j: [1, 0] }));
-  assert.equal(M.ents.filter((e) => e.curioso && e.curioso.ent === a).length, 0);
+  assert.equal(curiosi(), 0);
 });
 
 test("fine round: l'ultimo rimasto prende +5; allo scadere i vivi prendono +2", () => {
@@ -304,3 +340,49 @@ test('a ogni round si riparte: tutti vivi, voci azzerate, totale che si somma', 
   assert.ok([...M.giocatori.values()].every((g) => g.ent.vivo && g.voci.kill === 0));
   assert.equal(M.giocatori.get('a').tot, tot);
 });
+
+test('2 round nel torneo, 3 in scelta libera', () => {
+  assert.equal(roundPer('torneo'), 2);
+  assert.equal(roundPer('libera'), 3);
+  assert.equal(roundPer(undefined), 3, 'senza modalità: scelta libera');
+  assert.ok(def.comeSiGiocaPer('torneo').some((r) => r.includes('2 round')));
+  assert.ok(def.comeSiGiocaPer('libera').some((r) => r.includes('3 round')));
+  assert.ok(def.comeSiGioca.some((r) => r.includes('3 round')));
+  assert.ok(def.durataMaxPer('torneo') < def.durataMaxPer('libera'));
+  assert.equal(def.durataMax, def.durataMaxPer('libera'));
+  for (const rounds of [2, 3]) {
+    const M = creaMondo({ ids: ['a', 'b', 'c'], rounds });
+    for (let k = 1; k <= rounds; k++) {
+      M.nuovoRound();
+      assert.equal(M.ultimoRound(), k === rounds, `dopo ${k} round su ${rounds}`);
+    }
+  }
+  assert.equal(creaMondo({ ids: ['a', 'b', 'c'] }).rounds, 3);
+});
+
+// Una partita intera di soli bot: il numero di round, la tabella e i punti devono tornare.
+for (const [modo, rounds] of [['torneo', 2], ['libera', 3]]) {
+  test(`partita intera in ${modo}: ${rounds} round, punti finali = somma dei round`, () => {
+    let gioco = null;
+    const viste = new Map();
+    const conGioco = {
+      ...def,
+      crea: (ctx) => {
+        const vista = ctx.vista;
+        ctx.vista = (chi, s) => (viste.set(chi, s), vista(chi, s));
+        return (gioco = def.crea(ctx));
+      },
+    };
+    const r = partita(conGioco, [{ livello: 1 }, { livello: 1 }, { livello: 0 }, { livello: 2 }], { modo });
+    assert.equal(gioco.mondo.rounds, rounds);
+    assert.equal(gioco.mondo.round, rounds - 1);
+    assert.ok(r.secondi < def.durataMaxPer(modo), `durata ${r.secondi.toFixed(0)} s`);
+    for (const [id, g] of gioco.mondo.giocatori) {
+      assert.equal(g.rounds.length, rounds);
+      assert.equal(g.tot, g.rounds.reduce((s, x) => s + x.punti, 0));
+      assert.equal(r.punteggi[id], g.tot);
+    }
+    // i telefoni vedono "Round X/N" con il N giusto
+    assert.ok(viste.size > 0 && [...viste.values()].every((v) => v.rounds === rounds));
+  });
+}

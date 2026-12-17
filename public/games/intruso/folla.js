@@ -132,7 +132,7 @@ function giro(e, rng, vertici, verso, quanti, pPausa, pMin, pMax) {
 
 // Stato del passo (uno per passante, o per bot che si mimetizza).
 export function creaPasso() {
-  return { piano: [], pausa: 0, dir: [0, 0], attivita: null, progT: 0, progD: Infinity, sblocchi: 0 };
+  return { piano: [], pausa: 0, dir: [0, 0], attivita: null, progT: 0, progD: Infinity, sblocchi: 0, fermo: 0 };
 }
 
 // Butta via il piano (per esempio: arriva l'acqua, o dopo uno spavento).
@@ -170,6 +170,7 @@ export function scegliAttivita(c, e, rng, z) {
 export function prossimoDir(c, e, dt, F) {
   if (c.pausa > 0) {
     c.pausa -= dt;
+    c.fermo += dt;
     c.dir = [0, 0];
     return c.dir;
   }
@@ -179,7 +180,9 @@ export function prossimoDir(c, e, dt, F) {
   if (!d[0] && !d[1]) {
     // arrivato alla tappa
     c.piano.shift();
-    c.pausa = Math.min(PAUSA_MAX, p.pausa || 0);
+    // le pause una dietro l'altra (tappa raggiunta subito dopo un'altra pausa) non superano
+    // mai PAUSA_MAX in tutto: `fermo` conta da quanto si sta fermi di fila
+    c.pausa = Math.max(0, Math.min(p.pausa || 0, PAUSA_MAX - c.fermo));
     c.progT = 0;
     c.progD = Infinity;
     if (!p.lato) c.sblocchi = 0; // dopo un passo di lato si riprova la stessa tappa
@@ -207,6 +210,7 @@ export function prossimoDir(c, e, dt, F) {
       }
     }
   }
+  c.fermo = 0;
   c.dir = d;
   return d;
 }

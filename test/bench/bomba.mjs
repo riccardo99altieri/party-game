@@ -112,7 +112,7 @@ function controPersone(specA, quantePersone, volte, P = PERSONA) {
 
 // Tempo medio per passare la bomba (da quando arriva a quando vola via), da una partita sola.
 function tempoPassaggio(specs, volte) {
-  const somma = specs.map(() => ({ tenuta: 0, passaggi: 0, errori: 0 }));
+  const somma = specs.map(() => ({ tenuta: 0, passaggi: 0, errori: 0, scoppiTimer: 0, scoppiFermo: 0 }));
   for (let k = 0; k < volte; k++) {
     let gioco = null;
     const spia = { ...def, crea: (ctx) => (gioco = def.crea(ctx)) };
@@ -122,17 +122,27 @@ function tempoPassaggio(specs, volte) {
       somma[i].tenuta += st[id].tenutaPassata;
       somma[i].passaggi += st[id].passaggi;
       somma[i].errori += st[id].errori;
+      somma[i].scoppiTimer += st[id].scoppiTimer || 0;
+      somma[i].scoppiFermo += st[id].scoppiFermo || 0;
     });
   }
-  return somma.map((s) => ({ secondi: s.tenuta / Math.max(1, s.passaggi), errori: s.errori / Math.max(1, s.passaggi) }));
+  return somma.map((s) => {
+    const scoppi = s.scoppiTimer + s.scoppiFermo;
+    return {
+      secondi: s.tenuta / Math.max(1, s.passaggi),
+      errori: s.errori / Math.max(1, s.passaggi),
+      scoppi,
+      quotaFermo: scoppi ? s.scoppiFermo / scoppi : 0,
+    };
+  });
 }
 
 console.log(`Detonazione — ${volte} partite per prova`);
 
-console.log('\n1) Tempo per passare la bomba (media, secondi) e gesti sbagliati a passaggio');
+console.log('\n1) Tempo per passare la bomba (media, secondi), gesti sbagliati e scoppi per fermo/ritmo');
 const nomi = ['Facile', 'Normale', 'Difficile', 'persona media', 'persona esperta'];
 const tp = tempoPassaggio([{ livello: 0 }, { livello: 1 }, { livello: 2 }, persona(PERSONA), persona(ESPERTO, 'esperto')], Math.ceil(volte / 4));
-tp.forEach((x, i) => console.log(`  ${nomi[i].padEnd(16)} ${x.secondi.toFixed(2)} s   errori ${x.errori.toFixed(2)}`));
+tp.forEach((x, i) => console.log(`  ${nomi[i].padEnd(16)} ${x.secondi.toFixed(2)} s   errori ${x.errori.toFixed(2)}   scoppi ritmo ${pct(x.quotaFermo)}`));
 
 stampa('2) Ordine dei livelli: F, N, D (3 giocatori, 3 vite)', serie(def, [{ livello: 0 }, { livello: 1 }, { livello: 2 }], volte, { mescola: true }));
 stampa('   Ordine dei livelli con 6 giocatori (2 per livello, 1 vita)', serie(def, [0, 0, 1, 1, 2, 2].map((l) => ({ livello: l })), volte, { mescola: true }));

@@ -1,7 +1,7 @@
 // Il Polpo: la "strada" verso il traguardo per le CPU dei pesci.
 // Una griglia di celle da 16 px: per ogni cella libera si calcola quanto manca al
-// traguardo girando attorno agli scogli (e, se richiesto, alle meduse e alle
-// controcorrenti). Da ogni cella basta andare verso la vicina con meno strada: una
+// traguardo girando attorno agli scogli (e, se richiesto, alle controcorrenti).
+// Da ogni cella basta andare verso la vicina con meno strada: una
 // delle 8 direzioni del joystick, come farebbe una persona che "vede" il passaggio.
 
 import { ARENA } from './regole.js';
@@ -21,8 +21,8 @@ const VICINE = [
 ];
 
 // fondale: { corsie, scogli, correnti }; raggio: ingombro del pesce.
-// meduse: [{ x, y }] da evitare (raggio rMedusa); furbo: le correnti costano di più.
-export function creaPercorso(fondale, { raggio, meduse = [], rMedusa = 0, furbo = false }) {
+// furbo: le correnti costano di più.
+export function creaPercorso(fondale, { raggio, furbo = false }) {
   const { corsie, scogli, correnti } = fondale;
   const N = COLONNE * RIGHE;
   const libera = new Uint8Array(N);
@@ -37,7 +37,6 @@ export function creaPercorso(fondale, { raggio, meduse = [], rMedusa = 0, furbo 
     for (let i = 0; i < COLONNE; i++) {
       const x = cx(i);
       if (scogli.some((s) => s.corsia === corsia && Math.hypot(x - s.x, y - s.y) < s.r + raggio * 0.85 + 2)) continue;
-      if (meduse.some((m) => Math.hypot(x - m.x, y - m.y) < rMedusa)) continue;
       const k = j * COLONNE + i;
       libera[k] = 1;
       if (furbo) {
@@ -195,7 +194,7 @@ export function creaPercorso(fondale, { raggio, meduse = [], rMedusa = 0, furbo 
       }
       return [px, py];
     },
-    // Si va dritti da A a B senza toccare scogli (o meduse)?
+    // Si va dritti da A a B senza toccare scogli?
     dritto(ax, ay, bx, by) {
       const n = Math.ceil(Math.hypot(bx - ax, by - ay) / (CELLA * 0.5));
       for (let s = 0; s <= n; s++) {
