@@ -1,7 +1,7 @@
 # Personaggi salvati su questo PC (ognuno ha i suoi)
 dati/
 
-# Impostazioni locali di Claude Code
-.claude/
+# Impostazioni locali di Claude Code (launch.json invece è condiviso)
+.claude/settings.local.json
 
 node_modules/

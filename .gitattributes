@@ -1,0 +1,6 @@
+# Normalizza i fine riga: stessi file su Windows, Mac e Linux, niente diff finti
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary
