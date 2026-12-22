@@ -176,6 +176,12 @@ Serve a due scopi:
 - **Telefono**: `widgets.joystick` fluttuante a sinistra + `widgets.pulsante` **🦘 SALTA!** a destra. Occhi 100% sulla TV; vibrazione e avviso visivo (`😵 Spazzato!` / `😵 Preso dal BLU!`) sui colpi.
 - **Meccanica TV & Architettura**: Arena 2.5D (`SY = 0.68`, `CY = 605`) con ombre a terra separate dagli avatar e depth-sorting a segmenti dei bracci. Braccio rosso basso (`Z_BARRA_ROSSA = 16`, salvo se `z >= 28`), braccio blu alto (`Z_BARRA_BLU = 148`, `hPerno = 176`, colpisce solo se `z >= 24`, così passa chiaramente sopra la testa di chi è a terra). Indicatori d'allerta `✖` sulla forbice, **Scatto Turbo** con scintille da 35 s (`1,45×`), spinta fisica + stordimento `0,45 s` + immunità `0,55 s` + carambola elastica. CPU calibrate con ritardo percettivo e panico umano sul braccio blu.
 
+### 25. 💰 Bottino Pesante (`bottino`)
+- **File**: `public/games/bottino/regole.js` · `public/games/bottino/host.js` · `public/games/bottino/phone.js`
+- **Obiettivo**: Depositare più punti possibili in 55 s raccogliendo tesori dalla fontana centrale (`moneta` +1/peso 1, `lingotto` +3/peso 2, `diamante` +5/peso 3), portandoli nelle botole-cassaforte aperte a rotazione e rubando metà bottino agli avversari con la spallata.
+- **Telefono**: Barra superiore col colore giocatore (`🔒 Cassa: X pt · 🎒 In spalla: Y pt`, lampeggiante `"🏃 Corri alla cassaforte!"` da `8 pt`), `widgets.joystick` fluttuante a sinistra + `widgets.pulsante` **💥 SPALLATA!** a destra con tendina di ricarica (`1,6 s`), vibrazione e avvisi visivi per iOS.
+- **Meccanica TV & Architettura**: Arena logica `44×22` unità (`SCALA = 38`), fontana solida al centro (`R_FONTANA = 2.0`) e 4 casseforti equidistanti nei quadranti (`R_CASSA = 2.1`) con rotazione ogni `11 s` (1 aperta per 3–7 giocatori, 2 opposte per 8–16, `2,5 s` di preavviso). Pila visiva oscillante fino a `10` pezzi sopra ogni avatar (velocità da `100%` al `55%` col peso, alone dorato da `8 pt`). Spallata da `0,26 s` (`18,5 u/s`): a segno fa cadere metà bottino con priorità ai pezzi preziosi (`0,9 s` blocco per la vittima, `0,55 s` stordimento, `1,4 s` immunità); a vuoto fa inciampare `0,65 s`. Ultimi `12 s`: **Febbre del Diamante** e classifica nascosta sulla TV (`🤫`). Spareggio finale sul valore ancora in spalla (`cassaforte + inSpalla * 0.01`). CPU tattiche differenziate per livello (avidità personale, priorità gemme, anticipo chiusura casseforti e spallate mirate).
+
 ---
 
 ## 3. Categorizzazione Multi-Asse e Spazi Creativi Aperti
@@ -184,7 +190,7 @@ Serve a due scopi:
 
 | Famiglia di Controller | Focus Visivo | Minigiochi Ufficiali Attuali | Autorità Fisica / Rete |
 |---|---|---|---|
-| **Pad Arcade Standard** (Joystick ± 1 bottone) | **100% TV** | `sumo` (Joy+Pugno), `librone` (Solo Joy), `vernice` (Joy+Splat), `spazzatutto` (Joy+Salta) | Host (`host.js`) |
+| **Pad Arcade Standard** (Joystick ± 1 bottone) | **100% TV** | `sumo` (Joy+Pugno), `librone` (Solo Joy), `vernice` (Joy+Splat), `spazzatutto` (Joy+Salta), `bottino` (Joy+Spallata) | Host (`host.js`) |
 | **Azione Singola / Raffica / Manovella** | **100% TV** | `fuoco` (1 bottone), `ali` (Tap raffica), `lumache` (Manovella) | Host + Clock sync `ora()` |
 | **Gesto Balistico verso la TV** | **Telefono → TV** | `bocce` (Fionda), `canestro` (Flick in avanti) | Gesto su Telefono → Fisica su Host |
 | **Gesto Mimetico + Segnale solo su TV** | **80% TV / Tatto cieco** | `mungi` (2 pollici in giù alternati) | Host (`regole.js`) |
@@ -194,7 +200,6 @@ Serve a due scopi:
 
 ### Spazi Creativi Aperti nel Catalogo Ufficiale
 *(Nota: alcuni di questi hanno già un prompt pronto nella Sezione 4; quando vengono implementati ufficialmente vanno spostati nel catalogo sopra!)*
-- **Raccolta avida, peso dinamico e furto in arena** (*carry & steal* con deposito a rischio) → *in cantiere: `bottino`*.
 - **Oggetto elastico teso tra due dita** (inclinazione e apertura per deviare rimbalzi fisici) → *in cantiere: `pompieri`*.
 - **Visore / Lente privata per tutti i giocatori contemporaneamente** accoppiata a indizi ambigui sulla TV → *in cantiere: `fantasmi`*.
 - **Push-Your-Luck con dosaggio analogico del gesto** (rischia o incassa leggendo anche gli avversari in TV) → *in cantiere: `palloncino`*.
@@ -212,6 +217,6 @@ Serve a due scopi:
 |---|---|---|---|---|---|
 | `prompts-minigiochi/01-spazzatutto.md` | `spazzatutto` | 🌀 Spazzatutto | **Standard**: Joystick + `🦘 SALTA!` | Arena 2.5D con braccio basso da saltare, braccio alto opposto e forbici da schivare | ✅ Implementato |
 | `prompts-minigiochi/02-pompieri.md` | `pompieri` | 🚒 Pompieri al Volo | **Fantasioso**: 2 pollici = capi di un telo elastico inclinabile/apribile | Rimbalzo fisico sincronizzato verso ambulanze laterali `×2` evitando le bombe | 📝 Prompt pronto |
-| `prompts-minigiochi/03-bottino.md` | `bottino` | 💰 Bottino Pesante | **Standard**: Joystick + `💥 SPALLATA!` | Raccolta tesori con pila che rallenta, furto a spallate e casseforti a rotazione | 📝 Prompt pronto |
+| `prompts-minigiochi/03-bottino.md` | `bottino` | 💰 Bottino Pesante | **Standard**: Joystick + `💥 SPALLATA!` | Raccolta tesori con pila che rallenta, furto a spallate e casseforti a rotazione | ✅ Implementato |
 | `prompts-minigiochi/04-fantasmi.md` | `fantasmi` | 👻 Raggi X | **Fantasioso**: Lente scanner privata a raggi X + `⚡ CATTURA!` | Doppio schermo: mobili che tremano in TV + verità privata (fantasmi vs trappole) nella lente | 📝 Prompt pronto |
 | `prompts-minigiochi/05-palloncino.md` | `palloncino` | 🎈 Palloncino al Limite | **Fantasioso**: Pompa a stantuffo (`⬆️⬇️`) dosabile + `🪢 ANNODA!` | *Push-Your-Luck* quadratico con stessa serie di limiti per spiare gli scoppi altrui in TV | 📝 Prompt pronto |

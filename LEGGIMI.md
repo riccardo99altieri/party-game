@@ -91,6 +91,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | 🥊 Fight Club | scommessa, cursore, tifo a raffica | Duelli 1 contro 1 di tempismo: il pubblico scommette su chi vince e tappa a raffica per rendergli il duello più facile. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🐐 Il Capro Espiatorio | griglia di facce (tocca per votare) | 20 secondi di voto pubblico: chi è più votato si prende il peso da una tonnellata in testa. Negli ultimi 5 secondi la nebbia nasconde i voti sulla TV. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🌀 Spazzatutto | joystick + SALTA 🦘 | Arena circolare sull'acqua con due bracci rotanti contrapposti: salta il rosso (basso), passa sotto il blu (alto, dopo 10 s) e scappa dagli incroci a forbice |
+| 💰 Bottino Pesante | joystick + SPALLATA 💥 | Raccogli tesori dalla fontana centrale, sopporta il peso della pila sulla testa, deposita nelle botole-cassaforte aperte a rotazione e placa gli altri per rubare metà bottino |
 
 ### 🐙 Il Polpo (uno contro tutti)
 
@@ -252,6 +253,14 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - **Escalation fino a 75 secondi**: da **35 s** il motore centrale fa scintille gialle per **1,1 s** e lancia uno **Scatto Turbo** di **1,8 s** (1,45×); da **45 s** a **70 s** la pedana si restringe fino al **62%** del raggio iniziale.
 - Un colpo non elimina sul colpo al centro (imprime spinta tangenziale + radiale, stordimento di 0,45 s e immunità di 0,55 s), ma vicino al bordo — o nella carambola di un amico sbalzato — finisci in acqua (**SPLASH!**). Vince l'ultimo rimasto asciutto (o a pari merito tutti i sopravvissuti allo scadere).
 
+### 💰 Bottino Pesante (avidità, peso e furto in arena)
+
+- Tutti i giocatori (3–16) corrono nel cortile del castello attorno alla **Fontana-Forziere Magica** che erutta **monete di bronzo** (`+1`, peso `1`), **lingotti d'oro** (`+3`, peso `2`) e **diamanti giganti** (`+5`, peso `3`).
+- **Pila sulla testa e peso**: i tesori raccolti si impilano visibilmente sopra l'avatar (fino a **10 pezzi**) e **non sono ancora al sicuro**. Ogni unità di peso rallenta la corsa (da `100%` fino al `55%` col carico pieno). Da `8 pt` in spalla brilli d'oro così tutti vedono il "portavalori"!
+- **Botole-Cassaforte a rotazione**: 4 botole equidistanti nei quadranti. Ogni **11 s** se ne apre **1** (fino a 7 giocatori) oppure **2 opposte** (8–16 giocatori), con `2,5 s` di preavviso prima del cambio. Toccarne una aperta mette al sicuro tutta la pila per sempre.
+- **💥 SPALLATA!**: scatto di `0,26 s` (ricarica `1,6 s`). Se urti un avversario non immune, gli fai cadere a terra **metà del bottino** (priorità ai pezzi più preziosi, bloccati per la vittima `0,9 s`), lo stordisci `0,55 s` e gli dai `1,4 s` di immunità. Se vai a vuoto, **inciampi** per `0,65 s`!
+- **Gran Finale (55 s totali)**: negli ultimi **12 s** scatta la **Febbre del Diamante** con pioggia di gemme e classifica segreta sulla TV. Contano solo i punti in cassaforte (a parità spareggia il valore ancora in mano).
+
 ## Cose da sapere
 
 - Se un telefono si spegne o perde la connessione, basta riaprire la pagina: si rientra al proprio posto con la propria schermata.
@@ -342,6 +351,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - le regole di Fight Club (`test/fightclub.test.mjs`): numero di duelli e calendario (tutti combattono lo stesso numero di volte, coppie varie), cursore e zone, punti (Miracolo, quota alta, pareggio);
 - le regole del Capro Espiatorio (`test/capro.test.mjs`): Capro, parimerito, Branco, Fantasma, voti a se stessi ignorati;
 - le regole di Spazzatutto (`test/spazzatutto.test.mjs`): parabola del salto, collisioni separate tra braccio rosso (basso) e blu (alto), spinta e caduta oltre il raggio, restringimento della pedana, attivazione blu e determinismo per seme, classifica finale;
+- le regole di Bottino Pesante (`test/bottino.test.mjs`): velocità decrescente col peso fino al 55%, deposito solo su botole aperte e rotazione 1/2 casseforti, spallata a segno con caduta di metà bottino (priorità ai più preziosi), blocco raccolta vittima, immunità e inciampo a vuoto, partenze simmetriche per 3/8/16 giocatori e punteggio finale con spareggio;
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
 - una partita simulata di ogni minigioco con bot;
 - una simulazione di rete con il server vero, uno schermo e 16 telefoni finti (ingresso, riconnessione, festa piena);
