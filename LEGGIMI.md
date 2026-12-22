@@ -264,6 +264,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | `public/gioca.html`, `public/phone/` | Telefono: ingresso e schermate (`app.js`), controlli riutilizzabili (`widgets.js`) |
 | `public/shared/` | Codice comune: rete con orologio sincronizzato (`net.js`), avatar (`avatar.js`), editor dell'avatar usato da telefono e schermo (`editor.js`), utilità (`util.js`), QR code (`qr.js`) |
 | `public/games/` | Un minigioco per cartella + il registro `index.js` |
+| `ANALISI-MINIGIOCHI.md` | Analisi uno ad uno, categorizzazione dei minigiochi e registro dei prompt in `prompts-minigiochi/` |
 | `test/` | Test automatici (`npm test`) |
 
 ### Come aggiungere un minigioco
@@ -317,7 +318,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
    };
    ```
 
-4. Aggiungi l'id in `ELENCO` dentro `public/games/index.js`.
+4. Aggiungi l'id in `ELENCO` dentro `public/games/index.js`, documenta il gioco in `LEGGIMI.md` e aggiorna `ANALISI-MINIGIOCHI.md` (seguendo la regola di auto-aggiornamento in cima a quel file).
 5. Le CPU: dentro `bot(id, dt)` usa `const cpu = ctx.cpu(id)` (vedi `public/games/cpu.js`): `cpu.livello`, `cpu.per(facile, normale, difficile)`, `cpu.reazione()` (tempi di reazione umani), `cpu.errore(sigma)`, `cpu.tratti` (carattere), `cpu.mem` (memoria del bot). Le regole da rispettare e gli obiettivi di bilanciamento sono in `test/bench/SPECIFICA.md`.
 6. `npm test` fa giocare automaticamente ogni minigioco a 3, 8 e 16 bot (di tutte e tre le potenze) e controlla che finisca con una classifica valida.
  Il test vuole che una partita stia sotto i 5 minuti simulati; un gioco più lungo (come Trova l'Intruso, con 3 round in scelta libera) lo dichiara con `durataMax: secondi` nel suo `host.js`. Se la durata dipende dalla modalità (`ctx.modo`: `'torneo'` o `'libera'`, passata dal runner e dal banco) il gioco dichiara anche `durataMaxPer(modo)` (e, se cambiano le regole mostrate, `comeSiGiocaPer(modo)`): il test lo prova in tutte e due le modalità.
