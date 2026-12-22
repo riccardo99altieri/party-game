@@ -91,6 +91,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | 🥊 Fight Club | scommessa, cursore, tifo a raffica | Duelli 1 contro 1 di tempismo: il pubblico scommette su chi vince e tappa a raffica per rendergli il duello più facile. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🐐 Il Capro Espiatorio | griglia di facce (tocca per votare) | 20 secondi di voto pubblico: chi è più votato si prende il peso da una tonnellata in testa. Negli ultimi 5 secondi la nebbia nasconde i voti sulla TV. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🌀 Spazzatutto | joystick + SALTA 🦘 | Arena circolare sull'acqua con due bracci rotanti contrapposti: salta il rosso (basso), passa sotto il blu (alto, dopo 10 s) e scappa dagli incroci a forbice |
+| 👻 Raggi X | lente a raggi X + CATTURA! ⚡ | Doppio schermo nella villa infestata: guarda sulla TV quali mobili tremano, controllali con lo Scanner privato sul telefono ed evita i Poltergeist trappola! Vedi sotto |
 
 ### 🐙 Il Polpo (uno contro tutti)
 
@@ -252,6 +253,16 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - **Escalation fino a 75 secondi**: da **35 s** il motore centrale fa scintille gialle per **1,1 s** e lancia uno **Scatto Turbo** di **1,8 s** (1,45×); da **45 s** a **70 s** la pedana si restringe fino al **62%** del raggio iniziale.
 - Un colpo non elimina sul colpo al centro (imprime spinta tangenziale + radiale, stordimento di 0,45 s e immunità di 0,55 s), ma vicino al bordo — o nella carambola di un amico sbalzato — finisci in acqua (**SPLASH!**). Vince l'ultimo rimasto asciutto (o a pari merito tutti i sopravvissuti allo scadere).
 
+### 👻 Raggi X (doppio schermo TV + scanner privato)
+
+- **Sulla TV** c'è il salone in penombra di una villa infestata con 12 arredi (libreria, orologio a pendolo, quadro, armatura, pianoforte, lampadario, tavolo, divano, baule, poltrona, tavolino, armadio). I fantasmi sono **invisibili**, ma fanno tremare e sbuffare polvere dai mobili vicini — **allo stesso identico modo** sia che siano buoni, sia che siano trappole! Le lenti degli altri giocatori non si vedono mai sulla TV.
+- **Sul telefono** hai una piantina fissa del salone (`16:9`, niente tremolii: devi alzare gli occhi alla TV!) con una **Lente Circolare a Raggi X** verde fluorescente che trascini col dito (e resta dove la lasci). Solo dentro la lente vedi cosa si nasconde davvero:
+  - **👻 Fantasmino (`+1 pt`)**: azzurrino, fa le boccacce vicino a un mobile.
+  - **👑 Re Fantasma d'Oro (`+3 pt`)**: scivola da un mobile all'altro lasciando lievi orme sulla TV!
+  - **💣 Poltergeist Trappola (`−2 pt` e `2,0 s` di scanner in cortocircuito)**: fa tremare i mobili apposta per punire chi spara alla cieca (il punteggio non scende sotto `0`).
+- **⚡ CATTURA!**: spara un raggio protonico dal tuo avatar sulla TV (ricarica **1,3 s**, anche a vuoto). Se due giocatori inquadrano lo stesso Re Fantasma, lo prende il primo che preme CATTURA!
+- **60 secondi totali**: negli ultimi **15 secondi** scatta **🔔 MEZZANOTTE! ORDA ECTOPLASMICA!** con il doppio dei fantasmi, **2 Re Fantasma d'Oro** contemporaneamente e più trappole.
+
 ## Cose da sapere
 
 - Se un telefono si spegne o perde la connessione, basta riaprire la pagina: si rientra al proprio posto con la propria schermata.
@@ -342,6 +353,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - le regole di Fight Club (`test/fightclub.test.mjs`): numero di duelli e calendario (tutti combattono lo stesso numero di volte, coppie varie), cursore e zone, punti (Miracolo, quota alta, pareggio);
 - le regole del Capro Espiatorio (`test/capro.test.mjs`): Capro, parimerito, Branco, Fantasma, voti a se stessi ignorati;
 - le regole di Spazzatutto (`test/spazzatutto.test.mjs`): parabola del salto, collisioni separate tra braccio rosso (basso) e blu (alto), spinta e caduta oltre il raggio, restringimento della pedana, attivazione blu e determinismo per seme, classifica finale;
+- le regole di Raggi X (`test/fantasmi.test.mjs`): segretezza della vista TV (nessun `tipo` esposto e trappole indistinguibili dai fantasmi), raggio circolare della lente privata, cattura `+1`/`+3`, rimozione anti-doppio colpo, trappola `−2` (mai sotto `0`) con cortocircuito `2,0 s`, ricarica `1,3 s` e fase finale di Mezzanotte;
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
 - una partita simulata di ogni minigioco con bot;
 - una simulazione di rete con il server vero, uno schermo e 16 telefoni finti (ingresso, riconnessione, festa piena);

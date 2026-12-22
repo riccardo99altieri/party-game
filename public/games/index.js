@@ -1,7 +1,7 @@
 // Registro dei minigiochi. Per aggiungerne uno: crea la cartella games/<id>/
 // con host.js e phone.js (vedi LEGGIMI.md) e aggiungi l'id qui sotto.
 
-export const ELENCO = ['sumo', 'lumache', 'bocce', 'filo', 'manoferma', 'galleria', 'colore', 'twister', 'fuoco', 'unico', 'ali', 'polpo', 'bomba', 'pollici', 'intruso', 'uomonero', 'fightclub', 'capro', 'spazzatutto'];
+export const ELENCO = ['sumo', 'lumache', 'bocce', 'filo', 'manoferma', 'galleria', 'colore', 'twister', 'fuoco', 'unico', 'ali', 'polpo', 'bomba', 'pollici', 'intruso', 'uomonero', 'fightclub', 'capro', 'spazzatutto', 'fantasmi'];
 
 // Icone e nomi dei tipi di controllo (per le schede del catalogo).
 export const CONTROLLI = {
@@ -24,6 +24,7 @@ export const CONTROLLI = {
   buio: { emoji: '🔦', nome: 'Joystick al buio' },
   duello: { emoji: '🥊', nome: 'Scommesse e duelli' },
   votazione: { emoji: '🗳️', nome: 'Voto in tempo reale' },
+  scanner: { emoji: '👻', nome: 'Lente a raggi X' },
 };
 
 export async function caricaHost() {
