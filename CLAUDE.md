@@ -21,6 +21,7 @@ npm test         # tutti i test (~10 secondi). Deve passare PRIMA di ogni PR
 - `server.js` — file statici + WebSocket + ponte schermo ↔ telefoni + personaggi salvati
 - `public/host/` — schermo principale · `public/phone/` — telefono · `public/shared/` — codice comune
 - `public/games/<id>/` — un minigioco per cartella: `host.js` (schermo), `phone.js` (telefono), `regole.js` (logica pura, senza canvas né rete: è quella che si testa). Il registro è `ELENCO` in `public/games/index.js`.
+- `ANALISI-MINIGIOCHI.md` — analisi tecnica e categorizzazione di tutti i minigiochi ufficiali + registro delle idee in `prompts-minigiochi/`. **Va aggiornato ogni volta che si aggiunge un minigioco ufficiale** (vedi istruzioni in cima a quel file).
 - `test/` — `node --test`; ogni minigioco ha il suo `*.test.mjs` per le regole, e `giochi.test.mjs` fa giocare ogni gioco a 3, 8 e 16 bot.
 - `dati/` — personaggi salvati sul PC di chi gioca. **Non è nel repo** (è in `.gitignore`), non committarlo.
 
@@ -34,11 +35,12 @@ npm test         # tutti i test (~10 secondi). Deve passare PRIMA di ogni PR
 6. **Mai** `git push --force` su `main`, mai riscrivere la storia di branch altrui, mai committare segreti o `dati/`.
 7. Commit in italiano, descrittivi ("Aggiunto il gioco X", "Sistemato il timer di Detonazione").
 
-### Conflitti: i due punti caldi
+### Conflitti: i punti caldi
 
 Più persone aggiungono giochi insieme, quindi questi file entrano in conflitto spesso:
 - `public/games/index.js` → la riga `ELENCO`: tieni **tutti** gli id (i tuoi e quelli nuovi di `main`).
 - `LEGGIMI.md` → la tabella dei minigiochi e la lista dei test: tieni **entrambe** le righe.
+- `ANALISI-MINIGIOCHI.md` → le schede dei minigiochi e le tabelle di categorizzazione: tieni **entrambe** le aggiunte.
 
 Nel dubbio su un conflitto non banale, fermati e chiedi alla persona che ti sta usando.
 
