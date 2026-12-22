@@ -1,11 +1,12 @@
 // Registro dei minigiochi. Per aggiungerne uno: crea la cartella games/<id>/
 // con host.js e phone.js (vedi LEGGIMI.md) e aggiungi l'id qui sotto.
 
-export const ELENCO = ['sumo', 'lumache', 'bocce', 'filo', 'manoferma', 'galleria', 'colore', 'twister', 'fuoco', 'unico', 'ali', 'polpo', 'bomba', 'pollici', 'intruso', 'uomonero', 'fightclub', 'capro'];
+export const ELENCO = ['sumo', 'lumache', 'bocce', 'filo', 'manoferma', 'galleria', 'colore', 'twister', 'fuoco', 'unico', 'ali', 'polpo', 'bomba', 'pollici', 'intruso', 'uomonero', 'fightclub', 'capro', 'spazzatutto'];
 
 // Icone e nomi dei tipi di controllo (per le schede del catalogo).
 export const CONTROLLI = {
   joystick: { emoji: '🕹️', nome: 'Joystick' },
+  salto: { emoji: '🦘', nome: 'Joystick e salto' },
   manovella: { emoji: '🔄', nome: 'Manovella' },
   fionda: { emoji: '🎯', nome: 'Fionda' },
   traccia: { emoji: '〰️', nome: 'Percorso' },
