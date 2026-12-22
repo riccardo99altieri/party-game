@@ -91,6 +91,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | 🥊 Fight Club | scommessa, cursore, tifo a raffica | Duelli 1 contro 1 di tempismo: il pubblico scommette su chi vince e tappa a raffica per rendergli il duello più facile. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🐐 Il Capro Espiatorio | griglia di facce (tocca per votare) | 20 secondi di voto pubblico: chi è più votato si prende il peso da una tonnellata in testa. Negli ultimi 5 secondi la nebbia nasconde i voti sulla TV. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🌀 Spazzatutto | joystick + SALTA 🦘 | Arena circolare sull'acqua con due bracci rotanti contrapposti: salta il rosso (basso), passa sotto il blu (alto, dopo 10 s) e scappa dagli incroci a forbice |
+| 🎈 Palloncino al Limite | pompa a stantuffo + ANNODA 🪢 | Pompa e annoda prima del botto: più è grosso più vale, se scoppia non vale niente. Vedi sotto |
 
 ### 🐙 Il Polpo (uno contro tutti)
 
@@ -252,6 +253,15 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - **Escalation fino a 75 secondi**: da **35 s** il motore centrale fa scintille gialle per **1,1 s** e lancia uno **Scatto Turbo** di **1,8 s** (1,45×); da **45 s** a **70 s** la pedana si restringe fino al **62%** del raggio iniziale.
 - Un colpo non elimina sul colpo al centro (imprime spinta tangenziale + radiale, stordimento di 0,45 s e immunità di 0,55 s), ma vicino al bordo — o nella carambola di un amico sbalzato — finisci in acqua (**SPLASH!**). Vince l'ultimo rimasto asciutto (o a pari merito tutti i sopravvissuti allo scadere).
 
+### 🎈 Palloncino al Limite (rischia o metti in salvo)
+
+- **55 secondi** per incassare più punti possibile. Sul telefono c'è la **pompa a stantuffo**: tira su la maniglia a T e spingila giù. Conta solo la corsa verso il basso: pompate intere per gonfiare in fretta, spintarelle di pochi millimetri quando il palloncino è al limite.
+- **🪢 ANNODA!** (sotto la pompa, ben staccato) mette in cassa il palloncino, che vola in cima alla tua casella. Il valore cresce molto più dell'aria: un quarto di palloncino vale circa 26 punti, metà 75, tre quarti 147, quasi pieno 221. Sotto le 10 unità d'aria non si annoda.
+- **💥 Scoppio**: quel palloncino vale 0 e resti stordito **2,2 secondi**.
+- **Spiare conviene**: ogni palloncino ha un punto di scoppio segreto, ma **il #1, il #2, il #3… sono gli stessi per tutti**. Se al tuo vicino il #2 scoppia a 130 punti, sai dove scoppia il tuo #2.
+- **I segnali sulla TV** (sul telefono non ci sono): gomma opaca e avatar sorridente; poi **lucida** e ondeggiante; infine **semitrasparente**, che **trema**, scricchiola e fa sudare l'avatar: può scoppiare da un momento all'altro.
+- Allo scadere **contano solo i palloncini annodati**: negli ultimi 5 secondi la TV lo ricorda. A pari punti vince chi ha annodato il palloncino più grosso.
+
 ## Cose da sapere
 
 - Se un telefono si spegne o perde la connessione, basta riaprire la pagina: si rientra al proprio posto con la propria schermata.
@@ -342,6 +352,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - le regole di Fight Club (`test/fightclub.test.mjs`): numero di duelli e calendario (tutti combattono lo stesso numero di volte, coppie varie), cursore e zone, punti (Miracolo, quota alta, pareggio);
 - le regole del Capro Espiatorio (`test/capro.test.mjs`): Capro, parimerito, Branco, Fantasma, voti a se stessi ignorati;
 - le regole di Spazzatutto (`test/spazzatutto.test.mjs`): parabola del salto, collisioni separate tra braccio rosso (basso) e blu (alto), spinta e caduta oltre il raggio, restringimento della pedana, attivazione blu e determinismo per seme, classifica finale;
+- le regole di Palloncino al Limite (`test/palloncino.test.mjs`): valore più che proporzionale, serie uguale per tutti dallo stesso seme, segnali della gomma, scoppio e stordimento, nodo e punti in cassa, palloncino aperto allo scadere che non vale, limite all'aria al secondo, spareggio;
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
 - una partita simulata di ogni minigioco con bot;
 - una simulazione di rete con il server vero, uno schermo e 16 telefoni finti (ingresso, riconnessione, festa piena);
