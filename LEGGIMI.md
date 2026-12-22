@@ -90,6 +90,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | 🔦 L'Uomo Nero | joystick (Uomo Nero: + AFFERRA) | Uno contro tutti al buio: i sopravvissuti caricano le batterie e scappano, l'Uomo Nero (invisibile, solo la luce lo svela) li afferra. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🥊 Fight Club | scommessa, cursore, tifo a raffica | Duelli 1 contro 1 di tempismo: il pubblico scommette su chi vince e tappa a raffica per rendergli il duello più facile. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🐐 Il Capro Espiatorio | griglia di facce (tocca per votare) | 20 secondi di voto pubblico: chi è più votato si prende il peso da una tonnellata in testa. Negli ultimi 5 secondi la nebbia nasconde i voti sulla TV. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
+| 🚒 Pompieri al Volo | due pollici = telo elastico | I due pollici sono i capi di un telo dei pompieri: rimbalza chi salta dal palazzo in fiamme dentro ambulanza o autopompa, e alza un pollice per far passare le bombe. Vedi sotto |
 
 ### 🐙 Il Polpo (uno contro tutti)
 
@@ -242,6 +243,15 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - **Nebbia**: a 5 secondi dalla fine la TV smette di aggiornarsi, ma sui telefoni si può ancora cambiare voto.
 - **Punti**: il Capro (il più votato; se sono pari, tutti i parimerito) **-3**; chi ha il voto sul Capro allo scadere **+1** (Branco); chi finisce con zero voti **+2** (Fantasma).
 
+### 🚒 Pompieri al Volo (il telo a due pollici)
+
+- **Il controller**: si tiene il telefono a due mani, un pollice a sinistra e uno a destra: tra le due dita si tende il telo. Spostando i pollici si sposta il telo, inclinandoli (`\` manda a destra, `/` a sinistra) si decide dove vola chi rimbalza, avvicinandoli il telo diventa più stretto e un filo più energico. **Alzando un pollice il telo si apre** e tutto passa.
+- **Chi salta**: 🐱 gattino **1 punto**, 🧑‍🚒 inquilino in pigiama **2**, 💎 forziere **3** (cade più in fretta e vuole un'inclinazione più decisa). Si salva mandandoli nell'🚑 a sinistra o nell'🚒 a destra; ogni oggetto regge al massimo 3 rimbalzi.
+- **💣 Bombe** (circa un lancio su cinque, lampeggiano di rosso): se rimbalzano sul telo teso **-2 punti** (mai sotto zero) e telo bruciato per **1,5 s**. Non arrivano mai insieme a qualcuno da salvare.
+- **Bonus**: ogni 9 secondi una delle due parti si accende col **×2**. Da **4 salvataggi di fila** (senza buoni a terra né bombe) ogni salvataggio vale **+1 🔥**.
+- Dura **55 secondi**; i lanci sono gli stessi per tutti (stesso seme). A parità di punti vince chi ha salvato più persone e forzieri.
+- Le **CPU** sono tarate solo tra loro (Facile < Normale < Difficile), non ancora confrontate con persone vere.
+
 ## Cose da sapere
 
 - Se un telefono si spegne o perde la connessione, basta riaprire la pagina: si rientra al proprio posto con la propria schermata.
@@ -330,6 +340,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - le regole dell'Uomo Nero (`test/uomonero.test.mjs`): batterie/Echi/tempo/vite per numero di giocatori, labirinto tutto raggiungibile e uguale dallo stesso seme, movimento nei corridoi, luce che non passa i muri, presa AFFERRA, ruoli e punti;
 - le regole di Fight Club (`test/fightclub.test.mjs`): numero di duelli e calendario (tutti combattono lo stesso numero di volte, coppie varie), cursore e zone, punti (Miracolo, quota alta, pareggio);
 - le regole del Capro Espiatorio (`test/capro.test.mjs`): Capro, parimerito, Branco, Fantasma, voti a se stessi ignorati;
+- le regole di Pompieri al Volo (`test/pompieri.test.mjs`): telo aperto con un pollice solo, limiti di larghezza e inclinazione, rimbalzo verso il lato giusto, bombe, lato ×2, serie, lanci uguali dallo stesso seme e bombe mai insieme ai buoni;
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
 - una partita simulata di ogni minigioco con bot;
 - una simulazione di rete con il server vero, uno schermo e 16 telefoni finti (ingresso, riconnessione, festa piena);
