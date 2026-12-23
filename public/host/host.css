@@ -453,9 +453,22 @@ body.audio-ok .audio-hint {
   accent-color: var(--viola);
 }
 
+/* I minigiochi sono tanti: la finestra sta nello schermo e scorre solo l'elenco,
+   così i pulsanti in fondo si vedono sempre. */
+.torneo-card {
+  width: 1500px;
+  max-height: 1040px;
+  display: flex;
+  flex-direction: column;
+}
+
 .mod-giochi {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: start;
   gap: 8px 20px;
 }
 

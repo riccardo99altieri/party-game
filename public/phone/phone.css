@@ -489,7 +489,8 @@ button {
   gap: 8px;
   overflow-x: auto;
   padding: 4px 2px 6px;
-  touch-action: pan-x;
+  /* pan-y serve: con il solo pan-x, trascinando in su sopra le opzioni non scorreva nulla */
+  touch-action: pan-x pan-y;
   scrollbar-width: none;
 }
 
@@ -572,6 +573,28 @@ button {
 .ed-foot .ed-errore {
   text-align: center;
   min-height: 0;
+}
+
+/* Schermi bassi (telefoni piccoli, barra del browser, tastiera aperta):
+   anteprima più piccola, così restano visibili più opzioni. */
+@media (max-height: 640px) {
+  .ed-anteprima {
+    height: 18vh;
+    min-height: 90px;
+  }
+}
+
+/* Telefono in orizzontale: non ci sta tutto, quindi scorre l'intero editor. */
+@media (max-height: 460px) {
+  .editor {
+    overflow-y: auto;
+    touch-action: pan-x pan-y;
+  }
+
+  .ed-voci {
+    flex: none;
+    overflow: visible;
+  }
 }
 
 /* ---------------------------------------------------------------- Lobby, intro, risultati */
