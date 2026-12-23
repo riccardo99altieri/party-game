@@ -182,6 +182,24 @@ Serve a due scopi:
 - **Telefono**: **Pompa a stantuffo** su canvas (trascinamento verticale relativo: conta solo la corsa in giù, 12 unità a corsa intera, pacchetti ogni 50 ms) + pulsante **🪢 ANNODA!** separato in basso col valore che si incasserebbe. Il punto di scoppio e i segnali di pericolo non ci sono: si guarda la TV.
 - **Meccanica TV & Architettura**: Serie di limiti segreti (52–98) da `seed`, **la stessa per tutti**, con etichetta `#k` per spiare gli scoppi altrui. Gomma opaca → lucida → semitrasparente e tremante; palloncini annodati come trofei in cima a ogni cella (`ctx.griglia`). *Token bucket* sull'aria (42 unità/s). CPU: non leggono il limite, vedono lo stato della gomma con tempo di reazione e ricordano scoppi e nodi visti sugli altri.
 
+### 26. 🚒 Pompieri al Volo (`pompieri`)
+- **File**: `public/games/pompieri/regole.js` · `public/games/pompieri/disegno.js` · `public/games/pompieri/host.js` · `public/games/pompieri/phone.js`
+- **Obiettivo**: In 55 s salvare più gente possibile da un palazzo in fiamme facendola rimbalzare nell'ambulanza o nell'autopompa (🐱 1, 🧑‍🚒 2, 💎 3; lato `×2` che cambia ogni 9 s; `+1 🔥` da 4 salvataggi di fila; bombe `-2`).
+- **Telefono**: I **due pollici sono i capi di un telo elastico**: si sposta, si inclina (decide da che parte va il rimbalzo), si stringe/allarga, e **alzando un pollice si apre** per far passare le bombe.
+- **Meccanica TV & Architettura**: Fisica pura in `regole.js` a `120 Hz` sul telefono; lo stato (telo, oggetti, punti) va alla TV ogni 80 ms, che lo ammorbidisce, ne controlla il punteggio massimo possibile e disegna tutte le facciate in `ctx.griglia`. Lanci e bonus da `seme`. *(Nota: CPU da calibrare sulle persone).*
+
+### 27. 👻 Raggi X (`fantasmi`)
+- **File**: `public/games/fantasmi/regole.js` · `public/games/fantasmi/host.js` · `public/games/fantasmi/phone.js`
+- **Obiettivo**: Caccia ai fantasmi tutti-contro-tutti di 60 s in una villa infestata: osservare sulla TV i mobili che tremano, controllarli privatamente col proprio Scanner a Raggi X sul telefono e catturare fantasmi (`+1 pt`) e Re Fantasma d'Oro (`+3 pt`) evitando i Poltergeist trappola (`−2 pt`, scanner fritto `2,0 s`).
+- **Telefono**: Piantina fissa `16:9` del salone (zero tremolii sul telefono, verticale e orizzontale) con **Lente Circolare a Raggi X** verde fluorescente (`R_LENTE = 0,11`, `ctx.clip()` con scanlines e radar) che resta dove viene lasciata + pulsante **⚡ CATTURA!** (ricarica `1,3 s`).
+- **Meccanica TV & Architettura**: Separazione netta `vistaPubblicaTv(mondo)` vs `dentroLente(mondo, u, v)` — sulla TV le entità sono invisibili, i tremolii dei 12 arredi sono identici per fantasmi e trappole, e le lenti altrui non compaiono mai. L'host invia a ciascun telefono umano ogni `~80 ms` solo le entità attualmente dentro la sua lente (`[]` durante il cortocircuito). Raggi protonici colorati allo sparo, orme pallide per i Re in movimento, ed escalation **🔔 MEZZANOTTE! ORDA ECTOPLASMICA!** negli ultimi 15 s (2 Re d'Oro simultanei e più fantasmi/trappole). Bot CPU onesti che leggono solo `vistaPubblicaTv` e controllano `dentroLente` solo dopo aver spostato la lente sul posto.
+
+### 28. 💰 Bottino Pesante (`bottino`)
+- **File**: `public/games/bottino/regole.js` · `public/games/bottino/host.js` · `public/games/bottino/phone.js`
+- **Obiettivo**: Depositare più punti possibili in 55 s raccogliendo tesori dalla fontana centrale (`moneta` +1/peso 1, `lingotto` +3/peso 2, `diamante` +5/peso 3), portandoli nelle botole-cassaforte aperte a rotazione e rubando metà bottino agli avversari con la spallata.
+- **Telefono**: Barra superiore col colore giocatore (`🔒 Cassa: X pt · 🎒 In spalla: Y pt`, lampeggiante `"🏃 Corri alla cassaforte!"` da `8 pt`), `widgets.joystick` fluttuante a sinistra + `widgets.pulsante` **💥 SPALLATA!** a destra con tendina di ricarica (`1,6 s`), vibrazione e avvisi visivi per iOS.
+- **Meccanica TV & Architettura**: Arena logica `44×22` unità (`SCALA = 38`), fontana solida al centro (`R_FONTANA = 2.0`) e 4 casseforti equidistanti nei quadranti (`R_CASSA = 2.1`) con rotazione ogni `11 s` (1 aperta per 3–7 giocatori, 2 opposte per 8–16, `2,5 s` di preavviso). Pila visiva oscillante fino a `10` pezzi sopra ogni avatar (velocità da `100%` al `55%` col peso, alone dorato da `8 pt`). Spallata da `0,26 s` (`18,5 u/s`): a segno fa cadere metà bottino con priorità ai pezzi preziosi (`0,9 s` blocco per la vittima, `0,55 s` stordimento, `1,4 s` immunità); a vuoto fa inciampare `0,65 s`. Ultimi `12 s`: **Febbre del Diamante** e classifica nascosta sulla TV (`🤫`). Spareggio finale sul valore ancora in spalla (`cassaforte + inSpalla * 0.01`). CPU tattiche differenziate per livello (avidità personale, priorità gemme, anticipo chiusura casseforti e spallate mirate).
+
 ---
 
 ## 3. Categorizzazione Multi-Asse e Spazi Creativi Aperti
@@ -190,20 +208,16 @@ Serve a due scopi:
 
 | Famiglia di Controller | Focus Visivo | Minigiochi Ufficiali Attuali | Autorità Fisica / Rete |
 |---|---|---|---|
-| **Pad Arcade Standard** (Joystick ± 1 bottone) | **100% TV** | `sumo` (Joy+Pugno), `librone` (Solo Joy), `vernice` (Joy+Splat), `spazzatutto` (Joy+Salta) | Host (`host.js`) |
+| **Pad Arcade Standard** (Joystick ± 1 bottone) | **100% TV** | `sumo` (Joy+Pugno), `librone` (Solo Joy), `vernice` (Joy+Splat), `spazzatutto` (Joy+Salta), `bottino` (Joy+Spallata) | Host (`host.js`) |
 | **Azione Singola / Raffica / Manovella** | **100% TV** | `fuoco` (1 bottone), `ali` (Tap raffica), `lumache` (Manovella) | Host + Clock sync `ora()` |
 | **Gesto Balistico verso la TV** | **Telefono → TV** | `bocce` (Fionda), `canestro` (Flick in avanti) | Gesto su Telefono → Fisica su Host |
 | **Gesto Mimetico + Segnale solo su TV** | **80% TV / Tatto cieco** | `mungi` (2 pollici in giù alternati) | Host (`regole.js`) |
-| **Multi-Touch / Postura Speciale** | **90% Telefono** | `twister` (5 dita 1 mano sul tavolo), `pollici` (2 pollici su binari), `bomba` (4 gesti) | Telefono + Seme / Host timer |
+| **Multi-Touch / Postura Speciale** | **90% Telefono** | `twister` (5 dita 1 mano sul tavolo), `pollici` (2 pollici su binari), `bomba` (4 gesti), `pompieri` (2 pollici = telo elastico) | Telefono + Seme / Host timer |
 | **Dosaggio Analogico del Gesto (*Push-Your-Luck*)** | **Tatto + occhi sulla TV** | `palloncino` (Pompa a stantuffo + Annoda) | Host (`regole.js`) |
 | **Strumento di Precisione / Equilibrio / Creatività** | **95% Telefono** | `filo` (Tracciato), `cameriere` (Equilibrio 1D), `manoferma`, `colore`, `galleria` | Telefono (`120 Hz`) o Valutazione Host |
-| **Secondo Schermo Privato / Ruoli / Psicologia** | **50% TV + 50% Telefono** | `intruso`, `uomonero`, `polpo`, `fightclub`, `unico`, `capro` | Host |
+| **Secondo Schermo Privato / Ruoli / Psicologia** | **50% TV + 50% Telefono** | `intruso`, `uomonero`, `polpo`, `fantasmi`, `fightclub`, `unico`, `capro` | Host |
 
 ### Spazi Creativi Aperti nel Catalogo Ufficiale
-*(Nota: alcuni di questi hanno già un prompt pronto nella Sezione 4; quando vengono implementati ufficialmente vanno spostati nel catalogo sopra!)*
-- **Raccolta avida, peso dinamico e furto in arena** (*carry & steal* con deposito a rischio) → *in cantiere: `bottino`*.
-- **Oggetto elastico teso tra due dita** (inclinazione e apertura per deviare rimbalzi fisici) → *in cantiere: `pompieri`*.
-- **Visore / Lente privata per tutti i giocatori contemporaneamente** accoppiata a indizi ambigui sulla TV → *in cantiere: `fantasmi`*.
 - **Ritmo musicale / Imitazione a tempo (Call & Response / Orchestra / Pose da ballo)** sincronizzato con `ora()` e note `sfx.punto(i)`.
 - **Giochi cooperativi a squadre temporanee o 2v2 / Staffetta / Patata bollente fisica in arena**.
 - **Guida / Derapata su circuito top-down** (es. telefono tenuto in orizzontale con due pedali `⬅️ / ➡️` o cursore sterzo).
@@ -217,7 +231,7 @@ Serve a due scopi:
 | File Prompt | ID Proposto | Nome | Stile Controller | Archetipo | Stato |
 |---|---|---|---|---|---|
 | `prompts-minigiochi/01-spazzatutto.md` | `spazzatutto` | 🌀 Spazzatutto | **Standard**: Joystick + `🦘 SALTA!` | Arena 2.5D con braccio basso da saltare, braccio alto opposto e forbici da schivare | ✅ Implementato |
-| `prompts-minigiochi/02-pompieri.md` | `pompieri` | 🚒 Pompieri al Volo | **Fantasioso**: 2 pollici = capi di un telo elastico inclinabile/apribile | Rimbalzo fisico sincronizzato verso ambulanze laterali `×2` evitando le bombe | 📝 Prompt pronto |
-| `prompts-minigiochi/03-bottino.md` | `bottino` | 💰 Bottino Pesante | **Standard**: Joystick + `💥 SPALLATA!` | Raccolta tesori con pila che rallenta, furto a spallate e casseforti a rotazione | 📝 Prompt pronto |
-| `prompts-minigiochi/04-fantasmi.md` | `fantasmi` | 👻 Raggi X | **Fantasioso**: Lente scanner privata a raggi X + `⚡ CATTURA!` | Doppio schermo: mobili che tremano in TV + verità privata (fantasmi vs trappole) nella lente | 📝 Prompt pronto |
+| `prompts-minigiochi/02-pompieri.md` | `pompieri` | 🚒 Pompieri al Volo | **Fantasioso**: 2 pollici = capi di un telo elastico inclinabile/apribile | Rimbalzo fisico sincronizzato verso ambulanze laterali `×2` evitando le bombe | ✅ Implementato |
+| `prompts-minigiochi/03-bottino.md` | `bottino` | 💰 Bottino Pesante | **Standard**: Joystick + `💥 SPALLATA!` | Raccolta tesori con pila che rallenta, furto a spallate e casseforti a rotazione | ✅ Implementato |
+| `prompts-minigiochi/04-fantasmi.md` | `fantasmi` | 👻 Raggi X | **Fantasioso**: Lente scanner privata a raggi X + `⚡ CATTURA!` | Doppio schermo: mobili che tremano in TV + verità privata (fantasmi vs trappole) nella lente | ✅ Implementato |
 | `prompts-minigiochi/05-palloncino.md` | `palloncino` | 🎈 Palloncino al Limite | **Fantasioso**: Pompa a stantuffo (`⬆️⬇️`) dosabile + `🪢 ANNODA!` | *Push-Your-Luck* quadratico con stessa serie di limiti per spiare gli scoppi altrui in TV | ✅ Implementato |
