@@ -90,11 +90,8 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | 🔦 L'Uomo Nero | joystick (Uomo Nero: + AFFERRA) | Uno contro tutti al buio: i sopravvissuti caricano le batterie e scappano, l'Uomo Nero (invisibile, solo la luce lo svela) li afferra. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🥊 Fight Club | scommessa, cursore, tifo a raffica | Duelli 1 contro 1 di tempismo: il pubblico scommette su chi vince e tappa a raffica per rendergli il duello più facile. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🐐 Il Capro Espiatorio | griglia di facce (tocca per votare) | 20 secondi di voto pubblico: chi è più votato si prende il peso da una tonnellata in testa. Negli ultimi 5 secondi la nebbia nasconde i voti sulla TV. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
-| 🏀 Canestro Pazzo | lancio col dito | Punta il telefono verso la TV e lancia il pallone: velocità = forza, direzione = mira. Un canestro, poi tre, poi si muovono. Vedi sotto |
-| 📖 Il Librone | joystick | Siete su un libro gigante: la pagina cade e si salva solo chi sta dove c'è un buco. 2 vite. Vedi sotto |
-| 🖌️ Vernice Fresca | joystick + SPLAT 💥 | Dipingi il pavimento del tuo colore, anche sopra agli altri. Vince chi ne ha di più dopo 45 secondi. Vedi sotto |
-| 🍽️ Cameriere Acrobata | dito in equilibrio | Il dito è la mano che regge un'asta con una pila di piatti che cresce. Conta la pila più alta. Vedi sotto |
 | 🐄 Mungi Mungi | due pollici in giù | Tira le mammelle una volta a sinistra e una a destra, ma fermati quando la mucca si gira. Vedi sotto |
+| 🌀 Spazzatutto | joystick + SALTA 🦘 | Arena circolare sull'acqua con due bracci rotanti contrapposti: salta il rosso (basso), passa sotto il blu (alto, dopo 10 s) e scappa dagli incroci a forbice |
 
 ### 🐙 Il Polpo (uno contro tutti)
 
@@ -287,6 +284,15 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - Le mucche fanno tutte la stessa cosa: mangiano, **drizzano le orecchie** (0,5–1,1 s; ogni tanto è una finta) e poi **si girano**. Lo dice solo la TV, non il telefono.
 - Chi munge con la mucca girata (dopo 0,45 secondi di tolleranza) si prende un **calcio**: −1,5 litri e fermo per 1,6 secondi. Dura 45 secondi.
 
+### 🌀 Spazzatutto (arena a bracci rotanti)
+
+- Tutti i giocatori (3–16) partono su una grande piattaforma circolare sospesa sull'acqua. Sul telefono si gioca guardando la TV: **joystick** a sinistra e pulsante **🦘 SALTA!** a destra.
+- **🔴 Braccio Rosso (basso)**: gira fin dal via e spazza i piedi — si supera saltando al momento giusto.
+- **🔵 Braccio Blu (alto)**: entra in azione dopo **10 secondi** girando nel verso opposto — chi resta a terra ci passa sotto indenne, chi salta viene centrato in aria!
+- **La forbice**: quando i due bracci si incrociano non ci si salva né saltando né restando a terra; bisogna prevedere il punto d'incrocio sulla TV e spostarsi col joystick in una zona libera.
+- **Escalation fino a 75 secondi**: da **35 s** il motore centrale fa scintille gialle per **1,1 s** e lancia uno **Scatto Turbo** di **1,8 s** (1,45×); da **45 s** a **70 s** la pedana si restringe fino al **62%** del raggio iniziale.
+- Un colpo non elimina sul colpo al centro (imprime spinta tangenziale + radiale, stordimento di 0,45 s e immunità di 0,55 s), ma vicino al bordo — o nella carambola di un amico sbalzato — finisci in acqua (**SPLASH!**). Vince l'ultimo rimasto asciutto (o a pari merito tutti i sopravvissuti allo scadere).
+
 ## Cose da sapere
 
 - Se un telefono si spegne o perde la connessione, basta riaprire la pagina: si rientra al proprio posto con la propria schermata.
@@ -309,6 +315,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | `public/gioca.html`, `public/phone/` | Telefono: ingresso e schermate (`app.js`), controlli riutilizzabili (`widgets.js`) |
 | `public/shared/` | Codice comune: rete con orologio sincronizzato (`net.js`), avatar (`avatar.js`), editor dell'avatar usato da telefono e schermo (`editor.js`), utilità (`util.js`), QR code (`qr.js`) |
 | `public/games/` | Un minigioco per cartella + il registro `index.js` |
+| `ANALISI-MINIGIOCHI.md` | Analisi uno ad uno, categorizzazione dei minigiochi e registro dei prompt in `prompts-minigiochi/` |
 | `test/` | Test automatici (`npm test`) |
 
 ### Come aggiungere un minigioco
@@ -362,7 +369,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
    };
    ```
 
-4. Aggiungi l'id in `ELENCO` dentro `public/games/index.js`.
+4. Aggiungi l'id in `ELENCO` dentro `public/games/index.js`, documenta il gioco in `LEGGIMI.md` e aggiorna `ANALISI-MINIGIOCHI.md` (seguendo la regola di auto-aggiornamento in cima a quel file).
 5. Le CPU: dentro `bot(id, dt)` usa `const cpu = ctx.cpu(id)` (vedi `public/games/cpu.js`): `cpu.livello`, `cpu.per(facile, normale, difficile)`, `cpu.reazione()` (tempi di reazione umani), `cpu.errore(sigma)`, `cpu.tratti` (carattere), `cpu.mem` (memoria del bot). Le regole da rispettare e gli obiettivi di bilanciamento sono in `test/bench/SPECIFICA.md`.
 6. `npm test` fa giocare automaticamente ogni minigioco a 3, 8 e 16 bot (di tutte e tre le potenze) e controlla che finisca con una classifica valida.
  Il test vuole che una partita stia sotto i 5 minuti simulati; un gioco più lungo (come Trova l'Intruso, con 3 round in scelta libera) lo dichiara con `durataMax: secondi` nel suo `host.js`. Se la durata dipende dalla modalità (`ctx.modo`: `'torneo'` o `'libera'`, passata dal runner e dal banco) il gioco dichiara anche `durataMaxPer(modo)` (e, se cambiano le regole mostrate, `comeSiGiocaPer(modo)`): il test lo prova in tutte e due le modalità.
@@ -375,6 +382,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - le regole dell'Uomo Nero (`test/uomonero.test.mjs`): batterie/Echi/tempo/vite per numero di giocatori, labirinto tutto raggiungibile e uguale dallo stesso seme, movimento nei corridoi, luce che non passa i muri, presa AFFERRA, ruoli e punti;
 - le regole di Fight Club (`test/fightclub.test.mjs`): numero di duelli e calendario (tutti combattono lo stesso numero di volte, coppie varie), cursore e zone, punti (Miracolo, quota alta, pareggio);
 - le regole del Capro Espiatorio (`test/capro.test.mjs`): Capro, parimerito, Branco, Fantasma, voti a se stessi ignorati;
+- le regole di Spazzatutto (`test/spazzatutto.test.mjs`): parabola del salto, collisioni separate tra braccio rosso (basso) e blu (alto), spinta e caduta oltre il raggio, restringimento della pedana, attivazione blu e determinismo per seme, classifica finale;
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
 - le regole di Canestro Pazzo (`test/canestro.test.mjs`): fasi dei canestri, gesto del dito, esito dei tiri, punti; del Librone (`test/librone.test.mjs`): ritmo, buchi raggiungibili, chi si salva; di Vernice Fresca (`test/vernice.test.mjs`): pittura e conteggio; di Cameriere Acrobata (`test/cameriere.test.mjs`): fisica dell'asta, vento, classifica; di Mungi Mungi (`test/mungi.test.mjs`): programma delle mucche, tirate alternate, calci;
 - una partita simulata di ogni minigioco con bot;
