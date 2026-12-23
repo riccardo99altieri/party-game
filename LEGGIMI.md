@@ -90,8 +90,13 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | 🔦 L'Uomo Nero | joystick (Uomo Nero: + AFFERRA) | Uno contro tutti al buio: i sopravvissuti caricano le batterie e scappano, l'Uomo Nero (invisibile, solo la luce lo svela) li afferra. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🥊 Fight Club | scommessa, cursore, tifo a raffica | Duelli 1 contro 1 di tempismo: il pubblico scommette su chi vince e tappa a raffica per rendergli il duello più facile. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🐐 Il Capro Espiatorio | griglia di facce (tocca per votare) | 20 secondi di voto pubblico: chi è più votato si prende il peso da una tonnellata in testa. Negli ultimi 5 secondi la nebbia nasconde i voti sulla TV. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
+| 🏀 Canestro Pazzo | lancio col dito | Punta il telefono verso la TV e lancia il pallone: velocità = forza, direzione = mira. Un canestro, poi tre, poi si muovono. Vedi sotto |
+| 📖 Il Librone | joystick | Siete su un libro gigante: la pagina cade e si salva solo chi sta dove c'è un buco. 2 vite. Vedi sotto |
+| 🖌️ Vernice Fresca | joystick + SPLAT 💥 | Dipingi il pavimento del tuo colore, anche sopra agli altri. Vince chi ne ha di più dopo 45 secondi. Vedi sotto |
+| 🍽️ Cameriere Acrobata | dito in equilibrio | Il dito è la mano che regge un'asta con una pila di piatti che cresce. Conta la pila più alta. Vedi sotto |
 | 🐄 Mungi Mungi | due pollici in giù | Tira le mammelle una volta a sinistra e una a destra, ma fermati quando la mucca si gira. Vedi sotto |
 | 🌀 Spazzatutto | joystick + SALTA 🦘 | Arena circolare sull'acqua con due bracci rotanti contrapposti: salta il rosso (basso), passa sotto il blu (alto, dopo 10 s) e scappa dagli incroci a forbice |
+| 🚒 Pompieri al Volo | due pollici = telo elastico | I due pollici sono i capi di un telo dei pompieri: rimbalza chi salta dal palazzo in fiamme dentro ambulanza o autopompa, e alza un pollice per far passare le bombe. Vedi sotto |
 
 ### 🐙 Il Polpo (uno contro tutti)
 
@@ -293,6 +298,15 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - **Escalation fino a 75 secondi**: da **35 s** il motore centrale fa scintille gialle per **1,1 s** e lancia uno **Scatto Turbo** di **1,8 s** (1,45×); da **45 s** a **70 s** la pedana si restringe fino al **62%** del raggio iniziale.
 - Un colpo non elimina sul colpo al centro (imprime spinta tangenziale + radiale, stordimento di 0,45 s e immunità di 0,55 s), ma vicino al bordo — o nella carambola di un amico sbalzato — finisci in acqua (**SPLASH!**). Vince l'ultimo rimasto asciutto (o a pari merito tutti i sopravvissuti allo scadere).
 
+### 🚒 Pompieri al Volo (il telo a due pollici)
+
+- **Il controller**: si tiene il telefono a due mani, un pollice a sinistra e uno a destra: tra le due dita si tende il telo. Spostando i pollici si sposta il telo, inclinandoli (`\` manda a destra, `/` a sinistra) si decide dove vola chi rimbalza, avvicinandoli il telo diventa più stretto e un filo più energico. **Alzando un pollice il telo si apre** e tutto passa.
+- **Chi salta**: 🐱 gattino **1 punto**, 🧑‍🚒 inquilino in pigiama **2**, 💎 forziere **3** (cade più in fretta e vuole un'inclinazione più decisa). Si salva mandandoli nell'🚑 a sinistra o nell'🚒 a destra; ogni oggetto regge al massimo 3 rimbalzi.
+- **💣 Bombe** (circa un lancio su cinque, lampeggiano di rosso): se rimbalzano sul telo teso **-2 punti** (mai sotto zero) e telo bruciato per **1,5 s**. Non arrivano mai insieme a qualcuno da salvare.
+- **Bonus**: ogni 9 secondi una delle due parti si accende col **×2**. Da **4 salvataggi di fila** (senza buoni a terra né bombe) ogni salvataggio vale **+1 🔥**.
+- Dura **55 secondi**; i lanci sono gli stessi per tutti (stesso seme). A parità di punti vince chi ha salvato più persone e forzieri.
+- Le **CPU** sono tarate solo tra loro (Facile < Normale < Difficile), non ancora confrontate con persone vere.
+
 ## Cose da sapere
 
 - Se un telefono si spegne o perde la connessione, basta riaprire la pagina: si rientra al proprio posto con la propria schermata.
@@ -383,6 +397,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - le regole di Fight Club (`test/fightclub.test.mjs`): numero di duelli e calendario (tutti combattono lo stesso numero di volte, coppie varie), cursore e zone, punti (Miracolo, quota alta, pareggio);
 - le regole del Capro Espiatorio (`test/capro.test.mjs`): Capro, parimerito, Branco, Fantasma, voti a se stessi ignorati;
 - le regole di Spazzatutto (`test/spazzatutto.test.mjs`): parabola del salto, collisioni separate tra braccio rosso (basso) e blu (alto), spinta e caduta oltre il raggio, restringimento della pedana, attivazione blu e determinismo per seme, classifica finale;
+- le regole di Pompieri al Volo (`test/pompieri.test.mjs`): telo aperto con un pollice solo, limiti di larghezza e inclinazione, rimbalzo verso il lato giusto, bombe, lato ×2, serie, lanci uguali dallo stesso seme e bombe mai insieme ai buoni;
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
 - le regole di Canestro Pazzo (`test/canestro.test.mjs`): fasi dei canestri, gesto del dito, esito dei tiri, punti; del Librone (`test/librone.test.mjs`): ritmo, buchi raggiungibili, chi si salva; di Vernice Fresca (`test/vernice.test.mjs`): pittura e conteggio; di Cameriere Acrobata (`test/cameriere.test.mjs`): fisica dell'asta, vento, classifica; di Mungi Mungi (`test/mungi.test.mjs`): programma delle mucche, tirate alternate, calci;
 - una partita simulata di ogni minigioco con bot;
