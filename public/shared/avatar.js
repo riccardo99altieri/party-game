@@ -1121,7 +1121,7 @@ function stato(av, o) {
     divarica: 0,
     look: o.look || [0, 0],
     espr: o.espr || null,
-    chiusi: t % 4.3 < 0.13,
+    chiusi: o.chiusi || t % 4.3 < 0.13,
     // ali sulle braccia: true = nel colore del giocatore, oppure un colore
     ali: o.ali ? (typeof o.ali === 'string' ? o.ali : (COLORI_GIOCATORE[av.colore] || COLORI_GIOCATORE[0]).hex) : null,
   };
@@ -1197,7 +1197,7 @@ function stato(av, o) {
 // API di disegno
 
 // Avatar intero con i piedi in (x, y), alto h pixel.
-// o: { pose, t, look:[dx,dy], espr, ombra, dir, ali, battito, inclina }
+// o: { pose, t, look:[dx,dy], espr, chiusi, ombra, dir, ali, battito, inclina }
 export function disegnaAvatar(g, avRaw, x, y, h, o = {}) {
   const av = avRaw && avRaw.__ok ? avRaw : normalizza(avRaw);
   const st = stato(av, o);

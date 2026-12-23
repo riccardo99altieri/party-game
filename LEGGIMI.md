@@ -97,6 +97,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | 🐄 Mungi Mungi | due pollici in giù | Tira le mammelle una volta a sinistra e una a destra, ma fermati quando la mucca si gira. Vedi sotto |
 | 🌀 Spazzatutto | joystick + SALTA 🦘 | Arena circolare sull'acqua con due bracci rotanti contrapposti: salta il rosso (basso), passa sotto il blu (alto, dopo 10 s) e scappa dagli incroci a forbice |
 | 🚒 Pompieri al Volo | due pollici = telo elastico | I due pollici sono i capi di un telo dei pompieri: rimbalza chi salta dal palazzo in fiamme dentro ambulanza o autopompa, e alza un pollice per far passare le bombe. Vedi sotto |
+| 🎈 Palloncino al Limite | pompa a stantuffo + ANNODA 🪢 | Pompa e annoda prima del botto: più è grosso più vale, se scoppia non vale niente. Vedi sotto |
 
 ### 🐙 Il Polpo (uno contro tutti)
 
@@ -307,6 +308,15 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - Dura **55 secondi**; i lanci sono gli stessi per tutti (stesso seme). A parità di punti vince chi ha salvato più persone e forzieri.
 - Le **CPU** sono tarate solo tra loro (Facile < Normale < Difficile), non ancora confrontate con persone vere.
 
+### 🎈 Palloncino al Limite (rischia o metti in salvo)
+
+- **55 secondi** per incassare più punti possibile. Sul telefono c'è la **pompa a stantuffo**: tira su la maniglia a T e spingila giù. Conta solo la corsa verso il basso: pompate intere per gonfiare in fretta, spintarelle di pochi millimetri quando il palloncino è al limite.
+- **🪢 ANNODA!** (sotto la pompa, ben staccato) mette in cassa il palloncino, che vola in cima alla tua casella. Il valore cresce molto più dell'aria: un quarto di palloncino vale circa 26 punti, metà 75, tre quarti 147, quasi pieno 221. Sotto le 10 unità d'aria non si annoda.
+- **💥 Scoppio**: quel palloncino vale 0 e resti stordito **2,2 secondi**.
+- **Spiare conviene**: ogni palloncino ha un punto di scoppio segreto, ma **il #1, il #2, il #3… sono gli stessi per tutti**. Se al tuo vicino il #2 scoppia a 130 punti, sai dove scoppia il tuo #2.
+- **I segnali sulla TV** (sul telefono non ci sono): gomma opaca e avatar sorridente; poi **lucida** e ondeggiante; infine **semitrasparente**, che **trema**, scricchiola e fa sudare l'avatar: può scoppiare da un momento all'altro.
+- Allo scadere **contano solo i palloncini annodati**: negli ultimi 5 secondi la TV lo ricorda. A pari punti vince chi ha annodato il palloncino più grosso.
+
 ## Cose da sapere
 
 - Se un telefono si spegne o perde la connessione, basta riaprire la pagina: si rientra al proprio posto con la propria schermata.
@@ -398,6 +408,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - le regole del Capro Espiatorio (`test/capro.test.mjs`): Capro, parimerito, Branco, Fantasma, voti a se stessi ignorati;
 - le regole di Spazzatutto (`test/spazzatutto.test.mjs`): parabola del salto, collisioni separate tra braccio rosso (basso) e blu (alto), spinta e caduta oltre il raggio, restringimento della pedana, attivazione blu e determinismo per seme, classifica finale;
 - le regole di Pompieri al Volo (`test/pompieri.test.mjs`): telo aperto con un pollice solo, limiti di larghezza e inclinazione, rimbalzo verso il lato giusto, bombe, lato ×2, serie, lanci uguali dallo stesso seme e bombe mai insieme ai buoni;
+- le regole di Palloncino al Limite (`test/palloncino.test.mjs`): valore più che proporzionale, serie uguale per tutti dallo stesso seme, segnali della gomma, scoppio e stordimento, nodo e punti in cassa, palloncino aperto allo scadere che non vale, limite all'aria al secondo, spareggio;
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
 - le regole di Canestro Pazzo (`test/canestro.test.mjs`): fasi dei canestri, gesto del dito, esito dei tiri, punti; del Librone (`test/librone.test.mjs`): ritmo, buchi raggiungibili, chi si salva; di Vernice Fresca (`test/vernice.test.mjs`): pittura e conteggio; di Cameriere Acrobata (`test/cameriere.test.mjs`): fisica dell'asta, vento, classifica; di Mungi Mungi (`test/mungi.test.mjs`): programma delle mucche, tirate alternate, calci;
 - una partita simulata di ogni minigioco con bot;
