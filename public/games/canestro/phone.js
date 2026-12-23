@@ -1,5 +1,6 @@
-// Canestro Pazzo sul telefono: punta il telefono verso lo schermo grande e lancia il
-// pallone col dito. Velocità del dito = forza, direzione del dito = mira.
+// Canestro Pazzo sul telefono: punta il telefono verso lo schermo grande e lancia il tuo
+// pallone (del tuo colore) col dito. Direzione del dito = verso dove va sullo schermo,
+// velocità = quanto lontano arriva.
 
 import { TAU, clamp } from '../../shared/util.js';
 import { cattura, eventiFusi } from '../../phone/widgets.js';
@@ -92,8 +93,11 @@ export default {
       g.rotate(rot);
       g.beginPath();
       g.arc(0, 0, r, 0, TAU);
-      g.fillStyle = '#f97316';
+      g.fillStyle = api.io.colore;
       g.fill();
+      g.strokeStyle = '#fff';
+      g.lineWidth = 4;
+      g.stroke();
       g.strokeStyle = '#1b1030';
       g.lineWidth = Math.max(3, r * 0.07);
       g.stroke();
@@ -163,7 +167,7 @@ export default {
         if (!presa && v.fase === 'via') {
           g.fillStyle = 'rgba(255,255,255,0.85)';
           g.font = `700 19px Fredoka, 'Segoe UI', sans-serif`;
-          g.fillText('Lancialo verso lo schermo!', cx, Math.min(h - 14, cy + r + 34));
+          g.fillText('Questo è il tuo pallone: lancialo!', cx, Math.min(h - 14, cy + r + 34));
         }
       }
     }
