@@ -99,6 +99,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | 🚒 Pompieri al Volo | due pollici = telo elastico | I due pollici sono i capi di un telo dei pompieri: rimbalza chi salta dal palazzo in fiamme dentro ambulanza o autopompa, e alza un pollice per far passare le bombe. Vedi sotto |
 | 🎈 Palloncino al Limite | pompa a stantuffo + ANNODA 🪢 | Pompa e annoda prima del botto: più è grosso più vale, se scoppia non vale niente. Vedi sotto |
 | 👻 Raggi X | lente a raggi X + CATTURA! ⚡ | Doppio schermo nella villa infestata: guarda sulla TV quali mobili tremano, controllali con lo Scanner privato sul telefono ed evita i Poltergeist trappola! Vedi sotto |
+| 💰 Bottino Pesante | joystick + SPALLATA 💥 | Raccogli tesori dalla fontana centrale, sopporta il peso della pila sulla testa, deposita nelle botole-cassaforte aperte a rotazione e placa gli altri per rubare metà bottino |
 
 ### 🐙 Il Polpo (uno contro tutti)
 
@@ -328,6 +329,14 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - **⚡ CATTURA!**: spara un raggio protonico dal tuo avatar sulla TV (ricarica **1,3 s**, anche a vuoto). Se due giocatori inquadrano lo stesso Re Fantasma, lo prende il primo che preme CATTURA!
 - **60 secondi totali**: negli ultimi **15 secondi** scatta **🔔 MEZZANOTTE! ORDA ECTOPLASMICA!** con il doppio dei fantasmi, **2 Re Fantasma d'Oro** contemporaneamente e più trappole.
 
+### 💰 Bottino Pesante (avidità, peso e furto in arena)
+
+- Tutti i giocatori (3–16) corrono nel cortile del castello attorno alla **Fontana-Forziere Magica** che erutta **monete di bronzo** (`+1`, peso `1`), **lingotti d'oro** (`+3`, peso `2`) e **diamanti giganti** (`+5`, peso `3`).
+- **Pila sulla testa e peso**: i tesori raccolti si impilano visibilmente sopra l'avatar (fino a **10 pezzi**) e **non sono ancora al sicuro**. Ogni unità di peso rallenta la corsa (da `100%` fino al `55%` col carico pieno). Da `8 pt` in spalla brilli d'oro così tutti vedono il "portavalori"!
+- **Botole-Cassaforte a rotazione**: 4 botole equidistanti nei quadranti. Ogni **11 s** se ne apre **1** (fino a 7 giocatori) oppure **2 opposte** (8–16 giocatori), con `2,5 s` di preavviso prima del cambio. Toccarne una aperta mette al sicuro tutta la pila per sempre.
+- **💥 SPALLATA!**: scatto di `0,26 s` (ricarica `1,6 s`). Se urti un avversario non immune, gli fai cadere a terra **metà del bottino** (priorità ai pezzi più preziosi, bloccati per la vittima `0,9 s`), lo stordisci `0,55 s` e gli dai `1,4 s` di immunità. Se vai a vuoto, **inciampi** per `0,65 s`!
+- **Gran Finale (55 s totali)**: negli ultimi **12 s** scatta la **Febbre del Diamante** con pioggia di gemme e classifica segreta sulla TV. Contano solo i punti in cassaforte (a parità spareggia il valore ancora in mano).
+
 ## Cose da sapere
 
 - Se un telefono si spegne o perde la connessione, basta riaprire la pagina: si rientra al proprio posto con la propria schermata.
@@ -421,6 +430,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - le regole di Pompieri al Volo (`test/pompieri.test.mjs`): telo aperto con un pollice solo, limiti di larghezza e inclinazione, rimbalzo verso il lato giusto, bombe, lato ×2, serie, lanci uguali dallo stesso seme e bombe mai insieme ai buoni;
 - le regole di Palloncino al Limite (`test/palloncino.test.mjs`): valore più che proporzionale, serie uguale per tutti dallo stesso seme, segnali della gomma, scoppio e stordimento, nodo e punti in cassa, palloncino aperto allo scadere che non vale, limite all'aria al secondo, spareggio;
 - le regole di Raggi X (`test/fantasmi.test.mjs`): segretezza della vista TV (nessun `tipo` esposto e trappole indistinguibili dai fantasmi), raggio circolare della lente privata, cattura `+1`/`+3`, rimozione anti-doppio colpo, trappola `−2` (mai sotto `0`) con cortocircuito `2,0 s`, ricarica `1,3 s` e fase finale di Mezzanotte;
+- le regole di Bottino Pesante (`test/bottino.test.mjs`): velocità decrescente col peso fino al 55%, deposito solo su botole aperte e rotazione 1/2 casseforti, spallata a segno con caduta di metà bottino (priorità ai più preziosi), blocco raccolta vittima, immunità e inciampo a vuoto, partenze simmetriche per 3/8/16 giocatori e punteggio finale con spareggio;
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
 - le regole di Canestro Pazzo (`test/canestro.test.mjs`): fasi dei canestri, gesto del dito, esito dei tiri, punti; del Librone (`test/librone.test.mjs`): ritmo, buchi raggiungibili, chi si salva; di Vernice Fresca (`test/vernice.test.mjs`): pittura e conteggio; di Cameriere Acrobata (`test/cameriere.test.mjs`): fisica dell'asta, vento, classifica; di Mungi Mungi (`test/mungi.test.mjs`): programma delle mucche, tirate alternate, calci;
 - una partita simulata di ogni minigioco con bot;
