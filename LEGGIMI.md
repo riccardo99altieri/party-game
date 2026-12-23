@@ -66,7 +66,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - Sotto "🤖 Potenza dei bot" si cambia la potenza di **tutti** i bot con un clic (e vale anche per quelli che aggiungi dopo).
 - Per cambiarne **uno solo**, clicca l'icona 🐣 / 🙂 / 🔥 accanto al suo nome, in basso a sinistra: gira tra le tre potenze.
 - Le CPU giocano pulito: sanno solo quello che saprebbe una persona (lo schermo grande e il proprio telefono), reagiscono con tempi umani e hanno ognuna un carattere un po' diverso (più aggressiva, più prudente, più costante…).
-- **BOT DA CREARE / CALIBRARE** — in questi giochi le CPU sono provvisorie (un cervello unico, le tre potenze giocano uguali): 🔦 L'Uomo Nero, 🥊 Fight Club, 🐐 Il Capro Espiatorio.
+- **BOT DA CREARE / CALIBRARE** — in questi giochi le CPU sono provvisorie (un cervello unico, le tre potenze giocano uguali): 🔦 L'Uomo Nero, 🥊 Fight Club, 🐐 Il Capro Espiatorio. In questi le tre potenze sono già diverse, ma vanno ancora calibrate sulle persone vere: 🏀 Canestro Pazzo, 📖 Il Librone, 🖌️ Vernice Fresca, 🍽️ Cameriere Acrobata, 🐄 Mungi Mungi.
 
 ## I minigiochi
 
@@ -90,6 +90,11 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | 🔦 L'Uomo Nero | joystick (Uomo Nero: + AFFERRA) | Uno contro tutti al buio: i sopravvissuti caricano le batterie e scappano, l'Uomo Nero (invisibile, solo la luce lo svela) li afferra. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🥊 Fight Club | scommessa, cursore, tifo a raffica | Duelli 1 contro 1 di tempismo: il pubblico scommette su chi vince e tappa a raffica per rendergli il duello più facile. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🐐 Il Capro Espiatorio | griglia di facce (tocca per votare) | 20 secondi di voto pubblico: chi è più votato si prende il peso da una tonnellata in testa. Negli ultimi 5 secondi la nebbia nasconde i voti sulla TV. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
+| 🏀 Canestro Pazzo | lancio col dito | Punta il telefono verso la TV e lancia il pallone: velocità = forza, direzione = mira. Un canestro, poi tre, poi si muovono. Vedi sotto |
+| 📖 Il Librone | joystick | Siete su un libro gigante: la pagina cade e si salva solo chi sta dove c'è un buco. 2 vite. Vedi sotto |
+| 🖌️ Vernice Fresca | joystick + SPLAT 💥 | Dipingi il pavimento del tuo colore, anche sopra agli altri. Vince chi ne ha di più dopo 45 secondi. Vedi sotto |
+| 🍽️ Cameriere Acrobata | dito in equilibrio | Il dito è la mano che regge un'asta con una pila di piatti che cresce. Conta la pila più alta. Vedi sotto |
+| 🐄 Mungi Mungi | due pollici in giù | Tira le mammelle una volta a sinistra e una a destra, ma fermati quando la mucca si gira. Vedi sotto |
 
 ### 🐙 Il Polpo (uno contro tutti)
 
@@ -242,6 +247,46 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - **Nebbia**: a 5 secondi dalla fine la TV smette di aggiornarsi, ma sui telefoni si può ancora cambiare voto.
 - **Punti**: il Capro (il più votato; se sono pari, tutti i parimerito) **-3**; chi ha il voto sul Capro allo scadere **+1** (Branco); chi finisce con zero voti **+2** (Fantasma).
 
+### 🏀 Canestro Pazzo (lancio col dito)
+
+- **Tutti tirano insieme per 70 secondi**, tenendo il telefono puntato verso lo schermo: si lancia il pallone in avanti col dito. La **velocità** del dito è la forza, la **direzione** è la mira. Conta solo l'ultimo tratto del gesto (0,09 s): se il dito si ferma prima di staccarsi, il pallone non parte.
+- "Dritto in su" sul telefono vuol dire **centro del campo** per tutti, da qualunque posto: nessuno è avvantaggiato.
+- Dopo ogni tiro il telefono dice cosa correggere (corto, lungo, a destra, a sinistra) e la barra FORZA mostra quanto era forte.
+
+  | Quando | Canestri | Punti |
+  |---|---|---|
+  | 0–20 s | uno, fermo | 2 |
+  | 20–43 s | tre, fermi (quelli ai lati sono più lontani) | 2 al centro, 3 ai lati |
+  | 43–70 s | tre che si muovono, sempre un po' più veloci; a turno (ogni 6 s) uno è d'oro | quello d'oro 5 |
+
+- Dal terzo canestro di fila **+1** 🔥. Negli **ultimi 10 secondi** vale tutto doppio. I palloni già in volo allo scadere contano.
+- L'inclinazione vera del telefono non si usa: i sensori di movimento funzionano solo in HTTPS (vedi "Cose da sapere").
+
+### 📖 Il Librone (corri nel buco)
+
+- La pagina si alza in fondo al libro, resta dritta un attimo e poi cade verso chi guarda: quello che è **in alto** sulla pagina finisce **più vicino**. Mentre cade, l'ombra a terra fa vedere dove finiranno i buchi.
+- Chi non è in un buco viene schiacciato e perde una delle **2 vite**. Finite le vite è fuori.
+- Al massimo **14 pagine** (circa 45 secondi): da 4 buchi grandi a 1 piccolo, sempre più in fretta. Nella calca ci si spinge un po'.
+- Classifica: prima chi è rimasto in piedi (con più vite), poi chi è uscito più tardi.
+
+### 🖌️ Vernice Fresca (conquista il pavimento)
+
+- Si dipinge camminando, anche sopra ai colori degli altri. **💥 SPLAT** fa una macchia grande e fa scivolare chi è lì vicino per 0,9 secondi; si ricarica in 5 secondi. I **secchi** 🪣 fanno una macchia enorme a chi li tocca per primo.
+- In alto c'è la barra con le fette di pavimento di ognuno. Negli **ultimi 10 secondi sparisce**: si scopre chi ha vinto solo alla fine.
+
+### 🍽️ Cameriere Acrobata (equilibrio)
+
+- Si appoggia il dito ovunque sul telefono e lo si sposta a destra e a sinistra: la mano segue il dito. Se l'asta pende troppo cade tutto.
+- **Un piatto in più ogni 2 secondi**, e con più piatti l'asta scappa più in fretta. Le **raffiche di vento** 💨 sono uguali per tutti e annunciate 1,1 secondi prima.
+- Se cade tutto si ricomincia da zero dopo 1,4 secondi. Dopo 50 secondi vince la **pila più alta** mai fatta; a parità, chi ha messo su più piatti in tutto.
+- La fisica gira sul telefono, così il dito risponde subito; con lo schermo in pausa si ferma anche lei.
+
+### 🐄 Mungi Mungi (un, due, tre… mucca!)
+
+- Ogni tirata verso il basso vale 0,1 litri, ma bisogna **alternare** sinistra e destra.
+- Le mucche fanno tutte la stessa cosa: mangiano, **drizzano le orecchie** (0,5–1,1 s; ogni tanto è una finta) e poi **si girano**. Lo dice solo la TV, non il telefono.
+- Chi munge con la mucca girata (dopo 0,45 secondi di tolleranza) si prende un **calcio**: −1,5 litri e fermo per 1,6 secondi. Dura 45 secondi.
+
 ## Cose da sapere
 
 - Se un telefono si spegne o perde la connessione, basta riaprire la pagina: si rientra al proprio posto con la propria schermata.
@@ -331,6 +376,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - le regole di Fight Club (`test/fightclub.test.mjs`): numero di duelli e calendario (tutti combattono lo stesso numero di volte, coppie varie), cursore e zone, punti (Miracolo, quota alta, pareggio);
 - le regole del Capro Espiatorio (`test/capro.test.mjs`): Capro, parimerito, Branco, Fantasma, voti a se stessi ignorati;
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
+- le regole di Canestro Pazzo (`test/canestro.test.mjs`): fasi dei canestri, gesto del dito, esito dei tiri, punti; del Librone (`test/librone.test.mjs`): ritmo, buchi raggiungibili, chi si salva; di Vernice Fresca (`test/vernice.test.mjs`): pittura e conteggio; di Cameriere Acrobata (`test/cameriere.test.mjs`): fisica dell'asta, vento, classifica; di Mungi Mungi (`test/mungi.test.mjs`): programma delle mucche, tirate alternate, calci;
 - una partita simulata di ogni minigioco con bot;
 - una simulazione di rete con il server vero, uno schermo e 16 telefoni finti (ingresso, riconnessione, festa piena);
 - i personaggi salvati (galleria, ripresa del posto da un altro telefono, modifica, eliminazione, riavvio del server) e la loro gestione dallo schermo (nuovo, modifica anche di chi è nella festa, niente eliminazione di chi è dentro). I test usano una cartella temporanea, quindi non toccano i tuoi personaggi.
