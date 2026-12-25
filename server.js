@@ -23,6 +23,8 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_DIR = process.env.PG_DATI ? path.resolve(process.env.PG_DATI) : path.join(__dirname, 'dati');
 const CHARS_FILE = path.join(DATA_DIR, 'personaggi.json');
 const MAX_CHARS = 80;
+// Banca domande del Quiz: si modifica a mano, quindi si rilegge a ogni richiesta.
+const QUIZ_FILE = path.join(__dirname, 'domande-quiz.txt');
 
 const MAX_PLAYERS = 16;
 const NAME_MAX = 16;
@@ -38,6 +40,7 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.ico': 'image/x-icon',
   '.webmanifest': 'application/manifest+json',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
 // ---------------------------------------------------------------------------
@@ -688,6 +691,17 @@ function serveFile(res, rel, status = 200) {
   });
 }
 
+function serveDomandeQuiz(res) {
+  fs.readFile(QUIZ_FILE, (err, data) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': MIME['.txt'] });
+      return res.end('Manca il file domande-quiz.txt');
+    }
+    res.writeHead(200, { 'Content-Type': MIME['.txt'], 'Cache-Control': 'no-cache' });
+    res.end(data);
+  });
+}
+
 const server = http.createServer((req, res) => {
   let url;
   try {
@@ -705,6 +719,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
     return res.end(JSON.stringify({ lan: lanAddresses(), port: activePort }));
   }
+  if (p === '/api/quiz-domande') return serveDomandeQuiz(res);
   if (p === '/') return serveFile(res, isLocal(req) ? 'schermo.html' : 'gioca.html');
   if (p === '/schermo' || p === '/schermo/') return serveFile(res, 'schermo.html');
   if (p === '/gioca' || p === '/gioca/') return serveFile(res, 'gioca.html');
