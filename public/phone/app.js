@@ -710,7 +710,7 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener(
   'touchmove',
   (e) => {
-    if (!e.target.closest('.scorre, .ed-voci, .ed-opzioni, .cat-lista, .tel-lobby, .tel-intro, .tel-ris, .tel-gal, .ingresso')) e.preventDefault();
+    if (!e.target.closest('.scorre, .editor, .ed-voci, .ed-opzioni, .cat-lista, .tel-lobby, .tel-intro, .tel-ris, .tel-gal, .ingresso')) e.preventDefault();
   },
   { passive: false },
 );

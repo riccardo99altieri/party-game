@@ -450,7 +450,7 @@ function scenaLobby() {
     modale.className = 'modale schermo-entra';
     const inclusi = (id) => !prefs.esclusi.includes(id);
     modale.innerHTML = `
-      <div class="modale-card">
+      <div class="modale-card torneo-card">
         <h1>🏆 Nuovo torneo</h1>
         <div class="mod-sez">Quanti minigiochi?</div>
         <div class="mod-numeri">${[5, 10, 15, 20].map((n) => `<button class="num ${n === prefs.n ? 'on' : ''}" data-n="${n}">${n}</button>`).join('')}</div>
