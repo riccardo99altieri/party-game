@@ -210,6 +210,14 @@ export const nuovoGiocatore = () => ({ punti: 0, serie: 0, serieMax: 0, esatte: 
 export const bonusRapidita = (tempo) => Math.round(PUNTI.rapidita * clamp((TEMPO_DOMANDA - tempo) / TEMPO_DOMANDA, 0, 1));
 export const bonusSerie = (serie) => (serie < 3 ? 0 : PUNTI.serie[Math.min(5, serie)]);
 
+// I due orologi di una domanda. "lettura" corre da quando la domanda è sullo schermo (ci si
+// regolano le CPU); "trascorso", cioè il conto alla rovescia, parte solo quando qualcuno
+// ("primo") ha confermato.
+export function avanzaOrologi(q, dt) {
+  q.lettura = (q.lettura || 0) + dt;
+  if (q.primo != null) q.trascorso = Math.min(TEMPO_DOMANDA, q.trascorso + dt);
+}
+
 // Tutti i giocatori confermati? (attivi = umani collegati + CPU)
 export const tuttiConfermati = (attivi, risposte) => attivi.length > 0 && attivi.every((id) => risposte[id]?.confermata);
 

@@ -1,6 +1,6 @@
 // Quiz sullo schermo principale: domanda e risposte a sinistra, classifica sempre
-// visibile a destra. Per ogni domanda: "domanda" (30 secondi al massimo) -> "rivelazione"
-// (si va avanti solo a mano). Le regole stanno in regole.js.
+// visibile a destra. Per ogni domanda: "domanda" (30 secondi dalla prima conferma) ->
+// "rivelazione" (si va avanti solo a mano). Le regole stanno in regole.js.
 
 import { canvasAvatar } from '../shared/avatar.js';
 import { clamp } from '../shared/util.js';
@@ -14,6 +14,7 @@ import {
   nuovoGiocatore,
   inSprint,
   domandeSprint,
+  avanzaOrologi,
   tuttiConfermati,
   calcolaEsitoDomanda,
   classificaQuiz,
@@ -34,7 +35,9 @@ export function nuovoQuiz({ domande, sprint, giocatori }) {
     sprint,
     indice: 0,
     fase: 'domanda', // domanda | rivelazione | podio
-    trascorso: 0,
+    trascorso: 0, // secondi del timer, fermo finché "primo" è null
+    lettura: 0, // secondi da quando la domanda è sullo schermo
+    primo: null, // id di chi ha confermato per primo
     stato: Object.fromEntries(giocatori.map((p) => [p.id, nuovoGiocatore()])),
     risposte: {}, // id -> { opzione, tempo, confermata }
     esito: null,
@@ -157,8 +160,27 @@ export function creaScenaQuiz(app, { quiz, onSalva, onMostrata, onPodio, onLobby
       </div>`;
     adatta($('.qz-domanda p'), 60, 30);
     for (const el of ui.querySelectorAll('.qz-testo')) adatta(el, 40, 22);
+    if (quiz.fase === 'domanda') renderPrimo();
     ultimoSecondo = null;
     aggiornaTimer();
+  }
+
+  // Sotto la domanda: finché nessuno conferma il timer è fermo, poi si vede chi l'ha fatto partire.
+  function renderPrimo() {
+    const box = $('.qz-banner');
+    if (quiz.primo == null) {
+      box.innerHTML = '<span>⏱️ Il timer parte alla prima conferma</span>';
+      return;
+    }
+    box.innerHTML = '';
+    const p = giocatori.get(quiz.primo);
+    if (!p) return; // è stato tolto dalla festa: il timer va avanti lo stesso
+    const el = document.createElement('div');
+    el.className = 'qz-primo';
+    el.style.setProperty('--c', p.colore);
+    el.appendChild(testa(p, 92, 'felice'));
+    el.insertAdjacentHTML('beforeend', `<p><b>${esc(p.nome)}</b> ha confermato: via al timer!</p>`);
+    box.appendChild(el);
   }
 
   // Rimpicciolisce il carattere finché il testo sta nel suo spazio.
@@ -173,6 +195,7 @@ export function creaScenaQuiz(app, { quiz, onSalva, onMostrata, onPodio, onLobby
     const barra = $('.qz-barra div');
     if (!barra) return;
     barra.style.transform = `scaleX(${resta / TEMPO_DOMANDA})`;
+    $('.qz-dentro').classList.toggle('fermo', quiz.fase === 'domanda' && quiz.primo == null);
     const sec = Math.ceil(resta);
     if (sec === ultimoSecondo) return;
     ultimoSecondo = sec;
@@ -252,6 +275,8 @@ export function creaScenaQuiz(app, { quiz, onSalva, onMostrata, onPodio, onLobby
     quiz.fase = 'domanda';
     if (!ripresa) {
       quiz.trascorso = 0;
+      quiz.lettura = 0;
+      quiz.primo = null;
       quiz.risposte = {};
       quiz.esito = null;
       sfx.whoosh();
@@ -277,6 +302,10 @@ export function creaScenaQuiz(app, { quiz, onSalva, onMostrata, onPodio, onLobby
 
   function conferma(id, opzione, tempo) {
     quiz.risposte[id] = { opzione, tempo, confermata: true };
+    if (quiz.primo == null) {
+      quiz.primo = id; // da qui parte il timer
+      renderPrimo();
+    }
     sfx.pop();
     aggiornaPresenze();
     mandaVista(id);
@@ -410,8 +439,10 @@ export function creaScenaQuiz(app, { quiz, onSalva, onMostrata, onPodio, onLobby
   // Dopo un cambio di giocatori (entrato, uscito, avatar nuovo) si ridisegna tutto senza animazioni.
   function ridisegna() {
     const { elementi } = renderClassifica(quiz.stato);
-    if (quiz.fase === 'domanda') renderPresenze();
-    else {
+    if (quiz.fase === 'domanda') {
+      renderPresenze();
+      renderPrimo();
+    } else {
       for (const id of Object.keys(elementi)) if (quiz.esito.esiti[id]) mostraDelta(elementi[id], quiz.esito.esiti[id].totale);
       renderDomanda();
       $('.qz-dentro').classList.remove('schermo-entra');
@@ -426,7 +457,7 @@ export function creaScenaQuiz(app, { quiz, onSalva, onMostrata, onPodio, onLobby
     entra() {
       musica(false);
       renderScheletro();
-      if (quiz.fase === 'domanda') iniziaDomanda(quiz.trascorso > 0);
+      if (quiz.fase === 'domanda') iniziaDomanda(quiz.lettura > 0 || quiz.primo != null);
       else {
         sincronizzaGiocatori();
         ridisegna();
@@ -447,16 +478,17 @@ export function creaScenaQuiz(app, { quiz, onSalva, onMostrata, onPodio, onLobby
     },
     aggiorna(dt) {
       if (inPausa || quiz.fase !== 'domanda') return;
-      quiz.trascorso = Math.min(TEMPO_DOMANDA, quiz.trascorso + dt);
+      avanzaOrologi(quiz, dt);
       for (const id of inGioco()) {
         if (!giocatori.get(id).bot || quiz.risposte[id]) continue;
         const { opzione, tempo } = piano(id);
-        if (quiz.trascorso >= tempo) conferma(id, opzione, quiz.trascorso);
+        // le CPU ragionano da quando compare la domanda, anche a timer fermo
+        if (quiz.lettura >= tempo) conferma(id, opzione, quiz.trascorso);
       }
       aggiornaTimer();
       if (quiz.trascorso >= TEMPO_DOMANDA || tuttiConfermati(attivi(), quiz.risposte)) return rivela();
-      if (Math.abs(quiz.trascorso - ultimoSalvataggio) >= 2) {
-        ultimoSalvataggio = quiz.trascorso;
+      if (Math.abs(quiz.lettura - ultimoSalvataggio) >= 2) {
+        ultimoSalvataggio = quiz.lettura;
         onSalva();
       }
     },
