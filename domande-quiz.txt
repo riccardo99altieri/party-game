@@ -1,0 +1,3462 @@
+# ============================================================================
+# BANCA DOMANDE — MODALITÀ QUIZ (Party Game)
+# ============================================================================
+#
+# Questo file contiene tutte le domande della modalità Quiz ed è pensato per
+# essere modificato facilmente con qualsiasi editor di testo (anche Blocco Note).
+#
+# ----------------------------------------------------------------------------
+# 1. COME AGGIUNGERE DOMANDE A MANO
+# ----------------------------------------------------------------------------
+# Scorri in fondo al file, lascia una riga vuota e scrivi un blocco di 5 righe:
+#
+# [Categoria] Testo della domanda?
+# * Risposta GIUSTA
+# - Risposta sbagliata 1
+# - Risposta sbagliata 2
+# - Risposta sbagliata 3
+#
+# Puoi anche indicare la difficoltà (Facile, Media o Difficile) dopo una barra
+# verticale "|". Se non la scrivi, il gioco la considera automaticamente Media:
+#
+# [Cinema | Facile] Chi ha diretto il film "Titanic" del 1997?
+# * James Cameron
+# - Steven Spielberg
+# - Christopher Nolan
+# - Ridley Scott
+#
+# REGOLE D'ORO:
+# - Le righe che iniziano con # sono commenti e vengono ignorate dal gioco.
+# - La risposta giusta inizia con "* " (asterisco + spazio).
+# - Le 3 risposte sbagliate iniziano con "- " (trattino + spazio).
+# - Non importa dove metti la risposta giusta: durante la partita il gioco
+#   mescola sempre in modo casuale l'ordine delle opzioni A, B, C, D!
+# - Per questo motivo NON usare mai risposte come "Tutte le precedenti" o
+#   "Nessuna delle precedenti".
+# - Categorie ufficiali: Cultura Generale, Musica, Cinema, Scienza
+#   (se inventi una categoria nuova tra parentesi quadre, es. [Sport], il parser
+#   del gioco potrà riconoscerla automaticamente come categoria aggiuntiva).
+#
+# ----------------------------------------------------------------------------
+# 2. PROMPT PRONTO PER FAR GENERARE NUOVE DOMANDE A UN'AI
+# ----------------------------------------------------------------------------
+# Copia il testo qui sotto (senza i simboli # iniziali) e incollalo in Claude,
+# ChatGPT o Gemini, poi incolla il risultato direttamente in fondo a questo file:
+#
+#   Genera 30 nuove domande di quiz in italiano per un party game tra amici,
+#   distribuite tra le categorie: Cultura Generale, Musica, Cinema, Scienza
+#   (e difficoltà: Facile, Media, Difficile).
+#   Rispetta RIGOROSAMENTE questo formato in puro testo (nessun elenco numerato,
+#   nessun blocco markdown extra, una riga vuota tra una domanda e l'altra):
+#
+#   [Categoria | Difficoltà] Testo della domanda?
+#   * Risposta esatta
+#   - Risposta sbagliata 1
+#   - Risposta sbagliata 2
+#   - Risposta sbagliata 3
+#
+#   Regole obbligatorie:
+#   1. Verifica al 100% ogni fatto: la risposta con "* " deve essere univoca e
+#      indiscutibile, e nessuna delle 3 con "- " deve essere anche solo
+#      parzialmente vera. Evita falsi miti popolari.
+#   2. Non usare mai "Tutte le precedenti" o "Nessuna delle precedenti" perché
+#      il gioco mescola l'ordine delle 4 risposte.
+#   3. Domande chiare su una sola riga (max 140 caratteri) e opzioni brevi di
+#      lunghezza simile tra loro (max 45 caratteri), leggibili su una TV.
+#
+# ----------------------------------------------------------------------------
+# 3. SPECIFICA TECNICA PER L'AI CHE IMPLEMENTERÀ IL PARSER NEL GIOCO
+# ----------------------------------------------------------------------------
+# - Codifica UTF-8. Ignorare righe vuote e righe il cui trim() inizia con "#".
+# - Intestazione blocco: regex /^\[([^\]|]+)(?:\|\s*([^\]]+))?\]\s+(.+)$/
+#   -> gruppo 1: categoria (trim, normalizzata per confronto case-insensitive)
+#   -> gruppo 2: difficoltà opzionale (default "Media"; valori: Facile/Media/Difficile)
+#   -> gruppo 3: testo della domanda.
+# - Le 4 righe seguenti devono contenere esattamente 1 riga che inizia con "* "
+#   (risposta corretta) e 3 righe che iniziano con "- " (distrattori).
+# - Se un blocco scritto a mano contiene un errore di formato, scartare solo
+#   quel singolo blocco loggando un warning in console (senza mai bloccare
+#   l'intero gioco!).
+# ============================================================================
+
+# ============================================================================
+# SEZIONE: CULTURA GENERALE (Geografia, Storia, Letteratura, Arte, Sport, Curiosità)
+# ============================================================================
+
+[Cultura Generale | Facile] Qual è il fiume più lungo che scorre interamente in territorio italiano?
+* Il Po
+- L'Adige
+- Il Tevere
+- L'Arno
+
+[Cultura Generale | Facile] Quale capitale europea è attraversata dal fiume Tamigi?
+* Londra
+- Dublino
+- Edimburgo
+- Amsterdam
+
+[Cultura Generale | Facile] Qual è la capitale del Portogallo, affacciata sull'estuario del fiume Tago?
+* Lisbona
+- Porto
+- Coimbra
+- Faro
+
+[Cultura Generale | Facile] Qual è l'isola più estesa del Mar Mediterraneo?
+* La Sicilia
+- La Sardegna
+- Cipro
+- Creta
+
+[Cultura Generale | Facile] Con quale Stato confina l'Italia lungo il versante occidentale delle Alpi?
+* La Francia
+- La Svizzera
+- L'Austria
+- La Slovenia
+
+[Cultura Generale | Facile] Qual è il lago più esteso d'Italia per superficie?
+* Lago di Garda
+- Lago Maggiore
+- Lago di Como
+- Lago Trasimeno
+
+[Cultura Generale | Facile] Quale città è il capoluogo di regione dell'Umbria?
+* Perugia
+- Terni
+- Assisi
+- Spoleto
+
+[Cultura Generale | Facile] Quale catena montuosa della Russia segna per convenzione il confine orientale dell'Europa?
+* I Monti Urali
+- I Carpazi
+- I Pirenei
+- I Balcani
+
+[Cultura Generale | Facile] Qual è la valuta ufficiale utilizzata oggi in Giappone?
+* Lo yen
+- Lo yuan
+- Il won
+- Il baht
+
+[Cultura Generale | Facile] Quale foglia campeggia al centro della bandiera nazionale del Canada?
+* Foglia d'acero
+- Foglia di quercia
+- Foglia d'ulivo
+- Foglia di betulla
+
+[Cultura Generale | Facile] Quale celebre stretto mette in comunicazione il Mar Mediterraneo con l'Oceano Atlantico?
+* Stretto di Gibilterra
+- Stretto dei Dardanelli
+- Stretto della Manica
+- Stretto di Bering
+
+[Cultura Generale | Media] Qual è la capitale dell'Australia, scelta nel Novecento tra le rivali Sydney e Melbourne?
+* Canberra
+- Adelaide
+- Brisbane
+- Perth
+
+[Cultura Generale | Media] Quale città è il capoluogo di regione della Basilicata?
+* Potenza
+- Matera
+- Campobasso
+- Cosenza
+
+[Cultura Generale | Media] Sul confine tra quali due Stati africani si trovano le celebri Cascate Vittoria?
+* Zambia e Zimbabwe
+- Kenya e Tanzania
+- Angola e Namibia
+- Ruanda e Uganda
+
+[Cultura Generale | Media] Qual è la vetta più alta dell'intera catena montuosa degli Appennini?
+* Il Corno Grande
+- Il Monte Amaro
+- Il Monte Vettore
+- Il Monte Cimone
+
+[Cultura Generale | Media] In quale Stato sudamericano si trova l'antica città inca di Machu Picchu?
+* Perù
+- Bolivia
+- Ecuador
+- Cile
+
+[Cultura Generale | Media] Quale fiume europeo attraversa quattro capitali: Vienna, Bratislava, Budapest e Belgrado?
+* Il Danubio
+- Il Reno
+- L'Elba
+- La Vistola
+
+[Cultura Generale | Media] A quale Stato europeo appartiene politicamente l'arcipelago delle Isole Canarie?
+* Alla Spagna
+- Al Portogallo
+- Alla Francia
+- Al Regno Unito
+
+[Cultura Generale | Media] Qual è la capitale del Marocco, spesso confusa con la più popolosa Casablanca?
+* Rabat
+- Marrakech
+- Fès
+- Tangeri
+
+[Cultura Generale | Media] Quale grande deserto si estende tra il nord della Cina e il sud della Mongolia?
+* Deserto del Gobi
+- Deserto di Atacama
+- Deserto del Kalahari
+- Deserto del Thar
+
+[Cultura Generale | Media] Quale mare interno bagna le coste settentrionali della Turchia e quelle orientali della Bulgaria?
+* Il Mar Nero
+- Il Mar Caspio
+- Il Mar Egeo
+- Il Mar Rosso
+
+[Cultura Generale | Media] Qual è lo Stato indipendente più piccolo al mondo per superficie territoriale?
+* Città del Vaticano
+- Principato di Monaco
+- Repubblica di San Marino
+- Liechtenstein
+
+[Cultura Generale | Media] In quale regione italiana si trova il promontorio del Gargano, detto lo sperone d'Italia?
+* Puglia
+- Calabria
+- Abruzzo
+- Campania
+
+[Cultura Generale | Difficile] Qual è l'unico Stato al mondo la cui bandiera nazionale non ha forma rettangolare o quadrata?
+* Il Nepal
+- Il Bhutan
+- Lo Sri Lanka
+- Il Brunei
+
+[Cultura Generale | Difficile] Qual è la capitale costituzionale della Bolivia, sebbene governo e parlamento risiedano a La Paz?
+* Sucre
+- Potosí
+- Cochabamba
+- Santa Cruz
+
+[Cultura Generale | Difficile] Come si chiama l'exclave italiana circondata dal territorio svizzero sulle rive del Lago di Lugano?
+* Campione d'Italia
+- Livigno
+- Gorizia
+- Courmayeur
+
+[Cultura Generale | Difficile] Quale Stato asiatico ha trasferito negli anni Duemila la propria capitale da Yangon a Naypyidaw?
+* Il Myanmar
+- La Cambogia
+- Il Laos
+- La Thailandia
+
+[Cultura Generale | Difficile] Quale stretto separa l'isola della Tasmania dal continente australiano?
+* Stretto di Bass
+- Stretto di Torres
+- Stretto di Cook
+- Stretto di Malacca
+
+[Cultura Generale | Difficile] A quale provincia o libero consorzio comunale della Sicilia appartiene l'isola di Lampedusa?
+* Agrigento
+- Trapani
+- Ragusa
+- Siracusa
+
+[Cultura Generale | Difficile] Quali sono gli unici due Stati sovrani al mondo doppiamente senza sbocco sul mare?
+* Liechtenstein e Uzbekistan
+- Andorra e Kirghizistan
+- Paraguay e Tagikistan
+- Lussemburgo e Kazakistan
+
+[Cultura Generale | Facile] In quale museo di Parigi è esposta la Gioconda di Leonardo da Vinci?
+* Museo del Louvre
+- Museo d'Orsay
+- Petit Palais
+- Museo Rodin
+
+[Cultura Generale | Facile] Quale maestro rinascimentale scolpì nel marmo il celebre David oggi custodito a Firenze?
+* Michelangelo Buonarroti
+- Andrea del Verrocchio
+- Jacopo Sansovino
+- Benvenuto Cellini
+
+[Cultura Generale | Facile] Quale pittore olandese è l'autore del celebre dipinto Notte stellata?
+* Vincent van Gogh
+- Rembrandt
+- Frans Hals
+- Piet Mondrian
+
+[Cultura Generale | Facile] In quale città spagnola svetta la basilica incompiuta della Sagrada Família di Antoni Gaudí?
+* Barcellona
+- Madrid
+- Siviglia
+- Valencia
+
+[Cultura Generale | Facile] Quale artista spagnolo dipinse nel 1937 la monumentale tela antimilitarista Guernica?
+* Pablo Picasso
+- Salvador Dalí
+- Joan Miró
+- Francisco Goya
+
+[Cultura Generale | Facile] In quale museo fiorentino è conservata La nascita di Venere di Sandro Botticelli?
+* Galleria degli Uffizi
+- Galleria Borghese
+- Pinacoteca di Brera
+- Musei Vaticani
+
+[Cultura Generale | Facile] Come si chiama l'apertura circolare al centro della cupola del Pantheon di Roma?
+* Oculo
+- Rosone
+- Abside
+- Timpano
+
+[Cultura Generale | Media] Quale scultore barocco realizzò il gruppo marmoreo di Apollo e Dafne nella Galleria Borghese?
+* Gian Lorenzo Bernini
+- Alessandro Algardi
+- Francesco Borromini
+- Donatello
+
+[Cultura Generale | Media] Quale celebre dipinto di Claude Monet diede origine al nome del movimento impressionista?
+* Impressione, levar del sole
+- Colazione sull'erba
+- Le ninfee bianche
+- Il ponte giapponese
+
+[Cultura Generale | Media] Nel refettorio di quale chiesa milanese si trova L'Ultima Cena di Leonardo da Vinci?
+* Santa Maria delle Grazie
+- Sant'Ambrogio
+- San Lorenzo Maggiore
+- Santa Maria presso San Satiro
+
+[Cultura Generale | Media] Quale corrente artistica d'avanguardia nacque nel 1909 dal manifesto di Filippo Tommaso Marinetti?
+* Il Futurismo
+- Il Cubismo
+- Il Surrealismo
+- Il Dadaismo
+
+[Cultura Generale | Media] Quale architetto progettò l'audace cupola autoportante di Santa Maria del Fiore a Firenze?
+* Filippo Brunelleschi
+- Leon Battista Alberti
+- Andrea Palladio
+- Donato Bramante
+
+[Cultura Generale | Media] Quale pittore norvegese è l'autore della celebre serie di opere intitolata L'urlo?
+* Edvard Munch
+- Gustav Klimt
+- Egon Schiele
+- Wassily Kandinsky
+
+[Cultura Generale | Media] In quale città italiana si può ammirare la Cappella degli Scrovegni affrescata da Giotto?
+* Padova
+- Assisi
+- Siena
+- Verona
+
+[Cultura Generale | Media] Quale celebre edificio di Agra, in India, fu eretto come mausoleo dall'imperatore Shah Jahan?
+* Il Taj Mahal
+- Il Forte Rosso
+- Il Palazzo dei Venti
+- Il Tempio d'Oro
+
+[Cultura Generale | Difficile] Quale architetto statunitense progettò il Museo Guggenheim di New York con la sua rampa a spirale?
+* Frank Lloyd Wright
+- Frank Gehry
+- Le Corbusier
+- Ludwig Mies van der Rohe
+
+[Cultura Generale | Difficile] In quale museo dell'Aia è custodita La ragazza con l'orecchino di perla di Johannes Vermeer?
+* Mauritshuis
+- Rijksmuseum
+- Museo Boijmans
+- Kunstmuseum
+
+[Cultura Generale | Difficile] Quale pittore del Seicento fu condannato per omicidio a Roma e fuggì a Napoli, Malta e in Sicilia?
+* Caravaggio
+- Annibale Carracci
+- Guido Reni
+- Guercino
+
+[Cultura Generale | Difficile] Chi scolpì il monumento neoclassico di Paolina Borghese ritratta come Venere vincitrice?
+* Antonio Canova
+- Bertel Thorvaldsen
+- Lorenzo Bartolini
+- Jean-Antoine Houdon
+
+[Cultura Generale | Difficile] Quale architetto italiano progettò lo Shard di Londra e il Centro Pompidou con Richard Rogers?
+* Renzo Piano
+- Massimiliano Fuksas
+- Aldo Rossi
+- Gae Aulenti
+
+[Cultura Generale | Facile] Quale giovane faraone egizio divenne celebre per la sua tomba scoperta quasi intatta nel 1922?
+* Tutankhamon
+- Ramses II
+- Cheope
+- Akhenaton
+
+[Cultura Generale | Facile] In quale anno cadde convenzionalmente l'Impero Romano d'Occidente con la deposizione di Romolo Augusto?
+* 476 d.C.
+- 313 d.C.
+- 395 d.C.
+- 568 d.C.
+
+[Cultura Generale | Facile] Quale re dei Franchi fu incoronato imperatore a Roma da papa Leone III nella notte di Natale dell'800?
+* Carlo Magno
+- Clodoveo I
+- Pipino il Breve
+- Carlo Martello
+
+[Cultura Generale | Facile] Come si chiamavano le tre imbarcazioni con cui Cristoforo Colombo attraversò l'Atlantico nel 1492?
+* Niña, Pinta e Santa Maria
+- Victoria, Trinidad e Santiago
+- Beagle, Endeavour e Discovery
+- Mayflower, Bounty e Hispania
+
+[Cultura Generale | Facile] Quale fortezza-prigione parigina fu presa d'assalto il 14 luglio 1789 dando avvio alla Rivoluzione francese?
+* La Bastiglia
+- La Conciergerie
+- Il Castello d'If
+- Les Invalides
+
+[Cultura Generale | Facile] Chi fu proclamato primo re d'Italia il 17 marzo 1861?
+* Vittorio Emanuele II
+- Carlo Alberto
+- Umberto I
+- Vittorio Emanuele III
+
+[Cultura Generale | Facile] Da quale località ligure salpò nel maggio 1860 la Spedizione dei Mille guidata da Giuseppe Garibaldi?
+* Quarto
+- Marsala
+- Teano
+- Sapri
+
+[Cultura Generale | Facile] In quale regione francese avvenne il celebre sbarco degli Alleati il 6 giugno 1944?
+* In Normandia
+- In Bretagna
+- In Provenza
+- In Alsazia
+
+[Cultura Generale | Facile] In quale data gli italiani scelsero la Repubblica al posto della Monarchia tramite referendum?
+* 2 giugno 1946
+- 25 aprile 1945
+- 1 gennaio 1948
+- 8 settembre 1943
+
+[Cultura Generale | Facile] In quale anno cadde il Muro di Berlino, simbolo della divisione europea durante la Guerra Fredda?
+* 1989
+- 1991
+- 1985
+- 1979
+
+[Cultura Generale | Media] Quali due città-stato greche si fronteggiarono a capo delle opposte leghe nella guerra del Peloponneso?
+* Atene e Sparta
+- Tebe e Corinto
+- Argo e Micene
+- Mileto e Siracusa
+
+[Cultura Generale | Media] Quale fiume romagnolo varcò Giulio Cesare nel 49 a.C. pronunciando la frase "Il dado è tratto"?
+* Il Rubicone
+- Il Metauro
+- Il Ticino
+- Il Volturno
+
+[Cultura Generale | Media] Quale documento inglese del 1215 limitò per la prima volta i poteri assoluti del re Giovanni Senzaterra?
+* La Magna Carta
+- L'Editto di Nantes
+- La Bolla d'Oro
+- Il Bill of Rights
+
+[Cultura Generale | Media] Quale illustre famiglia di banchieri governò Firenze durante l'età d'oro del Rinascimento?
+* I Medici
+- Gli Sforza
+- I Gonzaga
+- Gli Este
+
+[Cultura Generale | Media] Quale navigatore portoghese partì nel 1519 a capo della prima spedizione a circumnavigare il globo?
+* Ferdinando Magellano
+- Vasco da Gama
+- Bartolomeo Diaz
+- Pedro Álvares Cabral
+
+[Cultura Generale | Media] Quale monaco tedesco affisse secondo la tradizione le 95 tesi a Wittenberg nel 1517 avviando la Riforma?
+* Martin Lutero
+- Giovanni Calvino
+- Erasmo da Rotterdam
+- Thomas More
+
+[Cultura Generale | Media] In quale località belga Napoleone Bonaparte subì la sconfitta definitiva nel giugno del 1815?
+* Waterloo
+- Austerlitz
+- Lipsia
+- Marengo
+
+[Cultura Generale | Media] L'assassinio di quale arciduca austro-ungarico a Sarajevo nel 1914 innescò la Prima Guerra Mondiale?
+* Francesco Ferdinando
+- Francesco Giuseppe
+- Massimiliano d'Asburgo
+- Rodolfo d'Asburgo
+
+[Cultura Generale | Media] Dopo quale vittoria decisiva dell'autunno 1918 l'Italia firmò l'armistizio di Villa Giusti con l'Austria?
+* Vittorio Veneto
+- Caporetto
+- Solferino
+- Custoza
+
+[Cultura Generale | Media] Chi guidò i bolscevichi durante la Rivoluzione d'Ottobre del 1917 in Russia?
+* Lenin
+- Stalin
+- Kerenskij
+- Gorbaciov
+
+[Cultura Generale | Media] L'installazione di missili sovietici in quale isola caraibica provocò la grave crisi dell'ottobre 1962?
+* Cuba
+- Porto Rico
+- Giamaica
+- Haiti
+
+[Cultura Generale | Media] Quale leader sudafricano divenne presidente nel 1994 dopo 27 anni di carcere sotto il regime dell'apartheid?
+* Nelson Mandela
+- Desmond Tutu
+- Kofi Annan
+- Patrice Lumumba
+
+[Cultura Generale | Difficile] Quale studioso francese decifrò nel 1822 i geroglifici egizi grazie alle iscrizioni della Stele di Rosetta?
+* Jean-François Champollion
+- Howard Carter
+- Heinrich Schliemann
+- Arthur Evans
+
+[Cultura Generale | Difficile] Quale sultano ottomano conquistò Costantinopoli nel 1453 ponendo fine all'Impero Bizantino?
+* Maometto II
+- Solimano il Magnifico
+- Selim I
+- Saladino
+
+[Cultura Generale | Difficile] In quale battaglia del 1176 i comuni della Lega Lombarda sconfissero l'imperatore Federico Barbarossa?
+* Battaglia di Legnano
+- Battaglia di Benevento
+- Battaglia di Campaldino
+- Battaglia della Meloria
+
+[Cultura Generale | Difficile] Quale trattato del 1454 garantì quarant'anni di equilibrio politico tra gli Stati regionali italiani?
+* La Pace di Lodi
+- La Pace di Cateau-Cambrésis
+- Il Trattato di Tordesillas
+- La Pace di Augusta
+
+[Cultura Generale | Difficile] Quale pace del 1648 pose fine alla devastante Guerra dei Trent'anni ridisegnando l'assetto dell'Europa?
+* Pace di Vestfalia
+- Pace di Utrecht
+- Congresso di Vienna
+- Trattato di Versailles
+
+[Cultura Generale | Difficile] A quale conflitto partecipò il Regno di Sardegna nel 1855 su impulso di Cavour per sedere al tavolo europeo?
+* Guerra di Crimea
+- Guerra franco-prussiana
+- Guerra dei Sette anni
+- Guerra di secessione
+
+[Cultura Generale | Difficile] In quale località egiziana si combatté nell'autunno 1942 la battaglia decisiva per il fronte nordafricano?
+* El Alamein
+- Tobruk
+- Bengasi
+- Tripoli
+
+[Cultura Generale | Difficile] Quale trattato firmato nel 1992 nei Paesi Bassi istituì ufficialmente l'Unione Europea e la moneta unica?
+* Trattato di Maastricht
+- Trattato di Lisbona
+- Accordo di Schengen
+- Trattato di Nizza
+
+[Cultura Generale | Facile] Chi accompagna Dante Alighieri come prima guida attraverso l'Inferno e il Purgatorio nella Divina Commedia?
+* Virgilio
+- Beatrice
+- San Bernardo
+- Omero
+
+[Cultura Generale | Facile] Come si chiamano i due giovani protagonisti del romanzo storico I promessi sposi di Alessandro Manzoni?
+* Renzo e Lucia
+- Paolo e Francesca
+- Angelica e Medoro
+- Tristano e Isotta
+
+[Cultura Generale | Facile] Quale poeta di Recanati scrisse le celebri liriche L'infinito e A Silvia?
+* Giacomo Leopardi
+- Ugo Foscolo
+- Giosuè Carducci
+- Giovanni Pascoli
+
+[Cultura Generale | Facile] Quale eroe omerico impiega dieci anni dopo la guerra di Troia per tornare nella sua isola di Itaca?
+* Ulisse
+- Achille
+- Ettore
+- Enea
+
+[Cultura Generale | Facile] Di quale regno è principe Amleto nell'omonima tragedia scritta da William Shakespeare?
+* Danimarca
+- Scozia
+- Inghilterra
+- Norvegia
+
+[Cultura Generale | Facile] Quale scrittore britannico è l'autore dei celebri romanzi allegorici 1984 e La fattoria degli animali?
+* George Orwell
+- Aldous Huxley
+- Ray Bradbury
+- William Golding
+
+[Cultura Generale | Facile] Come si chiama lo stregone grigio che guida la Compagnia nei romanzi fantasy di J.R.R. Tolkien?
+* Gandalf
+- Saruman
+- Silente
+- Merlino
+
+[Cultura Generale | Facile] Nella mitologia greca, chi è il re degli dèi dell'Olimpo e signore dei fulmini?
+* Zeus
+- Poseidone
+- Ade
+- Apollo
+
+[Cultura Generale | Facile] Secondo la leggenda della fondazione di Roma, quale animale allattò i gemelli Romolo e Remo?
+* Una lupa
+- Una leonessa
+- Un'orsa
+- Una cerva
+
+[Cultura Generale | Media] Quante novelle compongono in totale il Decameron di Giovanni Boccaccio, narrate in dieci giornate?
+* Cento
+- Cinquanta
+- Dieci
+- Trecento
+
+[Cultura Generale | Media] Come si chiama la donna amata e celebrata da Francesco Petrarca nelle rime del suo Canzoniere?
+* Laura
+- Fiammetta
+- Clorinda
+- Lesbia
+
+[Cultura Generale | Media] Qual è il nome del bibliotecario protagonista del romanzo di Luigi Pirandello che si finge morto due volte?
+* Mattia Pascal
+- Vitangelo Moscarda
+- Zeno Cosini
+- Andrea Sperelli
+
+[Cultura Generale | Media] In quale secolo è ambientato il romanzo storico e giallo Il nome della rosa di Umberto Eco?
+* Nel Trecento
+- Nel Cinquecento
+- Nel Settecento
+- Nell'Ottocento
+
+[Cultura Generale | Media] Quale giovane nobile del Settecento decide di vivere tutta la vita sugli alberi in un romanzo di Italo Calvino?
+* Cosimo Piovasco di Rondò
+- Medardo di Terralba
+- Agilulfo dei Guildiverni
+- Marcovaldo
+
+[Cultura Generale | Media] Come si chiama il fedele scudiero che accompagna Don Chisciotte della Mancia nel romanzo di Miguel de Cervantes?
+* Sancio Panza
+- Passepartout
+- Venerdì
+- Queequeg
+
+[Cultura Generale | Media] Come si chiama l'ex studente universitario protagonista del romanzo Delitto e castigo di Fëdor Dostoevskij?
+* Rodion Raskol'nikov
+- Il principe Myskin
+- Ivan Karamazov
+- Il'ja Oblomov
+
+[Cultura Generale | Media] Come si chiama l'immaginario villaggio fondato dai Buendía nel romanzo Cent'anni di solitudine di García Márquez?
+* Macondo
+- Comala
+- Yoknapatawpha
+- Vigata
+
+[Cultura Generale | Media] Nella mitologia greca, quale mostro con serpenti per capelli pietrificava chiunque incrociasse il suo sguardo?
+* Medusa
+- Chimera
+- Idra di Lerna
+- Scilla
+
+[Cultura Generale | Media] Nella mitologia norrena, come si chiama il leggendario martello impugnato dal dio del tuono Thor?
+* Mjöllnir
+- Gungnir
+- Excalibur
+- Durlindana
+
+[Cultura Generale | Difficile] Quale poeta italiano del Cinquecento compose il poema epico-cavalleresco La Gerusalemme liberata?
+* Torquato Tasso
+- Ludovico Ariosto
+- Matteo Maria Boiardo
+- Luigi Pulci
+
+[Cultura Generale | Difficile] Qual era il vero nome dello scrittore triestino noto con lo pseudonimo letterario di Italo Svevo?
+* Ettore Schmitz
+- Carlo Lorenzini
+- Kurt Erich Suckert
+- Secondo Tranquilli
+
+[Cultura Generale | Difficile] Chi fu l'unica donna italiana a vincere il Premio Nobel per la Letteratura, conferitole per l'anno 1926?
+* Grazia Deledda
+- Elsa Morante
+- Natalia Ginzburg
+- Matilde Serao
+
+[Cultura Generale | Difficile] Qual è il mestiere di Gregor Samsa prima di svegliarsi trasformato in insetto ne La metamorfosi di Kafka?
+* Commesso viaggiatore
+- Impiegato di banca
+- Agrimensore
+- Maestro elementare
+
+[Cultura Generale | Difficile] Nella mitologia greca, quale traghettatore conduce le anime dei defunti oltre il fiume Acheronte?
+* Caronte
+- Cerbero
+- Minosse
+- Tantalo
+
+[Cultura Generale | Difficile] Nella mitologia norrena, come si chiama il gigantesco frassino cosmico che sostiene i nove mondi?
+* Yggdrasill
+- Valhalla
+- Bifrost
+- Ragnarok
+
+[Cultura Generale | Facile] A quanti metri dalla linea di porta si trova il dischetto del calcio di rigore?
+* Undici metri
+- Nove metri
+- Dodici metri
+- Quindici metri
+
+[Cultura Generale | Facile] Quanti sono gli anelli intrecciati che compongono il simbolo ufficiale dei Giochi Olimpici?
+* Cinque
+- Quattro
+- Sei
+- Sette
+
+[Cultura Generale | Facile] Di che colore è la maglia indossata dal leader della classifica generale al Giro d'Italia?
+* Rosa
+- Gialla
+- Rossa
+- Verde
+
+[Cultura Generale | Facile] Su quale superficie si giocano storicamente gli incontri del torneo di tennis di Wimbledon?
+* Erba
+- Terra rossa
+- Cemento
+- Sintetico indoor
+
+[Cultura Generale | Facile] Con quale celebre franchigia NBA di Chicago vinse sei titoli Michael Jordan negli anni Novanta?
+* Bulls
+- Lakers
+- Celtics
+- Knicks
+
+[Cultura Generale | Facile] Quale bandiera viene sventolata in Formula 1 per segnalare la conclusione della gara al traguardo?
+* Bandiera a scacchi
+- Bandiera verde
+- Bandiera gialla
+- Bandiera rossa
+
+[Cultura Generale | Media] Quale Nazionale ospitò e vinse la prima edizione assoluta dei Mondiali di calcio nel 1930?
+* L'Uruguay
+- Il Brasile
+- L'Argentina
+- L'Inghilterra
+
+[Cultura Generale | Media] Quale barone francese promosse la rinascita dei Giochi Olimpici moderni alla fine dell'Ottocento?
+* Pierre de Coubertin
+- Jules Rimet
+- Henri Delaunay
+- Juan Antonio Samaranch
+
+[Cultura Generale | Media] Come si chiama il prestigioso torneo internazionale di tennis a squadre maschili per nazioni nato nel 1900?
+* Coppa Davis
+- Laver Cup
+- Coppa Billie Jean King
+- ATP Finals
+
+[Cultura Generale | Media] Come è soprannominato storicamente l'Autodromo Nazionale di Monza, sede del Gran Premio d'Italia?
+* Il Tempio della Velocità
+- L'Inferno Verde
+- La Perla del Motorsport
+- L'Ovale d'Oro
+
+[Cultura Generale | Media] Qual è la distanza ufficiale percorsa dagli atleti in una maratona olimpica moderna?
+* 42,195 chilometri
+- 40,000 chilometri
+- 45,500 chilometri
+- 50,000 chilometri
+
+[Cultura Generale | Media] Quale attaccante azzurro fu capocannoniere dei Mondiali di calcio del 1982 vinti dall'Italia in Spagna?
+* Paolo Rossi
+- Roberto Baggio
+- Salvatore Schillaci
+- Marco Tardelli
+
+[Cultura Generale | Media] In quale sport di squadra è vietato per regolamento passare la palla in avanti con le mani?
+* Nel rugby
+- Nella pallamano
+- Nella pallanuoto
+- Nel football americano
+
+[Cultura Generale | Difficile] Con quale tempo ottenuto nel 1979 Pietro Mennea detenne per 17 anni il record mondiale dei 200 metri?
+* 19 secondi e 72 centesimi
+- 19 secondi e 32 centesimi
+- 19 secondi e 98 centesimi
+- 20 secondi e 01 centesimi
+
+[Cultura Generale | Difficile] Tra quali città di partenza e di arrivo si corre ogni primavera la gara ciclistica detta Classicissima?
+* Milano e Sanremo
+- Parigi e Roubaix
+- Liegi e Bastogne
+- Torino e Courmayeur
+
+[Cultura Generale | Difficile] Quale leggendario pilota conquistò negli anni Cinquanta cinque mondiali di Formula 1 con quattro case diverse?
+* Juan Manuel Fangio
+- Alberto Ascari
+- Giuseppe Farina
+- Stirling Moss
+
+[Cultura Generale | Difficile] Quale tennista australiano riuscì nell'impresa di completare il Grande Slam solare sia nel 1962 sia nel 1969?
+* Rod Laver
+- Roy Emerson
+- John Newcombe
+- Ken Rosewall
+
+[Cultura Generale | Difficile] Nel golf, come viene chiamato il punteggio ottenuto completando una buca con due colpi sotto il par?
+* Eagle
+- Birdie
+- Bogey
+- Albatross
+
+[Cultura Generale | Facile] Qual è il palazzo romano che ospita la residenza ufficiale del Presidente della Repubblica Italiana?
+* Palazzo del Quirinale
+- Palazzo Chigi
+- Palazzo Madama
+- Palazzo Montecitorio
+
+[Cultura Generale | Facile] Secondo l'articolo 1 della Costituzione, su che cosa è fondata la Repubblica democratica italiana?
+* Sul lavoro
+- Sulla famiglia
+- Sulla libertà
+- Sulla giustizia
+
+[Cultura Generale | Facile] Quale salume stagionato, e non la pancetta, prevede la ricetta tradizionale della pasta alla carbonara?
+* Il guanciale
+- Lo speck
+- Il lardo
+- La coppa
+
+[Cultura Generale | Facile] Qual è l'ingrediente principale della salsa guacamole, tipica della cucina messicana?
+* L'avocado
+- Il pomodoro verde
+- Il peperone dolce
+- La zucchina
+
+[Cultura Generale | Facile] Negli scacchi, quale pezzo può muoversi esclusivamente con un caratteristico salto a forma di elle?
+* Il cavallo
+- L'alfiere
+- La torre
+- La regina
+
+[Cultura Generale | Facile] Come prosegue il noto proverbio italiano "Chi dorme non piglia..."?
+* Pesci
+- Uccelli
+- Lepri
+- Frutti
+
+[Cultura Generale | Media] Quanti anni dura il mandato del Presidente della Repubblica Italiana secondo la Costituzione?
+* Sette anni
+- Cinque anni
+- Sei anni
+- Quattro anni
+
+[Cultura Generale | Media] Qual è l'età minima richiesta dalla Costituzione per essere eletti Presidente della Repubblica Italiana?
+* Cinquant'anni
+- Quarant'anni
+- Quarantacinque anni
+- Sessant'anni
+
+[Cultura Generale | Media] A quali due province emiliane è riservata la produzione dell'Aceto Balsamico Tradizionale DOP?
+* Modena e Reggio Emilia
+- Parma e Piacenza
+- Bologna e Ferrara
+- Ravenna e Forlì-Cesena
+
+[Cultura Generale | Media] Da quale città marchigiana prendono nome le celebri olive verdi ripiene di carne, impanate e fritte?
+* Ascoli Piceno
+- Macerata
+- Pesaro
+- Ancona
+
+[Cultura Generale | Media] Quale figura retorica accosta due parole di senso opposto, come nell'espressione "ghiaccio bollente"?
+* Ossimoro
+- Metafora
+- Iperbole
+- Sineddoche
+
+[Cultura Generale | Media] Quante carte compongono un tradizionale mazzo regionale italiano usato per giocare a scopa o briscola?
+* Quaranta carte
+- Cinquantadue carte
+- Trentadue carte
+- Quarantotto carte
+
+[Cultura Generale | Media] Qual è la proprietà più costosa in assoluto sul tabellone classico italiano del Monopoly?
+* Parco della Vittoria
+- Viale dei Giardini
+- Corso Impero
+- Largo Augusto
+
+[Cultura Generale | Difficile] Quale Capo provvisorio dello Stato promulgò la Costituzione italiana il 27 dicembre 1947?
+* Enrico De Nicola
+- Luigi Einaudi
+- Alcide De Gasperi
+- Umberto Terracini
+
+[Cultura Generale | Difficile] Dalla parlata di quale regione italiana deriva il saluto "ciao", nato dall'espressione "vostro schiavo"?
+* Veneto
+- Campania
+- Sicilia
+- Toscana
+
+[Cultura Generale | Difficile] Quale figura retorica afferma un concetto negando il suo contrario, come in "non è un cattivo affare"?
+* Litote
+- Anafora
+- Chiasmo
+- Eufemismo
+
+[Cultura Generale | Difficile] Quale gastronomo romagnolo pubblicò nel 1891 il celebre manuale che unificò a tavola la cucina italiana?
+* Pellegrino Artusi
+- Gualtiero Marchesi
+- Bartolomeo Scappi
+- Cristoforo di Messisbugo
+
+# ============================================================================
+# SEZIONE: MUSICA (Italiana, Sanremo, Rock & Pop Internazionale, Classica, Strumenti)
+# ============================================================================
+
+[Musica | Facile] Quale celebre paroliere ha firmato con Lucio Battisti brani come "Emozioni" e "Il mio canto libero"?
+* Mogol
+- Kaballà
+- Franco Migliacci
+- Pasquale Panella
+
+[Musica | Facile] Quale celebre brano di Vasco Rossi del 1979 inizia con il verso "Respiri piano per non far rumore"?
+* Albachiara
+- Vita spericolata
+- Sally
+- Senza parole
+
+[Musica | Facile] Con quale partner musicale Max Pezzali formava originariamente il celebre duo pop degli 883?
+* Mauro Repetto
+- Claudio Cecchetto
+- DJ Jad
+- Pier Paolo Peroni
+
+[Musica | Facile] Su quale mezzo correva Cesare Cremonini "per i colli bolognesi" nella hit dei Lùnapop del 1999?
+* Una Vespa Special
+- Una Lambretta bianca
+- Una Fiat Cinquecento
+- Una bicicletta rossa
+
+[Musica | Facile] A quale ruolo calcistico Luciano Ligabue ha dedicato una celebre canzone del 1999 che cita Lele Oriali?
+* Il mediano
+- Il portiere
+- Il centravanti
+- Il trequartista
+
+[Musica | Facile] Con quale storico soprannome legato alla città in cui crebbe è conosciuta la cantante Mina?
+* La Tigre di Cremona
+- La Pantera di Goro
+- L'Aquila di Ligonchio
+- L'Usignolo di Cavriago
+
+[Musica | Facile] A quale via milanese della propria infanzia Adriano Celentano ha dedicato un celebre brano del 1966?
+* Via Gluck
+- Via Paolo Fabbri
+- Via del Campo
+- Piazza Grande
+
+[Musica | Facile] Quale cantautore calabrese portò al successo "Gianna" e "Ma il cielo è sempre più blu"?
+* Rino Gaetano
+- Ivan Graziani
+- Alberto Camerini
+- Sergio Caputo
+
+[Musica | Facile] Quale artista italiano ha portato al successo "Ragazzo fortunato", "L'ombelico del mondo" e "A te"?
+* Jovanotti
+- Max Gazzè
+- Alex Britti
+- Daniele Silvestri
+
+[Musica | Facile] Come si chiama il ragazzo che "se n'è andato e non ritorna più" ne "La solitudine" di Laura Pausini?
+* Marco
+- Luca
+- Andrea
+- Paolo
+
+[Musica | Facile] Qual è il titolo del singolo d'esordio del 2001 con cui Tiziano Ferro scalò le classifiche europee?
+* Xdono
+- Sere nere
+- Rosso relativo
+- Ti scatterò una foto
+
+[Musica | Facile] Quale cantautore e chitarrista partenopeo ha firmato classici come "Je so' pazzo" e "Quanno chiove"?
+* Pino Daniele
+- Nino D'Angelo
+- Gigi D'Alessio
+- Peppino Gagliardi
+
+[Musica | Facile] Cosa chiede alla ragazza di andare a prendere Gianni Morandi in una celebre canzone del 1962?
+* Il latte
+- Il pane
+- Il caffè
+- Il giornale
+
+[Musica | Facile] Quale cantautore emiliano ha inciso successi internazionali come "Baila", "Diavolo in me" e "Senza una donna"?
+* Zucchero
+- Biagio Antonacci
+- Nek
+- Samuele Bersani
+
+[Musica | Media] Quale rapper di Cinisello Balsamo, pioniere della trap in Italia, ha pubblicato l'album "Rockstar" nel 2018?
+* Sfera Ebbasta
+- Ghali
+- Tedua
+- Capo Plaza
+
+[Musica | Media] A quale cantautore genovese si devono l'album "Creuza de mä" e brani come "Bocca di Rosa"?
+* Fabrizio De André
+- Bruno Lauzi
+- Umberto Bindi
+- Sergio Endrigo
+
+[Musica | Media] A quale leggendario tenore italiano Lucio Dalla ha dedicato nel 1986 uno dei suoi brani più celebri?
+* Enrico Caruso
+- Beniamino Gigli
+- Tito Schipa
+- Mario Del Monaco
+
+[Musica | Media] Quale album di Franco Battiato del 1981 superò per primo in Italia il milione di copie vendute?
+* La voce del padrone
+- L'era del cinghiale bianco
+- Patriots
+- Fisiognomica
+
+[Musica | Media] Quale cantautrice friulana ha esordito nel 1997 con "Pipes & Flowers" e cantato "Gli ostacoli del cuore"?
+* Elisa
+- Giorgia
+- Malika Ayane
+- Noemi
+
+[Musica | Media] Quale brano del 2003 consacrò Caparezza con il verso "Io non faccio spettacolo, io do spettacolo"?
+* Fuori dal tunnel
+- Vieni a ballare in Puglia
+- Abiura di me
+- Ti fa stare bene
+
+[Musica | Media] Quale rapper marchigiano ha pubblicato l'album "Tradimento" nel 2006 e singoli come "Tranne te"?
+* Fabri Fibra
+- Salmo
+- Guè
+- Clementino
+
+[Musica | Media] In quale canzone del 1982 Francesco De Gregori canta "Nino non aver paura di sbagliare un calcio di rigore"?
+* La leva calcistica della classe '68
+- L'abbigliamento di un fuochista
+- Buonanotte fiorellino
+- La donna cannone
+
+[Musica | Media] Quale cantautore romano ha pubblicato nel 1984 l'album "Cuore", con "Notte prima degli esami"?
+* Antonello Venditti
+- Riccardo Cocciante
+- Amedeo Minghi
+- Luca Barbarossa
+
+[Musica | Media] Quale brano del 1972 di Claudio Baglioni rievoca una celebre "maglietta fina" in una storia giovanile?
+* Questo piccolo grande amore
+- Mille giorni di te e di me
+- Sabato pomeriggio
+- Strada facendo
+
+[Musica | Media] Quale figura geometrica "non l'avevo considerata" in un celebre singolo ironico di Renato Zero del 1978?
+* Il triangolo
+- Il cerchio
+- Il quadrato
+- Il rombo
+
+[Musica | Media] Quale cantautore e pianista astigiano è autore di "Via con me" e coautore della musica di "Azzurro"?
+* Paolo Conte
+- Giorgio Gaber
+- Enzo Jannacci
+- Roberto Vecchioni
+
+[Musica | Media] Con quale cantautore Gianna Nannini ha cantato "Un'estate italiana", inno dei Mondiali di Italia '90?
+* Edoardo Bennato
+- Eugenio Finardi
+- Enrico Ruggeri
+- Umberto Tozzi
+
+[Musica | Media] In quale canzone scritta da Gino Paoli nel 1960 le pareti lasciano posto ad "alberi infiniti"?
+* Il cielo in una stanza
+- Sapore di sale
+- Senza fine
+- La gatta
+
+[Musica | Media] Quale rapper milanese ha vinto la Targa Tenco nel 2022 per il miglior album con "Noi, loro, gli altri"?
+* Marracash
+- Jake La Furia
+- Emis Killa
+- Lazza
+
+[Musica | Media] Quale cantautrice ligure ha dominato le classifiche tra il 2022 e il 2023 con "Bellissima" e "Mon Amour"?
+* Annalisa
+- Elodie
+- Emma Marrone
+- Francesca Michielin
+
+[Musica | Difficile] Chi è il frontman e autore dei brani della band salentina Negramaro, celebre per "Estate"?
+* Giuliano Sangiorgi
+- Francesco Sarcina
+- Kekko Silvestre
+- Piero Pelù
+
+[Musica | Difficile] Quale brano del 1972 di Francesco Guccini narra la ribellione di un macchinista ferroviario di fine Ottocento?
+* La locomotiva
+- L'avvelenata
+- Dio è morto
+- Cyrano
+
+[Musica | Difficile] Quale album dei Litfiba del 1985 inaugura la loro "Trilogia del potere" prima di "17 re" e "Litfiba 3"?
+* Desaparecido
+- El Diablo
+- Terremoto
+- Spirito
+
+[Musica | Difficile] Quale storica band italiana di rock progressivo incise nel 1972 il brano "Impressioni di settembre"?
+* Premiata Forneria Marconi
+- Banco del Mutuo Soccorso
+- Area
+- Le Orme
+
+[Musica | Difficile] Quale album del 2000 di Carmen Consoli include "In bianco e nero", "Parole di burro" e "L'ultimo bacio"?
+* Stato di necessità
+- Mediamente isterica
+- Confusa e felice
+- Eva contro Eva
+
+[Musica | Difficile] In quale città si è formata nel 1996 la band rock-elettronica dei Subsonica, guidata da Samuel?
+* Torino
+- Bologna
+- Milano
+- Firenze
+
+[Musica | Difficile] Quali due autori firmarono testo e musica del celebre brano "Minuetto", inciso da Mia Martini nel 1973?
+* Franco Califano e Dario Baldan Bembo
+- Mogol e Gianni Bella
+- Bruno Lauzi e Maurizio Fabrizio
+- Cristiano Minellono e Toto Cutugno
+
+[Musica | Difficile] Chi è il fondatore e frontman della band alternative rock milanese Afterhours, autore di "Hai paura del buio?"?
+* Manuel Agnelli
+- Cristiano Godano
+- Giovanni Lindo Ferretti
+- Davide Toffolo
+
+[Musica | Difficile] Quale cantautore genovese scrisse interamente nel 1982 per Loredana Bertè la hit "Non sono una signora"?
+* Ivano Fossati
+- Oscar Prudente
+- Mauro Pagani
+- Alberto Radius
+
+[Musica | Difficile] In quale strumento si è diplomato al Conservatorio di Milano Stefano Belisari, leader di Elio e le Storie Tese?
+* Flauto traverso
+- Clarinetto
+- Sassofono contralto
+- Fagotto
+
+[Musica | Facile] In quale storico teatro ligure ha tradizionalmente sede il Festival della Canzone Italiana di Sanremo?
+* Teatro Ariston
+- Teatro La Fenice
+- Teatro Petruzzelli
+- Teatro Regio
+
+[Musica | Facile] Con quale titolo alternativo è famosa "Nel blu dipinto di blu", vincitrice a Sanremo 1958 con Modugno?
+* Volare
+- Sognare
+- Cantare
+- Sereno
+
+[Musica | Facile] Quale band rock romana ha vinto nel 2021 sia Sanremo sia l'Eurovision Song Contest con "Zitti e buoni"?
+* Måneskin
+- The Kolors
+- Pinguini Tattici Nucleari
+- Modà
+
+[Musica | Facile] Con quale singolo dal celebre doppio battito di mani Mahmood ha vinto il Festival di Sanremo nel 2019?
+* Soldi
+- Brividi
+- Tuta gold
+- Barrio
+
+[Musica | Facile] Quale conduttore televisivo detiene il record assoluto di tredici edizioni del Festival di Sanremo presentate?
+* Pippo Baudo
+- Mike Bongiorno
+- Amadeus
+- Carlo Conti
+
+[Musica | Facile] Quale cantante e attore napoletano trionfò al Festival di Sanremo 1988 con il brano "Perdere l'amore"?
+* Massimo Ranieri
+- Peppino di Capri
+- Eduardo De Crescenzo
+- Nino Buonocore
+
+[Musica | Media] Chi vinse la prima edizione assoluta del Festival di Sanremo nel 1951 con la canzone "Grazie dei fiori"?
+* Nilla Pizzi
+- Carla Boni
+- Flo Sandon's
+- Orietta Berti
+
+[Musica | Media] Quale cantante sedicenne diede all'Italia la prima vittoria all'Eurovision nel 1964 con "Non ho l'età"?
+* Gigliola Cinquetti
+- Rita Pavone
+- Caterina Caselli
+- Wilma Goich
+
+[Musica | Media] Chi portò l'Italia alla seconda vittoria all'Eurovision Song Contest nel 1990 con "Insieme: 1992"?
+* Toto Cutugno
+- Al Bano
+- Raf
+- Fausto Leali
+
+[Musica | Media] Quale cantautore vinse Sanremo 2017 con "Occidentali's Karma", ballando accanto a una scimmia sul palco?
+* Francesco Gabbani
+- Ermal Meta
+- Fabrizio Moro
+- Diodato
+
+[Musica | Media] Quale coppia fu squalificata a Sanremo 2020 dopo la modifica del testo di "Sincero" e l'abbandono del palco?
+* Bugo e Morgan
+- Fedez e Achille Lauro
+- Colapesce e Dimartino
+- Blanco e Mahmood
+
+[Musica | Media] Per quale nazione europea gareggiò e vinse la canadese Céline Dion all'Eurovision Song Contest del 1988?
+* Svizzera
+- Francia
+- Belgio
+- Lussemburgo
+
+[Musica | Media] Con quale brano dai ritmi ispirati alla cumbia Angelina Mango ha vinto il Festival di Sanremo nel 2024?
+* La noia
+- Che t'o dico a fa'
+- Ci pensiamo domani
+- Fila indiana
+
+[Musica | Difficile] Con quale cantante internazionale Luigi Tenco presentò in abbinamento "Ciao amore, ciao" a Sanremo 1967?
+* Dalida
+- Patty Pravo
+- Françoise Hardy
+- Sylvie Vartan
+
+[Musica | Difficile] Qual è il titolo del brano con cui il duo dei Jalisse vinse a sorpresa il Festival di Sanremo nel 1997?
+* Fiumi di parole
+- Luce (tramonti a nord est)
+- Sentimento
+- Non amarmi
+
+[Musica | Difficile] Da quale composizione sacra di Marc-Antoine Charpentier è tratto il preludio sigla dell'Eurovisione?
+* Te Deum
+- Stabat Mater
+- Magnificat
+- Messe de minuit
+
+[Musica | Difficile] Quale cantante svedese è diventata nel 2023 la prima donna a vincere due volte l'Eurovision Song Contest?
+* Loreen
+- Charlotte Perrelli
+- Carola
+- Helena Paparizou
+
+[Musica | Facile] Da quale città portuale inglese provenivano tutti e quattro i membri dei Beatles?
+* Liverpool
+- Manchester
+- Birmingham
+- Londra
+
+[Musica | Facile] Quale celebre brano dei Queen del 1975 unisce ballata, sezione operistica e hard rock senza ritornello?
+* Bohemian Rhapsody
+- Somebody to Love
+- Killer Queen
+- Radio Ga Ga
+
+[Musica | Facile] Qual è l'album del 1982 di Michael Jackson rimasto nella storia come il disco più venduto di sempre?
+* Thriller
+- Bad
+- Dangerous
+- Off the Wall
+
+[Musica | Facile] Con quale celebre soprannome è universalmente conosciuta Madonna nella storia della musica mondiale?
+* Regina del Pop
+- Regina del Soul
+- Regina del Rock
+- Regina della Disco
+
+[Musica | Facile] Chi era il cantante e chitarrista dei Nirvana, simbolo del grunge con "Smells Like Teen Spirit"?
+* Kurt Cobain
+- Eddie Vedder
+- Chris Cornell
+- Layne Staley
+
+[Musica | Facile] Di quale isola caraibica e della sua musica reggae è diventato ambasciatore mondiale Bob Marley?
+* Giamaica
+- Cuba
+- Trinidad
+- Barbados
+
+[Musica | Facile] Da cosa deriva il nome del celebre quartetto pop svedese degli ABBA, autore di "Dancing Queen"?
+* Dalle iniziali dei quattro membri
+- Dal quartiere in cui nacque la band
+- Da una parola svedese per l'alba
+- Dal nome del primo produttore
+
+[Musica | Facile] Come si chiama la celebre tenuta di Memphis in cui visse Elvis Presley fino alla scomparsa nel 1977?
+* Graceland
+- Neverland
+- Paisley Park
+- Abbey Road
+
+[Musica | Facile] Qual è il vero nome del rapper statunitense Eminem, noto anche con l'alter ego Slim Shady?
+* Marshall Mathers
+- Curtis Jackson
+- Calvin Broadus
+- Shawn Carter
+
+[Musica | Facile] Quale popstar ha esordito nel 2008 con l'album "The Fame", contenente "Just Dance" e "Poker Face"?
+* Lady Gaga
+- Katy Perry
+- Kesha
+- Christina Aguilera
+
+[Musica | Facile] Cosa indicano i numeri "19", "21", "25" e "30" scelti da Adele come titoli dei suoi primi album?
+* L'età dell'artista durante la creazione
+- Il numero di tracce di ogni disco
+- I giorni del mese a lei più cari
+- I civici delle sue case londinesi
+
+[Musica | Facile] Quali simboli ha usato Ed Sheeran per intitolare una celebre serie di cinque album tra il 2011 e il 2023?
+* Operazioni matematiche
+- Segni dello zodiaco
+- Note musicali
+- Punti cardinali
+
+[Musica | Facile] Quale celebre dettaglio anatomico stilizzato compare nello storico logo dei Rolling Stones dal 1971?
+* Lingua e labbra rosse
+- Un occhio spalancato
+- Un pugno chiuso
+- Un cuore alato
+
+[Musica | Facile] Quale band britannica guidata da Chris Martin ha inciso successi come "Yellow" e "Viva la Vida"?
+* Coldplay
+- Muse
+- Keane
+- Travis
+
+[Musica | Facile] Quale cantante statunitense portò al successo mondiale nel 1992 la sua versione di "I Will Always Love You"?
+* Whitney Houston
+- Mariah Carey
+- Toni Braxton
+- Janet Jackson
+
+[Musica | Media] Quale elemento ottico campeggia sulla copertina nera di "The Dark Side of the Moon" dei Pink Floyd?
+* Un prisma che scompone la luce
+- Una lampadina accesa nel buio
+- Uno specchio infranto in sette parti
+- Una lente sopra una piramide
+
+[Musica | Media] Come si chiama l'alter ego rockstar alieno creato da David Bowie nel 1972 con gli "Spiders from Mars"?
+* Ziggy Stardust
+- Major Tom
+- Tommy
+- Pink
+
+[Musica | Media] In quale capitale europea si è formata nel 1976 la rock band degli U2, guidata da Bono?
+* Dublino
+- Londra
+- Edimburgo
+- Amsterdam
+
+[Musica | Media] Qual è il cognome dei fratelli Liam e Noel che hanno guidato la band degli Oasis in "Wonderwall"?
+* Gallagher
+- Davies
+- Followill
+- Gibb
+
+[Musica | Media] Quale caratteristico abito indossa sul palco Angus Young, chitarrista solista degli AC/DC?
+* Una divisa da scolaro
+- Una giacca militare
+- Un kilt scozzese
+- Una tuta da meccanico
+
+[Musica | Media] Quale duo francese di musica elettronica con caschi da robot ha inciso "One More Time" e "Get Lucky"?
+* Daft Punk
+- Justice
+- Air
+- Cassius
+
+[Musica | Media] Di quale celebre gruppo R&B femminile faceva parte Beyoncé prima di intraprendere la carriera solista?
+* Destiny's Child
+- TLC
+- En Vogue
+- Sugababes
+
+[Musica | Media] A chi dedicò Elton John la versione del 1997 di "Candle in the Wind", scritta nel 1973 per Marilyn Monroe?
+* Lady Diana
+- Madre Teresa di Calcutta
+- Gianni Versace
+- Audrey Hepburn
+
+[Musica | Media] Quale polistrumentista di Minneapolis ha firmato negli anni Ottanta "1999", "Purple Rain" e "Kiss"?
+* Prince
+- Lionel Richie
+- Lenny Kravitz
+- Terence Trent D'Arby
+
+[Musica | Media] Qual è lo strumento principale suonato nella band da Flea, cofondatore dei Red Hot Chili Peppers?
+* Il basso elettrico
+- La batteria
+- La chitarra solista
+- La tastiera
+
+[Musica | Media] Come si intitola il tour mondiale dei record iniziato da Taylor Swift nel 2023 sulla sua intera carriera?
+* The Eras Tour
+- Reputation Stadium Tour
+- The 1989 World Tour
+- Midnights World Tour
+
+[Musica | Media] Con quale fratello, produttore e coautore, Billie Eilish ha realizzato successi come "Bad Guy"?
+* Finneas O'Connell
+- Jack Antonoff
+- Charlie Puth
+- Benny Blanco
+
+[Musica | Media] Con quale produttore britannico Bruno Mars ha inciso nel 2014 la celebre hit funk-pop "Uptown Funk"?
+* Mark Ronson
+- Calvin Harris
+- Disclosure
+- Fatboy Slim
+
+[Musica | Media] Qual è il secondo e ultimo album in studio di Amy Winehouse del 2006, che contiene il singolo "Rehab"?
+* Back to Black
+- Frank
+- Rockferry
+- Alright, Still
+
+[Musica | Media] Quale celebre brano di otto minuti dei Led Zeppelin del 1971 culmina nell'assolo di Jimmy Page?
+* Stairway to Heaven
+- Whole Lotta Love
+- Immigrant Song
+- Kashmir
+
+[Musica | Media] Con quale storico soprannome è universalmente conosciuto nel mondo del rock Bruce Springsteen?
+* The Boss
+- The King
+- The Duke
+- The Chief
+
+[Musica | Media] Da quale Paese sudamericano proviene la popstar Shakira, interprete di "Hips Don't Lie"?
+* Colombia
+- Venezuela
+- Argentina
+- Cile
+
+[Musica | Difficile] Come si intitola l'album d'esordio dei Metallica del 1983, pietra miliare della nascita del thrash metal?
+* Kill 'Em All
+- Ride the Lightning
+- Master of Puppets
+- ...And Justice for All
+
+[Musica | Difficile] Con quale singolo d'esordio del settembre 1992, poi in "Pablo Honey", emersero i Radiohead?
+* Creep
+- Karma Police
+- Paranoid Android
+- No Surprises
+
+[Musica | Difficile] Quale cantante soul scrisse e incise nel 1965 "Respect", resa celebre due anni dopo da Aretha Franklin?
+* Otis Redding
+- Sam Cooke
+- Marvin Gaye
+- James Brown
+
+[Musica | Difficile] Qual è l'album d'esordio dei Guns N' Roses del 1987, con "Welcome to the Jungle" e "Sweet Child o' Mine"?
+* Appetite for Destruction
+- Use Your Illusion I
+- Lies
+- Chinese Democracy
+
+[Musica | Difficile] Quale rapper ha vinto nel 2018 il Premio Pulitzer per la musica con "DAMN.", primo fuori da classica e jazz?
+* Kendrick Lamar
+- Kanye West
+- Jay-Z
+- Nas
+
+[Musica | Difficile] In quale città tedesca nacquero nel 1970 i Kraftwerk, pionieri mondiali della musica elettronica?
+* Düsseldorf
+- Berlino
+- Francoforte
+- Amburgo
+
+[Musica | Difficile] Quale doppio album capolavoro di Stevie Wonder del 1976 contiene "Sir Duke" e "Isn't She Lovely"?
+* Songs in the Key of Life
+- Innervisions
+- Talking Book
+- Music of My Mind
+
+[Musica | Difficile] Quale cofondatore dei Depeche Mode scrisse "Just Can't Get Enough" nel 1981 prima di formare gli Erasure?
+* Vince Clarke
+- Martin Gore
+- Alan Wilder
+- Andrew Fletcher
+
+[Musica | Difficile] Quale celebre album del 1977 dei Fleetwood Mac include "Dreams" e nacque tra le separazioni nella band?
+* Rumours
+- Tango in the Night
+- Tusk
+- Mirage
+
+[Musica | Difficile] Quale brano synth-pop di The Weeknd è stato il primo nella storia a superare 5 miliardi di ascolti su Spotify?
+* Blinding Lights
+- Starboy
+- Save Your Tears
+- Can't Feel My Face
+
+[Musica | Difficile] Quale chitarrista chiuse il Festival di Woodstock la mattina del 18 agosto 1969 con l'inno statunitense?
+* Jimi Hendrix
+- Carlos Santana
+- Pete Townshend
+- Jerry Garcia
+
+[Musica | Facile] Quale compositore veneziano del Settecento ha scritto i concerti noti come "Le quattro stagioni"?
+* Antonio Vivaldi
+- Arcangelo Corelli
+- Tomaso Albinoni
+- Domenico Scarlatti
+
+[Musica | Facile] In quale sua sinfonia Ludwig van Beethoven inserì il celebre coro sull'"Inno alla gioia"?
+* Nona Sinfonia
+- Quinta Sinfonia
+- Sesta Sinfonia
+- Terza Sinfonia
+
+[Musica | Facile] In quale città austriaca nacque nel 1756 il compositore Wolfgang Amadeus Mozart?
+* Salisburgo
+- Vienna
+- Innsbruck
+- Graz
+
+[Musica | Facile] Quale opera di Giuseppe Verdi ambientata nell'antico Egitto include la celebre "Marcia trionfale"?
+* Aida
+- Nabucco
+- Rigoletto
+- La traviata
+
+[Musica | Facile] Da quale opera di Giacomo Puccini proviene la celebre aria per tenore "Nessun dorma"?
+* Turandot
+- Tosca
+- La bohème
+- Madama Butterfly
+
+[Musica | Facile] Quale compositore russo dell'Ottocento scrisse i balletti "Il lago dei cigni" e "Lo schiaccianoci"?
+* Pëtr Il'ič Čajkovskij
+- Aleksandr Borodin
+- Sergej Prokof'ev
+- Modest Musorgskij
+
+[Musica | Facile] Con quali altri due cantanti lirici Luciano Pavarotti formò dagli anni Novanta il trio dei "Tre Tenori"?
+* Plácido Domingo e José Carreras
+- Alfredo Kraus e Juan Diego Flórez
+- Andrea Bocelli e José Cura
+- Roberto Alagna e Jonas Kaufmann
+
+[Musica | Facile] Quale strumento a fiato, oltre alla voce roca, rese celebre nel mondo il jazzista Louis Armstrong?
+* La tromba
+- Il sassofono
+- Il trombone
+- Il clarinetto
+
+[Musica | Media] Chi è il protagonista dell'opera buffa di Gioachino Rossini del 1816 che canta "Largo al factotum"?
+* Figaro
+- Don Basilio
+- Conte d'Almaviva
+- Don Bartolo
+
+[Musica | Media] Per quale strumento a due tastiere Johann Sebastian Bach pubblicò nel 1741 le "Variazioni Goldberg"?
+* Il clavicembalo
+- L'organo a canne
+- Il pianoforte a coda
+- La celesta
+
+[Musica | Media] In quale Paese nacque nel 1810 il compositore romantico Frédéric Chopin, celebre per i "Notturni"?
+* Polonia
+- Ungheria
+- Austria
+- Francia
+
+[Musica | Media] Quale album di Miles Davis del 1959, inciso con John Coltrane, è il disco jazz più venduto di sempre?
+* Kind of Blue
+- Bitches Brew
+- Birth of the Cool
+- Sketches of Spain
+
+[Musica | Media] Con quale tecnica vocale jazzistica fatta di sillabe improvvisate divenne celebre Ella Fitzgerald?
+* Lo scat
+- Il vibrato
+- Lo yodel
+- Il melisma
+
+[Musica | Media] In quale città spagnola è ambientata l'opera "Carmen" di Georges Bizet, celebre per l'"Habanera"?
+* Siviglia
+- Madrid
+- Barcellona
+- Granada
+
+[Musica | Media] Di quale strumento ad arco era un leggendario virtuoso Niccolò Paganini, autore dei "24 Capricci"?
+* Il violino
+- Il violoncello
+- La viola
+- Il contrabbasso
+
+[Musica | Media] Con quale celebre appellativo era acclamata nel mondo della lirica il soprano Maria Callas?
+* La Divina
+- La Magnifica
+- La Suprema
+- La Sovrana
+
+[Musica | Media] Quale brano orchestrale di Maurice Ravel del 1928 cresce ripetendo un tema su un ritmo fisso di tamburo?
+* Boléro
+- La Valse
+- Daphnis et Chloé
+- Pavane
+
+[Musica | Difficile] Da quale opera di Vincenzo Bellini del 1831, ambientata nella Gallia dei druidi, proviene "Casta Diva"?
+* Norma
+- La sonnambula
+- I puritani
+- Beatrice di Tenda
+
+[Musica | Difficile] Come si intitola la tetralogia di drammi musicali composta da Richard Wagner in oltre venticinque anni?
+* L'anello del Nibelungo
+- Tristano e Isotta
+- I maestri cantori di Norimberga
+- L'olandese volante
+
+[Musica | Difficile] Con quale celebre soprannome era conosciuto il sassofonista Charlie Parker, pioniere del bebop?
+* Bird
+- Duke
+- Count
+- Dizzy
+
+[Musica | Difficile] Quale suite spirituale in quattro parti incise il quartetto di John Coltrane nel dicembre 1964?
+* A Love Supreme
+- Giant Steps
+- Blue Train
+- My Favorite Things
+
+[Musica | Difficile] Quale cantante jazz incise nel 1939 "Strange Fruit", celebre brano di denuncia contro i linciaggi?
+* Billie Holiday
+- Sarah Vaughan
+- Bessie Smith
+- Dinah Washington
+
+[Musica | Difficile] Quale balletto di Igor' Stravinskij provocò un celebre tumulto alla prima parigina del 29 maggio 1913?
+* La sagra della primavera
+- L'uccello di fuoco
+- Petruška
+- Pulcinella
+
+[Musica | Facile] Come si chiama in musica il rigo di cinque linee parallele e quattro spazi su cui si scrivono le note?
+* Pentagramma
+- Tetragramma
+- Tablatura
+- Esagramma
+
+[Musica | Facile] Quante corde possiede normalmente una chitarra acustica o classica standard?
+* Sei
+- Quattro
+- Cinque
+- Otto
+
+[Musica | Facile] A quale nota musicale corrisponde la seconda linea dal basso su cui nasce la chiave di violino?
+* Sol
+- Fa
+- Do
+- Mi
+
+[Musica | Facile] Come si chiama la tecnica con cui un cantante emette note molto acute sopra il proprio registro naturale?
+* Falsetto
+- Baritono
+- Controcanto
+- Recitativo
+
+[Musica | Facile] Quale azienda giapponese rivoluzionò l'ascolto portatile lanciando nel 1979 il primo Walkman a cassette?
+* Sony
+- Panasonic
+- Yamaha
+- Pioneer
+
+[Musica | Facile] Nella teoria musicale, quale tra queste indicazioni prescrive all'esecutore un andamento lento e disteso?
+* Adagio
+- Allegro
+- Vivace
+- Presto
+
+[Musica | Media] Quanti tasti complessivi, tra bianchi e neri, possiede la tastiera di un pianoforte moderno standard?
+* 88
+- 76
+- 64
+- 96
+
+[Musica | Media] A quale famiglia orchestrale appartiene il sassofono, poiché produce il suono tramite un'ancia semplice?
+* I legni
+- Gli ottoni
+- Le percussioni
+- Gli archi
+
+[Musica | Media] Quale tra questi strumenti a fiato appartiene alla famiglia degli ottoni e non a quella dei legni?
+* Il corno francese
+- L'oboe
+- Il fagotto
+- L'ottavino
+
+[Musica | Media] Nei dischi in vinile a 33 e 45 giri, a quale intervallo di tempo è riferito il numero di rotazioni?
+* Al minuto
+- Al secondo
+- Ogni dieci secondi
+- A ogni facciata
+
+[Musica | Media] Come viene letto il segnale digitale inciso sulla superficie riflettente di un tradizionale Compact Disc?
+* Tramite un raggio laser
+- Con una puntina di diamante
+- Mediante una testina magnetica
+- Con un sensore a ultrasuoni
+
+[Musica | Media] A quale nota della quarta ottava corrisponde la frequenza standard di riferimento di 440 Hertz?
+* La
+- Do
+- Re
+- Fa
+
+[Musica | Media] Quale tra questi strumenti a percussione è a suono determinato e produce quindi note d'altezza precisa?
+* Lo xilofono
+- Il tamburello basco
+- Le maracas
+- I piatti orchestrali
+
+[Musica | Difficile] Quale cembalaro padovano inventò a Firenze intorno al 1700 il "gravicembalo col piano e forte"?
+* Bartolomeo Cristofori
+- Antonio Stradivari
+- Andrea Amati
+- Giuseppe Guarneri
+
+[Musica | Difficile] Di quale nazionalità era Adolphe Sax, costruttore che brevettò il sassofono a Parigi nel 1846?
+* Belga
+- Francese
+- Austriaca
+- Svizzera
+
+[Musica | Difficile] Qual è la peculiarità esecutiva del theremin, strumento elettronico inventato nel 1920 da Lev Termen?
+* Si suona senza alcun contatto fisico
+- Funziona solo immerso nell'acqua
+- Si aziona soffiando in due tubi
+- Richiede due musicisti insieme
+
+[Musica | Difficile] Quali sono, dalla più grave alla più acuta, le quattro corde su cui è accordato un violino?
+* Sol, Re, La, Mi
+- Do, Sol, Re, La
+- Mi, La, Re, Sol
+- Fa, Do, Sol, Re
+
+[Musica | Difficile] Quale istituto tedesco, con il gruppo di Karlheinz Brandenburg, sviluppò il formato audio MP3?
+* Istituto Fraunhofer
+- Istituto Max Planck
+- Istituto Helmholtz
+- Politecnico di Monaco
+
+# ============================================================================
+# SEZIONE: CINEMA (Classici, Cinema Italiano, Grandi Saghe, Animazione, Premi Oscar)
+# ============================================================================
+
+[Cinema | Facile] Chi ha diretto il film cult del 1994 'Pulp Fiction'?
+* Quentin Tarantino
+- Martin Scorsese
+- Guy Ritchie
+- Brian De Palma
+
+[Cinema | Facile] A cosa paragona la vita la madre del protagonista in una celebre frase di 'Forrest Gump'?
+* A una scatola di cioccolatini
+- A una corsa in bicicletta
+- A una partita di ping-pong
+- A una piuma nel vento
+
+[Cinema | Facile] In quale città vola la famiglia McCallister dimenticando a casa Kevin nel primo 'Mamma, ho perso l'aereo'?
+* Parigi
+- Londra
+- Miami
+- Roma
+
+[Cinema | Facile] Di che colore è il cappotto della bambina che spicca nel bianco e nero di 'Schindler's List'?
+* Rosso
+- Giallo
+- Azzurro
+- Verde
+
+[Cinema | Facile] Quale attore interpreta il boss Don Vito Corleone nel primo film della saga 'Il Padrino'?
+* Marlon Brando
+- Al Pacino
+- Robert De Niro
+- Jack Nicholson
+
+[Cinema | Facile] Su quale tema religioso si basano gli omicidi del serial killer nel thriller 'Seven'?
+* I sette peccati capitali
+- Le dieci piaghe d'Egitto
+- I quattro cavalieri dell'Apocalisse
+- I dieci comandamenti
+
+[Cinema | Facile] Quale attore interpreta il malinconico protagonista creato da un inventore in 'Edward mani di forbice'?
+* Johnny Depp
+- Leonardo DiCaprio
+- Brad Pitt
+- Keanu Reeves
+
+[Cinema | Facile] Chi interpreta l'uomo la cui intera vita è un reality televisivo a sua insaputa in 'The Truman Show'?
+* Jim Carrey
+- Robin Williams
+- Ben Stiller
+- Adam Sandler
+
+[Cinema | Facile] Che tipo di pallone diventa l'amico immaginario chiamato Wilson del naufrago nel film 'Cast Away'?
+* Un pallone da pallavolo
+- Un pallone da basket
+- Un pallone da calcio
+- Un pallone da rugby
+
+[Cinema | Facile] Quale coppia di attori interpreta Mia e Sebastian nel musical del 2016 'La La Land'?
+* Emma Stone e Ryan Gosling
+- Anne Hathaway e Hugh Jackman
+- Amy Adams e Bradley Cooper
+- Natalie Portman e Chris Evans
+
+[Cinema | Facile] Quale leggenda del cinema diresse e interpretò la satira anti-nazista 'Il grande dittatore' nel 1940?
+* Charlie Chaplin
+- Buster Keaton
+- Stan Laurel
+- Harold Lloyd
+
+[Cinema | Facile] Su quale mezzo volano davanti alla Luna Elliott e il piccolo alieno in 'E.T. l'extra-terrestre'?
+* Una bicicletta
+- Uno skateboard
+- Un monopattino
+- Un carrello della spesa
+
+[Cinema | Media] Quale oggetto usa Dom Cobb nel film 'Inception' per capire se si trova in un sogno o nella realtà?
+* Una piccola trottola
+- Una moneta d'argento
+- Un orologio da taschino
+- Una bussola d'ottone
+
+[Cinema | Media] Come si chiama il proprietario del sinistro motel in cui si ferma Marion Crane nel film 'Psycho'?
+* Norman Bates
+- Jack Torrance
+- Patrick Bateman
+- Michael Myers
+
+[Cinema | Media] Come si chiama il celebre gioiello col diamante blu al centro della trama del film 'Titanic'?
+* Il Cuore dell'Oceano
+- La Stella dell'Atlantico
+- La Lacrima della Regina
+- L'Occhio degli Abissi
+
+[Cinema | Media] Quale imperatore romano sfida Massimo Decimo Meridio nell'arena nel film 'Il gladiatore'?
+* Commodo
+- Caligola
+- Nerone
+- Domiziano
+
+[Cinema | Media] Quale attore ha vinto l'Oscar nel 2024 per aver interpretato il fisico J. Robert Oppenheimer?
+* Cillian Murphy
+- Benedict Cumberbatch
+- Christian Bale
+- Matt Damon
+
+[Cinema | Media] Come si chiama il supercomputer di bordo che si ribella all'equipaggio in '2001: Odissea nello spazio'?
+* HAL 9000
+- Skynet
+- VIKI
+- JARVIS
+
+[Cinema | Media] Quale celebre brano di Wagner risuona durante l'attacco degli elicotteri in 'Apocalypse Now'?
+* La cavalcata delle Valchirie
+- Il crepuscolo degli dei
+- La marcia nuziale del Lohengrin
+- L'ouverture del Tannhäuser
+
+[Cinema | Media] Quale spregiudicato broker realmente esistito è interpretato da Leonardo DiCaprio in 'The Wolf of Wall Street'?
+* Jordan Belfort
+- Gordon Gekko
+- Bernie Madoff
+- Nick Leeson
+
+[Cinema | Media] Quale prodotto di uso comune fabbrica e vende Tyler Durden per finanziarsi nel film 'Fight Club'?
+* Sapone
+- Birra artigianale
+- Vernice spray
+- Candele profumate
+
+[Cinema | Media] Quale attore interpreta Rick Blaine, il cinico proprietario del locale nel classico 'Casablanca'?
+* Humphrey Bogart
+- Cary Grant
+- Clark Gable
+- James Stewart
+
+[Cinema | Media] Qual è la professione del protagonista costretto in sedia a rotelle nel film 'La finestra sul cortile'?
+* Fotoreporter
+- Architetto
+- Scrittore di gialli
+- Violoncellista
+
+[Cinema | Media] Come vengono chiamati gli androidi bioingegnerizzati a cui dà la caccia il protagonista di 'Blade Runner'?
+* Replicanti
+- Sintetici
+- Autobot
+- Cyloni
+
+[Cinema | Media] Quale regista canadese ha diretto i due kolossal di fantascienza 'Dune' con Timothée Chalamet?
+* Denis Villeneuve
+- James Cameron
+- Guillermo del Toro
+- Neill Blomkamp
+
+[Cinema | Media] Quale giovane agente dell'FBI interroga in carcere Hannibal Lecter ne 'Il silenzio degli innocenti'?
+* Clarice Starling
+- Dana Scully
+- Evelyn Salt
+- Sarah Connor
+
+[Cinema | Media] Quale attività commerciale gestisce la protagonista Evelyn Wang in 'Everything Everywhere All at Once'?
+* Una lavanderia a gettoni
+- Un ristorante di ravioli
+- Un salone di parrucchieri
+- Un negozio di elettronica
+
+[Cinema | Difficile] Qual è il numero della stanza maledetta dell'Overlook Hotel nel film 'Shining' di Stanley Kubrick?
+* Stanza 237
+- Stanza 104
+- Stanza 312
+- Stanza 408
+
+[Cinema | Difficile] Quale regista sudcoreano ha diretto 'Parasite', trionfatore agli Oscar del 2020 come miglior film?
+* Bong Joon-ho
+- Park Chan-wook
+- Kim Ki-duk
+- Lee Chang-dong
+
+[Cinema | Difficile] Come si chiama il tassista reduce dal Vietnam interpretato da Robert De Niro nel film 'Taxi Driver'?
+* Travis Bickle
+- Rupert Pupkin
+- Max Cady
+- Jimmy Conway
+
+[Cinema | Difficile] Quale attore vinse l'Oscar interpretando l'irascibile mafioso Tommy DeVito in 'Quei bravi ragazzi'?
+* Joe Pesci
+- Ray Liotta
+- Harvey Keitel
+- Chazz Palminteri
+
+[Cinema | Difficile] Come si chiama l'astronave da carico su cui viaggia Ellen Ripley nel primo film 'Alien' del 1979?
+* Nostromo
+- Sulaco
+- Prometheus
+- Discovery One
+
+[Cinema | Difficile] Chi diresse e interpretò a soli 25 anni il capolavoro del cinema 'Quarto potere' uscito nel 1941?
+* Orson Welles
+- Billy Wilder
+- John Huston
+- Elia Kazan
+
+[Cinema | Difficile] Quale attore ha vinto l'Oscar interpretando lo spietato killer Anton Chigurh in 'Non è un paese per vecchi'?
+* Javier Bardem
+- Benicio del Toro
+- Josh Brolin
+- Viggo Mortensen
+
+[Cinema | Difficile] Quale regista celebre per le inquadrature simmetriche ha diretto il film del 2014 'Grand Budapest Hotel'?
+* Wes Anderson
+- Paul Thomas Anderson
+- Spike Jonze
+- Sofia Coppola
+
+[Cinema | Difficile] Quale strumento suona il giovane allievo tormentato dall'insegnante Terence Fletcher nel film 'Whiplash'?
+* La batteria
+- Il sassofono
+- Il contrabbasso
+- La tromba
+
+[Cinema | Facile] In quale celebre monumento di Roma si immerge Anita Ekberg nella scena iconica de 'La dolce vita'?
+* Fontana di Trevi
+- Fontana dei Quattro Fiumi
+- Fontana della Barcaccia
+- Fontana del Tritone
+
+[Cinema | Facile] Quale attore statunitense interpreta "il Biondo" nel celebre western 'Il buono, il brutto, il cattivo'?
+* Clint Eastwood
+- Charles Bronson
+- Lee Van Cleef
+- Henry Fonda
+
+[Cinema | Facile] In quale città del Nord Italia arrivano col colbacco Totò e Peppino in 'Totò, Peppino e la... malafemmina'?
+* Milano
+- Torino
+- Venezia
+- Bologna
+
+[Cinema | Facile] Quale piatto sfida e "distrugge" Nando Moriconi, interpretato da Alberto Sordi, in 'Un americano a Roma'?
+* Un piatto di maccheroni
+- Una pizza margherita
+- Una zuppa di fagioli
+- Un risotto allo zafferano
+
+[Cinema | Facile] Per quale auto rossa con cappottina gialla lottano Bud Spencer e Terence Hill in '...altrimenti ci arrabbiamo!'?
+* Una Dune Buggy
+- Una Fiat 500
+- Un Maggiolino Cabrio
+- Una Mini Cooper
+
+[Cinema | Facile] Chi è il miope collega d'ufficio compagno di disavventure di Ugo Fantozzi nei film con Paolo Villaggio?
+* Il ragionier Filini
+- Il geometra Calboni
+- Il ragionier Casoria
+- Il dottor Birkenmaier
+
+[Cinema | Media] Quale grande regista italiano diresse nel 1963 il capolavoro '8½', premiato con l'Oscar?
+* Federico Fellini
+- Michelangelo Antonioni
+- Pier Paolo Pasolini
+- Roberto Rossellini
+
+[Cinema | Media] Chi ha diretto l'epico western del 1968 'C'era una volta il West', musicato da Ennio Morricone?
+* Sergio Leone
+- Sergio Corbucci
+- Duccio Tessari
+- Carlo Lizzani
+
+[Cinema | Media] Quale maestro del Neorealismo italiano diresse nel 1948 il celebre dramma 'Ladri di biciclette'?
+* Vittorio De Sica
+- Luchino Visconti
+- Pietro Germi
+- Giuseppe De Santis
+
+[Cinema | Media] Come si chiama il vecchio proiezionista che fa da mentore al piccolo Totò in 'Nuovo Cinema Paradiso'?
+* Alfredo
+- Don Vincenzo
+- Carmelo
+- Gennaro
+
+[Cinema | Media] Quanti premi Oscar vinse in totale nel 1999 il film 'La vita è bella' di Roberto Benigni?
+* Tre
+- Due
+- Quattro
+- Cinque
+
+[Cinema | Difficile] Quale attore francese interpreta il giovane Tancredi Falconeri ne 'Il Gattopardo' di Luchino Visconti?
+* Alain Delon
+- Jean-Paul Belmondo
+- Gérard Depardieu
+- Jean-Louis Trintignant
+
+[Cinema | Difficile] Quale maestro della commedia all'italiana diresse Alberto Sordi nel film del 1981 'Il marchese del Grillo'?
+* Mario Monicelli
+- Dino Risi
+- Ettore Scola
+- Luigi Comencini
+
+[Cinema | Difficile] Con quale pseudonimo inglese firmò la regia di 'Lo chiamavano Trinità...' l'italiano Enzo Barboni?
+* E.B. Clucher
+- Bob Robertson
+- Anthony Dawson
+- Frank Bronston
+
+[Cinema | Facile] Quale ossessione lavorativa difende a ogni costo Checco Zalone nella commedia 'Quo vado?'?
+* Il posto fisso
+- La pensione anticipata
+- Lo stipendio in contanti
+- L'auto aziendale
+
+[Cinema | Facile] Chi ha debuttato alla regia dirigendo e interpretando il film italiano del 2023 'C'è ancora domani'?
+* Paola Cortellesi
+- Valeria Golino
+- Margherita Buy
+- Alba Rohrwacher
+
+[Cinema | Facile] Quale celebre coppia del cinema italiano è protagonista del film del 1964 'Matrimonio all'italiana'?
+* Sophia Loren e Marcello Mastroianni
+- Claudia Cardinale e Nino Manfredi
+- Monica Vitti e Ugo Tognazzi
+- Gina Lollobrigida e Alberto Sordi
+
+[Cinema | Facile] Quale maestro del brivido italiano diresse il celebre thriller del 1975 'Profondo rosso'?
+* Dario Argento
+- Lucio Fulci
+- Mario Bava
+- Pupi Avati
+
+[Cinema | Facile] Quale rischioso gioco decidono di fare a cena i sette amici protagonisti di 'Perfetti sconosciuti'?
+* Condividere messaggi e telefonate
+- Scambiarsi le chiavi di casa
+- Svelare il proprio conto in banca
+- Votare il peggior difetto altrui
+
+[Cinema | Media] In quale anno del passato finiscono catapultati Benigni e Troisi in 'Non ci resta che piangere'?
+* 1492
+- 1321
+- 1517
+- 1789
+
+[Cinema | Media] Come si chiama il giornalista mondano interpretato da Toni Servillo nel film 'La grande bellezza'?
+* Jep Gambardella
+- Titta Di Girolamo
+- Saverio Crispo
+- Andrea Gerosa
+
+[Cinema | Media] Quale regista napoletano ha raccontato la propria adolescenza negli anni '80 in 'È stata la mano di Dio'?
+* Paolo Sorrentino
+- Mario Martone
+- Ferzan Özpetek
+- Gabriele Muccino
+
+[Cinema | Media] Quale celebre poeta cileno stringe amicizia col personaggio di Massimo Troisi nel film 'Il postino'?
+* Pablo Neruda
+- Gabriel García Márquez
+- Jorge Luis Borges
+- Octavio Paz
+
+[Cinema | Media] Per quale motivo civico si mettono in viaggio i protagonisti del film 'Bianco, rosso e Verdone'?
+* Andare a votare alle elezioni
+- Fare la visita di leva militare
+- Sostenere un concorso pubblico
+- Testimoniare in un tribunale
+
+[Cinema | Media] Come si chiama il fittizio scultore autore della gamba di legno nel film 'Tre uomini e una gamba'?
+* Garpez
+- Gervasoni
+- Kobram
+- Treves
+
+[Cinema | Media] Quale regista italiano diresse il kolossal 'L'ultimo imperatore', trionfatore con 9 premi Oscar nel 1988?
+* Bernardo Bertolucci
+- Franco Zeffirelli
+- Giuseppe Tornatore
+- Ermanno Olmi
+
+[Cinema | Difficile] Quale regista italiano vinse l'Oscar al miglior film straniero nel 1992 con 'Mediterraneo'?
+* Gabriele Salvatores
+- Gianni Amelio
+- Marco Tullio Giordana
+- Giuseppe Piccioni
+
+[Cinema | Difficile] Quale attore interpreta l'esuberante Bruno Cortona al volante della Lancia Aurelia ne 'Il sorpasso'?
+* Vittorio Gassman
+- Ugo Tognazzi
+- Nino Manfredi
+- Giancarlo Giannini
+
+[Cinema | Difficile] Quale regista italiano ha diretto 'Io capitano', candidato all'Oscar internazionale nel 2024?
+* Matteo Garrone
+- Pietro Marcello
+- Alice Rohrwacher
+- Luca Guadagnino
+
+[Cinema | Difficile] Quale film diretto e interpretato da Nanni Moretti vinse la Palma d'Oro a Cannes nel 2001?
+* La stanza del figlio
+- Caro diario
+- Habemus Papam
+- Il caimano
+
+[Cinema | Facile] Quale attore interpreta l'hacker Neo nella celebre saga di fantascienza 'Matrix'?
+* Keanu Reeves
+- Laurence Fishburne
+- Tom Cruise
+- Will Smith
+
+[Cinema | Facile] Quale modello d'auto viene trasformato in macchina del tempo da Doc Brown in 'Ritorno al futuro'?
+* DeLorean DMC-12
+- Chevrolet Camaro
+- Ford Mustang
+- Pontiac Firebird
+
+[Cinema | Facile] Da quale insetto conservato nell'ambra viene estratto il DNA dei dinosauri in 'Jurassic Park'?
+* Una zanzara
+- Una libellula
+- Uno scorpione
+- Una cavalletta
+
+[Cinema | Facile] Quale arma iconica porta sempre alla cintura l'archeologo avventuriero Indiana Jones?
+* Una frusta
+- Una sciabola
+- Una balestra
+- Un pugnale ricurvo
+
+[Cinema | Facile] Come si chiama il leggendario vascello capitanato da Jack Sparrow nella saga 'Pirati dei Caraibi'?
+* La Perla Nera
+- L'Olandese Volante
+- La Vendetta della Regina
+- L'Intrepido
+
+[Cinema | Facile] In quale città statunitense si allena correndo sulle celebri scalinate il pugile Rocky Balboa?
+* Filadelfia
+- Chicago
+- Detroit
+- Boston
+
+[Cinema | Facile] Quale miliardario indossa l'armatura tecnologica di Iron Man nei film dei Marvel Studios?
+* Tony Stark
+- Bruce Wayne
+- Steve Rogers
+- Peter Parker
+
+[Cinema | Facile] Come si chiama la luna lussureggiante abitata dal popolo blu dei Na'vi nella saga di 'Avatar'?
+* Pandora
+- Arrakis
+- Krypton
+- Cybertron
+
+[Cinema | Facile] Qual è l'arma prediletta di Katniss Everdeen nella saga cinematografica 'Hunger Games'?
+* Arco e frecce
+- Doppia spada
+- Lancia metallica
+- Pugnali da lancio
+
+[Cinema | Facile] In quale vulcano deve essere distrutto l'Unico Anello nella trilogia de 'Il Signore degli Anelli'?
+* Monte Fato
+- Montagna Solitaria
+- Monte Ventoso
+- Picco del Tuono
+
+[Cinema | Facile] Da quale binario magico della stazione di King's Cross parte il treno nei film di 'Harry Potter'?
+* Binario 9 e tre quarti
+- Binario 7 e mezzo
+- Binario 10 e un quarto
+- Binario 12 e tre quarti
+
+[Cinema | Facile] Come si chiama l'anziano maestro Jedi dalla pelle verde nella saga cinematografica di 'Star Wars'?
+* Yoda
+- Obi-Wan Kenobi
+- Mace Windu
+- Qui-Gon Jinn
+
+[Cinema | Media] Come si chiama l'iconica astronave pilotata da Ian Solo e Chewbecca nella saga di 'Star Wars'?
+* Millennium Falcon
+- Star Destroyer
+- Enterprise
+- Razor Crest
+
+[Cinema | Media] In quale nazione sono state girate le riprese della Terra di Mezzo per 'Il Signore degli Anelli'?
+* Nuova Zelanda
+- Scozia
+- Islanda
+- Irlanda
+
+[Cinema | Media] Quale attore scozzese fu il primo a interpretare l'agente James Bond sul grande schermo nel 1962?
+* Sean Connery
+- Roger Moore
+- Timothy Dalton
+- Pierce Brosnan
+
+[Cinema | Media] Quale velocità deve raggiungere la macchina del tempo per attivarsi nel film 'Ritorno al futuro'?
+* 88 miglia orarie
+- 100 miglia orarie
+- 66 miglia orarie
+- 120 miglia orarie
+
+[Cinema | Media] Quale attore ha vinto un Oscar postumo interpretando Joker nel film del 2008 'Il cavaliere oscuro'?
+* Heath Ledger
+- Joaquin Phoenix
+- Jack Nicholson
+- Jared Leto
+
+[Cinema | Media] Quante sono in totale le Gemme dell'Infinito cercate da Thanos nei film degli 'Avengers'?
+* Sei
+- Cinque
+- Sette
+- Otto
+
+[Cinema | Media] Qual è il nome in codice da pilota di caccia del protagonista interpretato da Tom Cruise in 'Top Gun'?
+* Maverick
+- Iceman
+- Goose
+- Viper
+
+[Cinema | Media] Quale attrice interpreta la combattiva Sarah Connor nei primi due film della saga di 'Terminator'?
+* Linda Hamilton
+- Sigourney Weaver
+- Jamie Lee Curtis
+- Carrie-Anne Moss
+
+[Cinema | Media] Di che colore è la tuta indossata dalla Sposa, interpretata da Uma Thurman, in 'Kill Bill: Volume 1'?
+* Gialla con strisce nere
+- Rossa con strisce bianche
+- Nera con bordi argento
+- Bianca con draghi dorati
+
+[Cinema | Media] Quale tragico torto scatena la vendetta dell'ex sicario protagonista nel primo film di 'John Wick'?
+* L'uccisione del suo cagnolino
+- Il rapimento di sua figlia
+- L'incendio della sua villa
+- Il tradimento del suo socio
+
+[Cinema | Media] Durante quale festività si svolge l'assedio al grattacielo Nakatomi nel film 'Trappola di cristallo'?
+* La vigilia di Natale
+- La notte di Capodanno
+- La notte di Halloween
+- Il Giorno del Ringraziamento
+
+[Cinema | Media] Come si chiama il regno africano tecnologicamente avanzato governato da T'Challa in 'Black Panther'?
+* Wakanda
+- Zamunda
+- Genovia
+- Sokovia
+
+[Cinema | Difficile] Quale regista australiano ha diretto tutti i film della saga post-apocalittica di 'Mad Max'?
+* George Miller
+- Peter Weir
+- Baz Luhrmann
+- Phillip Noyce
+
+[Cinema | Difficile] Quale regista messicano ha diretto il terzo capitolo 'Harry Potter e il prigioniero di Azkaban'?
+* Alfonso Cuarón
+- Alejandro González Iñárritu
+- Chris Columbus
+- Mike Newell
+
+[Cinema | Difficile] Qual è la sigla dell'organizzazione criminale guidata da Blofeld nei film classici di James Bond?
+* SPECTRE
+- HYDRA
+- THRUSH
+- COBRA
+
+[Cinema | Difficile] Su quale pianeta desertico cresce il giovane Luke Skywalker nel primo film di 'Star Wars' del 1977?
+* Tatooine
+- Naboo
+- Jakku
+- Alderaan
+
+[Cinema | Difficile] Quale celebre regista statunitense diresse il primo film della saga 'Mission: Impossible' nel 1996?
+* Brian De Palma
+- John Woo
+- J.J. Abrams
+- Michael Bay
+
+[Cinema | Difficile] Qual è il vero nome di battesimo di Indiana Jones, svelato da suo padre ne 'L'ultima crociata'?
+* Henry
+- Abner
+- Marcus
+- Walter
+
+[Cinema | Difficile] Come si chiama l'implacabile programma interpretato da Hugo Weaving nella trilogia di 'Matrix'?
+* Agente Smith
+- Agente Vance
+- Agente Cross
+- Agente Pierce
+
+[Cinema | Facile] Come si chiama il malvagio zio di Simba nel classico d'animazione Disney 'Il Re Leone'?
+* Scar
+- Jafar
+- Ade
+- Gaston
+
+[Cinema | Facile] Quale buffo pupazzo di neve amante dell'estate accompagna Anna nel film Disney 'Frozen'?
+* Olaf
+- Sven
+- Kristoff
+- Marshmallow
+
+[Cinema | Facile] Come si chiama il cowboy giocattolo protagonista della saga d'animazione Pixar 'Toy Story'?
+* Woody
+- Buzz Lightyear
+- Jessie
+- Zurg
+
+[Cinema | Facile] Come si chiama l'insetto con cilindro e ombrello che fa da coscienza nel film Disney 'Pinocchio'?
+* Il Grillo Parlante
+- La Cicala Saggia
+- Il Maggiolino Blu
+- La Cavalletta Verde
+
+[Cinema | Facile] Chi è il chiacchierone compagno a quattro zampe dell'orco verde nel primo film di 'Shrek'?
+* Ciuchino
+- Il Gatto con gli Stivali
+- Zenzy
+- Lord Farquaad
+
+[Cinema | Facile] Quale titolo leggendario viene assegnato a Po dal maestro Oogway nel film 'Kung Fu Panda'?
+* Guerriero Dragone
+- Maestro di Giada
+- Tigre Celeste
+- Monaco Invincibile
+
+[Cinema | Facile] Come si chiama la spietata donna ossessionata dalle pellicce nel classico 'La carica dei 101'?
+* Crudelia De Mon
+- Madame Medusa
+- Matrigna Grimilde
+- Maga Magò
+
+[Cinema | Facile] Quale sogno professionale insegue il topolino Rémy a Parigi nel film Pixar 'Ratatouille'?
+* Diventare un grande chef
+- Suonare in un'orchestra
+- Dipingere quadri famosi
+- Aprire una pasticceria
+
+[Cinema | Facile] Grazie a migliaia di cosa riesce a far volare la propria casa l'anziano Carl nel film Pixar 'Up'?
+* Palloncini colorati
+- Aquiloni giganti
+- Lanterne di carta
+- Eliche di legno
+
+[Cinema | Media] Come si chiama la scimmietta amica e complice del protagonista nel classico Disney 'Aladdin'?
+* Abu
+- Rajah
+- Iago
+- Rafiki
+
+[Cinema | Media] In quali animali vengono trasformati i genitori di Chihiro all'inizio de 'La città incantata'?
+* In due maiali
+- In due rospi
+- In due corvi
+- In due scimmie
+
+[Cinema | Media] Cosa raccolgono inizialmente i mostri spaventando i bambini nel film Pixar 'Monsters & Co.'?
+* Le urla per produrre energia
+- Le lacrime per creare pozioni
+- I sogni per alimentare motori
+- Le ombre per accendere luci
+
+[Cinema | Media] Quale emozione indossa gli occhiali ed è di colore blu nella mente di Riley in 'Inside Out'?
+* Tristezza
+- Paura
+- Disgusto
+- Ansia
+
+[Cinema | Media] A quale tradizionale ricorrenza messicana è ispirato il film d'animazione Pixar del 2017 'Coco'?
+* Il Giorno dei Morti
+- Il Cinco de Mayo
+- La Festa di Guadalupe
+- Il Carnevale di Veracruz
+
+[Cinema | Media] Qual è il nome del granchio musicale incaricato di sorvegliare Ariel nel film 'La Sirenetta'?
+* Sebastian
+- Flounder
+- Scuttle
+- Tritone
+
+[Cinema | Media] Quale celebre studio d'animazione giapponese ha realizzato 'Principessa Mononoke' e 'Ponyo'?
+* Studio Ghibli
+- Studio Trigger
+- Kyoto Animation
+- Toei Animation
+
+[Cinema | Media] Come si chiamano i buffi aiutanti gialli in salopette di jeans del cattivo Gru in 'Cattivissimo me'?
+* Minions
+- Gremlins
+- Lemmings
+- Ewok
+
+[Cinema | Difficile] Quale fu il primo lungometraggio animato della storia Disney, uscito nelle sale nel 1937?
+* Biancaneve e i sette nani
+- Fantasia
+- Dumbo
+- Bambi
+
+[Cinema | Difficile] Qual è l'indirizzo di Sydney scritto sulla maschera da sub nel film 'Alla ricerca di Nemo'?
+* P. Sherman, 42 Wallaby Way
+- J. Cooper, 24 Kangaroo Road
+- M. Dundee, 18 Koala Street
+- R. Tasman, 56 Coral Avenue
+
+[Cinema | Difficile] Quale classico del 1991 fu il primo film d'animazione mai candidato all'Oscar al miglior film?
+* La bella e la bestia
+- Chi ha incastrato Roger Rabbit
+- Il libro della giungla
+- La spada nella roccia
+
+[Cinema | Difficile] Come si chiama lo spirito felino a dodici zampe che fa da veicolo ne 'Il mio vicino Totoro'?
+* Gattobus
+- Tigretreno
+- Miciorazzo
+- Felinmobile
+
+[Cinema | Difficile] Quale film di Hayao Miyazaki ha vinto l'Oscar nel 2024 come miglior film d'animazione?
+* Il ragazzo e l'airone
+- Si alza il vento
+- Porco Rosso
+- Il castello errante di Howl
+
+[Cinema | Facile] Qual è il premio principale assegnato ogni anno alla Mostra del Cinema di Venezia?
+* Leone d'Oro
+- Palma d'Oro
+- Pardo d'Oro
+- Conchiglia d'Oro
+
+[Cinema | Facile] In quale capitale europea si assegna ogni anno il premio cinematografico dell'Orso d'Oro?
+* Berlino
+- Vienna
+- Madrid
+- Praga
+
+[Cinema | Facile] Di che colore sono le scarpette magiche indossate da Dorothy nel film del 1939 'Il mago di Oz'?
+* Rosso rubino
+- Oro brillante
+- Blu zaffiro
+- Verde smeraldo
+
+[Cinema | Facile] Quale attrice statunitense detiene il record assoluto di 21 candidature ai premi Oscar?
+* Meryl Streep
+- Julia Roberts
+- Cate Blanchett
+- Nicole Kidman
+
+[Cinema | Facile] Con quale film del 2015 Leonardo DiCaprio ha finalmente vinto il suo primo premio Oscar?
+* Revenant - Redivivo
+- Django Unchained
+- The Aviator
+- Shutter Island
+
+[Cinema | Media] Quale altro kolossal condivide con 'Ben-Hur' e 'Titanic' il record assoluto di 11 premi Oscar vinti?
+* Il Signore degli Anelli - Il ritorno del re
+- Schindler's List - La lista di Schindler
+- Master & Commander - Sfida ai confini del mare
+- Star Wars - L'Impero colpisce ancora
+
+[Cinema | Media] Quale celebre compositore tedesco ha firmato le musiche de 'Il Re Leone' e 'Interstellar'?
+* Hans Zimmer
+- John Williams
+- Howard Shore
+- Danny Elfman
+
+[Cinema | Media] Che forma ha il gigantesco mostro che marcia su New York nel primo film di 'Ghostbusters'?
+* Un omino di marshmallow
+- Un pupazzo di pan di zenzero
+- Un coniglio di cioccolato
+- Un pagliaccio gonfiabile
+
+[Cinema | Media] Quale diva canta 'Diamonds Are a Girl's Best Friend' in 'Gli uomini preferiscono le bionde'?
+* Marilyn Monroe
+- Grace Kelly
+- Elizabeth Taylor
+- Rita Hayworth
+
+[Cinema | Media] Davanti a quale gioielleria di New York fa colazione Holly Golightly nel celebre film del 1961?
+* Tiffany
+- Cartier
+- Bulgari
+- Van Cleef
+
+[Cinema | Media] Qual è la vera battuta pronunciata da Dart Fener a Luke nel duello de 'L'Impero colpisce ancora'?
+* No, io sono tuo padre
+- Luke, io sono tuo padre
+- Ascolta, io sono tuo padre
+- Sì, Luke, sono tuo padre
+
+[Cinema | Media] Come risponde Rhett Butler a Rossella O'Hara nella celebre battuta finale di 'Via col vento'?
+* Francamente me ne infischio
+- Domani è un altro giorno
+- Non ti dimenticherò mai
+- Addio per sempre, mia cara
+
+[Cinema | Media] Chi detiene il record assoluto di più premi Oscar vinti nella storia, con ben 26 statuette?
+* Walt Disney
+- Steven Spielberg
+- Billy Wilder
+- Francis Ford Coppola
+
+[Cinema | Media] Quale attore ha vinto l'Oscar nel 2020 interpretando Arthur Fleck nel film 'Joker'?
+* Joaquin Phoenix
+- Jared Leto
+- Christian Bale
+- Willem Dafoe
+
+[Cinema | Difficile] Chi è diventata nel 2010 la prima donna a vincere l'Oscar alla miglior regia per 'The Hurt Locker'?
+* Kathryn Bigelow
+- Jane Campion
+- Chloé Zhao
+- Greta Gerwig
+
+[Cinema | Difficile] Quale leggendaria attrice detiene il record di 4 Oscar vinti come miglior protagonista?
+* Katharine Hepburn
+- Frances McDormand
+- Ingrid Bergman
+- Bette Davis
+
+[Cinema | Difficile] Qual è l'unico attore uomo nella storia ad aver vinto 3 Oscar come miglior attore protagonista?
+* Daniel Day-Lewis
+- Jack Nicholson
+- Dustin Hoffman
+- Tom Hanks
+
+[Cinema | Difficile] Quale film del 1975 con Jack Nicholson ha vinto tutti e cinque i premi Oscar principali?
+* Qualcuno volò sul nido del cuculo
+- Chinatown
+- Voglia di tenerezza
+- Qualcosa è cambiato
+
+[Cinema | Difficile] Quale pellicola francese del 2011 è stata l'ultimo film muto a vincere l'Oscar al miglior film?
+* The Artist
+- Hugo Cabret
+- Midnight in Paris
+- Amour
+
+[Cinema | Difficile] Chi ha diretto il celebre thriller soprannaturale del 1999 'Il sesto senso' con Bruce Willis?
+* M. Night Shyamalan
+- Alejandro Amenábar
+- Gore Verbinski
+- James Wan
+
+[Cinema | Difficile] Con quale nome la troupe di Spielberg battezzò lo squalo meccanico sul set de 'Lo squalo'?
+* Bruce
+- Jaws
+- Rex
+- Herman
+
+# ============================================================================
+# SEZIONE: SCIENZA (Astronomia, Biologia, Natura & Terra, Fisica & Chimica, Scienziati)
+# ============================================================================
+
+[Scienza | Facile] Qual è il pianeta del Sistema Solare più vicino al Sole?
+* Mercurio
+- Venere
+- Marte
+- Giove
+
+[Scienza | Facile] Qual è il pianeta più grande dell'intero Sistema Solare?
+* Giove
+- Saturno
+- Nettuno
+- Urano
+
+[Scienza | Facile] Quale pianeta è soprannominato il "Pianeta Rosso" per il colore della sua superficie?
+* Marte
+- Venere
+- Mercurio
+- Saturno
+
+[Scienza | Facile] Come si chiama la galassia a spirale barrata che ospita il nostro Sistema Solare?
+* Via Lattea
+- Andromeda
+- Grande Nube di Magellano
+- Galassia Sombrero
+
+[Scienza | Facile] Chi fu il primo essere umano a posare il piede sulla Luna il 20 luglio 1969?
+* Neil Armstrong
+- Buzz Aldrin
+- Michael Collins
+- Alan Shepard
+
+[Scienza | Facile] Che tipo di grandezza fisica misura l'anno luce in astronomia?
+* Una distanza
+- Un intervallo di tempo
+- La temperatura di una stella
+- La massa di un pianeta
+
+[Scienza | Facile] Quale fenomeno si verifica quando la Luna si interpone esattamente tra il Sole e la Terra?
+* Eclissi solare
+- Eclissi lunare
+- Solstizio d'estate
+- Equinozio d'autunno
+
+[Scienza | Facile] Come si chiamava il primo satellite artificiale della storia, lanciato dall'URSS nel 1957?
+* Sputnik 1
+- Explorer 1
+- Vostok 1
+- Telstar 1
+
+[Scienza | Facile] Quale astronauta italiana è diventata nel 2022 la prima donna europea al comando della ISS?
+* Samantha Cristoforetti
+- Valentina Tereshkova
+- Claudie Haigneré
+- Svetlana Savitskaya
+
+[Scienza | Facile] Chi fu il primo essere umano a volare nello spazio, orbitando attorno alla Terra nel 1961?
+* Jurij Gagarin
+- John Glenn
+- Aleksej Leonov
+- German Titov
+
+[Scienza | Media] Qual è il pianeta più caldo del Sistema Solare a causa del suo estremo effetto serra?
+* Venere
+- Mercurio
+- Marte
+- Giove
+
+[Scienza | Media] Qual è la stella più vicina al Sole, situata a circa 4,2 anni luce da noi?
+* Proxima Centauri
+- Sirio
+- Betelgeuse
+- Vega
+
+[Scienza | Media] Qual è il più grande satellite naturale di Saturno, celebre per i suoi laghi di metano liquido?
+* Titano
+- Encelado
+- Mimas
+- Tritone
+
+[Scienza | Media] Quale celebre cometa periodica torna a essere visibile dalla Terra ogni 75-76 anni circa?
+* Cometa di Halley
+- Cometa Hale-Bopp
+- Cometa Hyakutake
+- Cometa Encke
+
+[Scienza | Media] Quale telescopio spaziale, lanciato a Natale del 2021, osserva il cosmo soprattutto nell'infrarosso?
+* James Webb
+- Kepler
+- Chandra
+- Spitzer
+
+[Scienza | Media] A circa quanti chilometri al secondo viaggia la luce nel vuoto?
+* 300.000 km/s
+- 30.000 km/s
+- 3.000 km/s
+- 3.000.000 km/s
+
+[Scienza | Media] Come si chiama il confine attorno a un buco nero oltre il quale neppure la luce può sfuggire?
+* Orizzonte degli eventi
+- Limite di Roche
+- Sfera di Dyson
+- Punto di Lagrange
+
+[Scienza | Media] Quale pianeta del Sistema Solare ruota "sdraiato" su un fianco, con l'asse inclinato di circa 98 gradi?
+* Urano
+- Nettuno
+- Saturno
+- Marte
+
+[Scienza | Media] Quale sonda della NASA, lanciata nel 1977, è oggi l'oggetto costruito dall'uomo più lontano dalla Terra?
+* Voyager 1
+- New Horizons
+- Cassini
+- Pioneer 11
+
+[Scienza | Media] Come si chiama l'immenso vulcano marziano che è il più grande vulcano conosciuto del Sistema Solare?
+* Olympus Mons
+- Maxwell Montes
+- Mons Huygens
+- Caloris Montes
+
+[Scienza | Media] Quale grande galassia a spirale si fonderà con la nostra galassia tra circa 4,5 miliardi di anni?
+* Galassia di Andromeda
+- Galassia Sombrero
+- Galassia Vortice
+- Galassia Girandola
+
+[Scienza | Media] Quale storico telescopio spaziale di NASA ed ESA fu messo in orbita dallo Space Shuttle nel 1990?
+* Hubble
+- Herschel
+- Euclid
+- Planck
+
+[Scienza | Difficile] Quale luna di Giove è il più grande satellite naturale dell'intero Sistema Solare?
+* Ganimede
+- Europa
+- Callisto
+- Io
+
+[Scienza | Difficile] Quale rover della NASA è atterrato su Marte nel 2021 portando con sé il piccolo elicottero Ingenuity?
+* Perseverance
+- Curiosity
+- Opportunity
+- Sojourner
+
+[Scienza | Difficile] In quale anno Plutone è stato riclassificato dall'Unione Astronomica Internazionale come pianeta nano?
+* 2006
+- 1999
+- 2011
+- 2015
+
+[Scienza | Difficile] Quale processo fisico alimenta il Sole, liberando energia dall'unione di nuclei atomici leggeri?
+* Fusione nucleare
+- Fissione nucleare
+- Decadimento beta
+- Combustione chimica
+
+[Scienza | Difficile] Qual è il nome del buco nero supermassiccio situato al centro della nostra galassia?
+* Sagittarius A*
+- Cygnus X-1
+- Messier 87*
+- Centaurus A
+
+[Scienza | Difficile] Come si chiama la regione a forma di disco oltre l'orbita di Nettuno ricca di corpi celesti ghiacciati?
+* Fascia di Kuiper
+- Cintura di Van Allen
+- Fascia principale
+- Nube di Magellano
+
+[Scienza | Difficile] Quale missione lunare della NASA riportò a Terra l'equipaggio dopo un grave guasto nello spazio nel 1970?
+* Apollo 13
+- Apollo 10
+- Apollo 12
+- Apollo 16
+
+[Scienza | Facile] Qual è l'osso più lungo e voluminoso dell'intero corpo umano?
+* Il femore
+- La tibia
+- L'omero
+- Il perone
+
+[Scienza | Facile] Qual è la ghiandola più grande del corpo umano, responsabile anche della produzione della bile?
+* Il fegato
+- Il pancreas
+- La tiroide
+- La milza
+
+[Scienza | Facile] Quale pigmento verde permette alle piante di assorbire la luce solare per la fotosintesi?
+* Clorofilla
+- Melanina
+- Cheratina
+- Carotene
+
+[Scienza | Facile] In quante cavità principali, tra atri e ventricoli, è suddiviso il cuore umano?
+* Quattro
+- Due
+- Tre
+- Cinque
+
+[Scienza | Facile] Quale vitamina viene prodotta dall'organismo umano grazie all'esposizione della pelle alla luce solare?
+* Vitamina D
+- Vitamina A
+- Vitamina B12
+- Vitamina K
+
+[Scienza | Facile] Quale scienziato scozzese scoprì nel 1928 la penicillina, aprendo l'era degli antibiotici?
+* Alexander Fleming
+- Robert Koch
+- Jonas Salk
+- Albert Sabin
+
+[Scienza | Facile] Quale muscolo a forma di cupola separa il torace dall'addome ed è fondamentale per la respirazione?
+* Il diaframma
+- Il deltoide
+- Il trapezio
+- Il sartorio
+
+[Scienza | Facile] Come si chiamano le cellule del sistema nervoso specializzate nel trasmettere gli impulsi elettrici?
+* Neuroni
+- Condrociti
+- Osteoblasti
+- Adipociti
+
+[Scienza | Facile] Quanti cromosomi sono normalmente presenti nel nucleo di una cellula somatica umana?
+* 46
+- 23
+- 32
+- 48
+
+[Scienza | Facile] Qual è la celebre struttura geometrica della molecola del DNA?
+* Doppia elica
+- Anello chiuso
+- Spirale piana
+- Reticolo esagonale
+
+[Scienza | Media] In quale parte del corpo umano si trova la staffa, l'osso più piccolo del nostro scheletro?
+* Nell'orecchio medio
+- Nella punta del naso
+- Nel mignolo del piede
+- Nella falange del pollice
+
+[Scienza | Media] Quale gruppo sanguigno umano è considerato il donatore universale per le trasfusioni di globuli rossi?
+* 0 negativo
+- AB positivo
+- 0 positivo
+- A negativo
+
+[Scienza | Media] Quali organelli sono detti le "centrali energetiche" della cellula perché producono molecole di ATP?
+* I mitocondri
+- I lisosomi
+- I vacuoli
+- I centrioli
+
+[Scienza | Media] Quale ormone prodotto dal pancreas riduce la concentrazione di glucosio nel sangue?
+* Insulina
+- Glucagone
+- Adrenalina
+- Cortisolo
+
+[Scienza | Media] Quale gas viene rilasciato nell'aria dalle piante come prodotto della fotosintesi clorofilliana?
+* Ossigeno
+- Metano
+- Idrogeno
+- Ozono
+
+[Scienza | Media] La carenza di quale vitamina provocava lo scorbuto nei marinai durante i lunghi viaggi per mare?
+* Vitamina C
+- Vitamina B1
+- Vitamina E
+- Vitamina A
+
+[Scienza | Media] Come si chiama la divisione cellulare che genera due cellule figlie geneticamente identiche alla madre?
+* Mitosi
+- Meiosi
+- Osmosi
+- Endocitosi
+
+[Scienza | Media] Quale medico inglese sviluppò nel 1796 il primo vaccino della storia, efficace contro il vaiolo?
+* Edward Jenner
+- Joseph Lister
+- Ignaz Semmelweis
+- William Harvey
+
+[Scienza | Media] Come si chiamano le robuste strutture di tessuto fibroso che collegano i muscoli alle ossa?
+* Tendini
+- Legamenti
+- Menischi
+- Sinapsi
+
+[Scienza | Media] Quale proteina degli eritrociti lega l'ossigeno e conferisce al sangue il caratteristico colore rosso?
+* Emoglobina
+- Fibrina
+- Collagene
+- Albumina
+
+[Scienza | Media] In quale membrana dell'occhio umano si trovano i coni e i bastoncelli, recettori sensibili alla luce?
+* Nella retina
+- Nella cornea
+- Nell'iride
+- Nella sclera
+
+[Scienza | Media] Quali organelli cellulari hanno il compito di sintetizzare le proteine traducendo l'RNA messaggero?
+* I ribosomi
+- I perossisomi
+- I lisosomi
+- I nucleoli
+
+[Scienza | Difficile] Quale delle quattro basi azotate del DNA è sostituita dall'uracile nella molecola dell'RNA?
+* Timina
+- Adenina
+- Guanina
+- Citosina
+
+[Scienza | Difficile] Come si chiamano le unità funzionali microscopiche dei reni che filtrano il sangue formando l'urina?
+* Nefroni
+- Alveoli
+- Villi
+- Acini
+
+[Scienza | Difficile] Quale religioso e naturalista formulò nell'Ottocento le leggi dell'ereditarietà studiando piante di pisello?
+* Gregor Mendel
+- Jean-Baptiste Lamarck
+- Carl Linneo
+- Georges Cuvier
+
+[Scienza | Difficile] Qual è l'arteria più grande del corpo umano, che trasporta il sangue ossigenato fuori dal cuore?
+* L'aorta
+- La carotide
+- L'arteria femorale
+- La succlavia
+
+[Scienza | Difficile] Quale parte dell'encefalo, posta sotto gli emisferi cerebrali, coordina l'equilibrio e i movimenti?
+* Il cervelletto
+- L'ipotalamo
+- L'amigdala
+- L'ippocampo
+
+[Scienza | Difficile] Quale enzima digestivo presente nella saliva umana avvia la scomposizione chimica dell'amido in bocca?
+* Amilasi
+- Pepsina
+- Tripsina
+- Lattasi
+
+[Scienza | Difficile] Quale chimico e microbiologo francese confutò la generazione spontanea e creò il vaccino antirabbico?
+* Louis Pasteur
+- Claude Bernard
+- Paul Ehrlich
+- Émile Roux
+
+[Scienza | Facile] Qual è l'animale più grande e pesante oggi vivente sul nostro pianeta?
+* Balenottera azzurra
+- Capodoglio
+- Squalo balena
+- Calamaro colossale
+
+[Scienza | Facile] Qual è il mammifero terrestre più veloce nello scatto, capace di superare i 100 km/h?
+* Il ghepardo
+- Il leopardo
+- Il giaguaro
+- Il puma
+
+[Scienza | Facile] Qual è il gas più abbondante nell'atmosfera terrestre, di cui costituisce circa il 78%?
+* Azoto
+- Ossigeno
+- Anidride carbonica
+- Argon
+
+[Scienza | Facile] Quante zampe possiede un insetto adulto, come un'ape, una formica o una coccinella?
+* Sei
+- Otto
+- Quattro
+- Dieci
+
+[Scienza | Facile] Come si chiamano i mammiferi, come canguri e koala, i cui piccoli completano lo sviluppo in una tasca?
+* Marsupiali
+- Monotremi
+- Cetacei
+- Ungulati
+
+[Scienza | Facile] Come si chiama la branca della geofisica che studia i terremoti e la struttura interna della Terra?
+* Sismologia
+- Vulcanologia
+- Speleologia
+- Glaciologia
+
+[Scienza | Facile] Quale tra questi animali marini non è un pesce, bensì un mammifero che respira con i polmoni?
+* Il delfino
+- Lo squalo bianco
+- La manta
+- Il tonno rosso
+
+[Scienza | Facile] Con quale processo le piante rilasciano nell'aria, attraverso le foglie, vapore acqueo assorbito dal suolo?
+* Traspirazione
+- Impollinazione
+- Germinazione
+- Fermentazione
+
+[Scienza | Facile] Come si può stimare l'età di un albero osservando la sezione del suo tronco tagliato?
+* Contando gli anelli concentrici
+- Misurando lo spessore della corteccia
+- Contando i rami principali
+- Pesando le foglie secche
+
+[Scienza | Media] Qual è l'uccello più veloce del mondo, capace di superare i 300 km/h lanciandosi in picchiata?
+* Falco pellegrino
+- Aquila reale
+- Rondone comune
+- Albatro urlatore
+
+[Scienza | Media] In quale strato più basso dell'atmosfera terrestre avvengono quasi tutti i fenomeni meteorologici?
+* Troposfera
+- Stratosfera
+- Mesosfera
+- Termosfera
+
+[Scienza | Media] A quale regno degli esseri viventi appartengono i lieviti, le muffe e i tartufi?
+* Funghi
+- Piante
+- Protisti
+- Batteri
+
+[Scienza | Media] Quale mammifero semiacquatico australiano dal becco piatto depone le uova anziché partorire piccoli vivi?
+* L'ornitorinco
+- Il vombato
+- Il wallaby
+- Il dugongo
+
+[Scienza | Media] Quale parametro fisico di un terremoto veniva misurato dalla scala ideata da Charles Richter nel 1935?
+* La magnitudo
+- Il numero di edifici crollati
+- La profondità nel mantello
+- La durata in secondi
+
+[Scienza | Media] Come sono classificate in geologia le rocce formate dalla solidificazione del magma, come il basalto?
+* Rocce ignee
+- Rocce sedimentarie
+- Rocce metamorfiche
+- Rocce evaporitiche
+
+[Scienza | Media] Qual è l'unico ordine di mammiferi capace di volo attivo e battuto, e non di semplice planata?
+* I pipistrelli
+- Gli scoiattoli volanti
+- I lemuri volanti
+- I petauri dello zucchero
+
+[Scienza | Media] Come si chiamava l'immenso supercontinente che circa 250 milioni di anni fa riuniva quasi tutte le terre emerse?
+* Pangea
+- Panthalassa
+- Tetide
+- Beringia
+
+[Scienza | Media] Qual è l'uccello vivente più alto e pesante del mondo, incapace di volare ma velocissimo nella corsa?
+* Lo struzzo
+- L'emù
+- Il casuario
+- Il pinguino imperatore
+
+[Scienza | Media] Come si chiama il punto sotterraneo all'interno della Terra in cui ha origine la frattura di un terremoto?
+* Ipocentro
+- Epicentro
+- Cratere
+- Calotta
+
+[Scienza | Difficile] Quale scienziato tedesco propose nel 1912 la teoria della deriva dei continenti?
+* Alfred Wegener
+- Charles Lyell
+- James Hutton
+- Alexander von Humboldt
+
+[Scienza | Difficile] Quale organismo nasce dalla simbiosi tra un fungo e un'alga ed è capace di crescere anche sulle rocce nude?
+* Il lichene
+- Il muschio
+- La felce
+- L'equiseto
+
+[Scienza | Difficile] Quale polisaccaride forma sia l'esoscheletro degli insetti e dei crostacei sia la parete cellulare dei funghi?
+* Chitina
+- Cellulosa
+- Lignina
+- Pectina
+
+[Scienza | Difficile] Qual è il minerale naturale più duro in assoluto, posto al grado 10 della scala di Mohs?
+* Il diamante
+- Il corindone
+- Il topazio
+- Il quarzo
+
+[Scienza | Difficile] Come si chiamano i pori microscopici dell'epidermide fogliare che regolano gli scambi gassosi delle piante?
+* Stomi
+- Pistilli
+- Sepali
+- Rizomi
+
+[Scienza | Difficile] Quale discontinuità interna della Terra segna il confine tra la crosta terrestre e il mantello sottostante?
+* Discontinuità di Mohorovičić
+- Discontinuità di Gutenberg
+- Discontinuità di Lehmann
+- Limite di Conrad
+
+[Scienza | Difficile] Come si chiama l'emissione di luce tramite reazioni chimiche tipica delle lucciole e di molti pesci abissali?
+* Bioluminescenza
+- Ecolocalizzazione
+- Fototropismo
+- Mimetismo batesiano
+
+[Scienza | Facile] Qual è la formula chimica della molecola dell'acqua?
+* H2O
+- H2O2
+- HO2
+- OH
+
+[Scienza | Facile] Qual è il simbolo chimico dell'oro nella tavola periodica degli elementi?
+* Au
+- Ag
+- Or
+- Gd
+
+[Scienza | Facile] Con quale nome comune è conosciuto in cucina il composto chimico cloruro di sodio (NaCl)?
+* Sale da cucina
+- Bicarbonato di sodio
+- Zucchero semolato
+- Lievito in polvere
+
+[Scienza | Facile] A quale temperatura congela l'acqua pura a pressione atmosferica normale nella scala Celsius?
+* 0 °C
+- -10 °C
+- 32 °C
+- 100 °C
+
+[Scienza | Facile] Quale forza fondamentale attrae tra loro tutti i corpi dotati di massa e ci tiene ancorati al suolo?
+* Forza di gravità
+- Forza magnetica
+- Forza centrifuga
+- Forza d'attrito
+
+[Scienza | Facile] Quale valore di pH indica una soluzione acquosa perfettamente neutra a 25 °C?
+* 7
+- 0
+- 10
+- 14
+
+[Scienza | Facile] Come si chiamano le particelle subatomiche dotate di carica elettrica negativa presenti in un atomo?
+* Elettroni
+- Protoni
+- Neutroni
+- Neutrini
+
+[Scienza | Facile] Con quale unità del Sistema Internazionale si misura la frequenza di un'onda, pari a un ciclo al secondo?
+* Hertz
+- Decibel
+- Ampere
+- Candela
+
+[Scienza | Facile] Quale elemento chimico ha numero atomico 1 ed è il più leggero e abbondante dell'intero universo?
+* Idrogeno
+- Elio
+- Litio
+- Berillio
+
+[Scienza | Facile] Quale gas, di formula chimica CO2, conferisce l'effervescenza all'acqua frizzante e alle bibite gassate?
+* Anidride carbonica
+- Monossido di carbonio
+- Protossido di azoto
+- Anidride solforosa
+
+[Scienza | Facile] Con quale unità del Sistema Internazionale si misura la potenza elettrica o meccanica?
+* Watt
+- Joule
+- Volt
+- Coulomb
+
+[Scienza | Media] A quale elemento chimico corrisponde il simbolo K nella tavola periodica?
+* Potassio
+- Cripton
+- Cobalto
+- Calcio
+
+[Scienza | Media] Come si chiama il fenomeno scoperto da Michael Faraday per cui un campo magnetico variabile genera corrente?
+* Induzione elettromagnetica
+- Effetto fotoelettrico
+- Elettrolisi chimica
+- Risonanza acustica
+
+[Scienza | Media] Come si chiama il passaggio diretto di una sostanza dallo stato solido a quello aeriforme?
+* Sublimazione
+- Condensazione
+- Liquefazione
+- Solidificazione
+
+[Scienza | Media] Qual è l'unità di misura della forza nel Sistema Internazionale?
+* Newton
+- Joule
+- Chilogrammo
+- Weber
+
+[Scienza | Media] Qual è l'unità di misura della resistenza elettrica nel Sistema Internazionale?
+* Ohm
+- Volt
+- Ampere
+- Farad
+
+[Scienza | Media] A circa quanti metri al secondo si propaga il suono nell'aria secca a 20 °C?
+* 343 m/s
+- 34 m/s
+- 1.500 m/s
+- 3.400 m/s
+
+[Scienza | Media] Quale elemento chimico è alla base delle molecole organiche e forma sia la grafite sia il grafene?
+* Carbonio
+- Silicio
+- Fosforo
+- Zolfo
+
+[Scienza | Media] Quale fenomeno ottico fa deviare un raggio luminoso quando passa obliquamente dall'aria all'acqua?
+* Rifrazione
+- Riflessione
+- Diffrazione
+- Polarizzazione
+
+[Scienza | Media] Qual è l'unità di misura della pressione nel Sistema Internazionale?
+* Pascal
+- Bar
+- Atmosfera
+- Torricelli
+
+[Scienza | Media] Quale effetto spiega il cambio di tono percepito della sirena di un'ambulanza mentre ci sfreccia accanto?
+* Effetto Doppler
+- Effetto Venturi
+- Effetto Joule
+- Effetto Magnus
+
+[Scienza | Media] Quale gruppo occupa l'ultima colonna a destra della tavola periodica ed è chimicamente quasi inerte?
+* Gas nobili
+- Metalli alcalini
+- Alogeni
+- Terre rare
+
+[Scienza | Difficile] A quale metallo ad altissimo punto di fusione corrisponde il simbolo chimico W?
+* Tungsteno
+- Vanadio
+- Bismuto
+- Platino
+
+[Scienza | Difficile] A quanti gradi Celsius corrisponde lo zero assoluto, ovvero 0 Kelvin?
+* -273,15 °C
+- -100,00 °C
+- -373,15 °C
+- -459,67 °C
+
+[Scienza | Difficile] Come si chiamano gli atomi dello stesso elemento con uguale numero atomico ma diversa massa atomica?
+* Isotopi
+- Isomeri
+- Allotropi
+- Polimeri
+
+[Scienza | Difficile] Quale legge fisica afferma che un corpo immerso in un fluido riceve una spinta pari al peso del fluido spostato?
+* Principio di Archimede
+- Principio di Bernoulli
+- Legge di Stevino
+- Legge di Boyle
+
+[Scienza | Difficile] Quale tra queste radiazioni emesse nei decadimenti radioattivi ha il maggiore potere penetrante nella materia?
+* Raggi gamma
+- Particelle alfa
+- Particelle beta
+- Raggi ultravioletti
+
+[Scienza | Difficile] Quale chimico russo pubblicò nel 1869 la prima tavola periodica, prevedendo elementi non ancora scoperti?
+* Dmitrij Mendeleev
+- Antoine Lavoisier
+- Amedeo Avogadro
+- Niels Bohr
+
+[Scienza | Difficile] Quale particella elementare, osservata al CERN nel 2012, spiega l'origine della massa delle particelle?
+* Bosone di Higgs
+- Quark top
+- Positrone
+- Muone
+
+[Scienza | Difficile] Quale principio di Werner Heisenberg vieta di conoscere insieme con precisione assoluta posizione e quantità di moto?
+* Principio di indeterminazione
+- Principio di esclusione
+- Principio di sovrapposizione
+- Principio di equivalenza
+
+[Scienza | Difficile] Qual è l'unità base del Sistema Internazionale con cui si misura la quantità di sostanza chimica?
+* Mole
+- Kelvin
+- Tesla
+- Sievert
+
+[Scienza | Facile] Qual è il valore approssimato ai primi due decimali della costante matematica Pi greco?
+* 3,14
+- 3,41
+- 2,71
+- 1,61
+
+[Scienza | Facile] Qual è l'unico numero primo che è anche un numero pari?
+* 2
+- 0
+- 1
+- 4
+
+[Scienza | Facile] Quanti bit compongono standardmente un singolo byte in informatica?
+* 8
+- 4
+- 10
+- 16
+
+[Scienza | Facile] Quali due sole cifre utilizza il sistema numerico binario impiegato dai computer?
+* 0 e 1
+- 1 e 2
+- 0 e 9
+- -1 e 1
+
+[Scienza | Facile] Quale teorema sui triangoli rettangoli lega il quadrato sull'ipotenusa alla somma dei quadrati sui cateti?
+* Teorema di Pitagora
+- Teorema di Talete
+- Teorema di Euclide
+- Ultimo teorema di Fermat
+
+[Scienza | Facile] Quale naturalista inglese espose la teoria dell'evoluzione per selezione naturale ne L'origine delle specie?
+* Charles Darwin
+- Thomas Huxley
+- Richard Owen
+- Francis Galton
+
+[Scienza | Facile] Quale fisico formulò la teoria della relatività e la celebre equazione E = mc²?
+* Albert Einstein
+- Max Planck
+- Nikola Tesla
+- Stephen Hawking
+
+[Scienza | Facile] Quale componente hardware è considerato il "cervello" del computer che esegue le istruzioni dei programmi?
+* CPU (processore)
+- Scheda audio
+- Hard disk
+- Alimentatore
+
+[Scienza | Facile] Quale scienziato italiano inventò nel 1799 la pila elettrica, primo generatore statico di corrente continua?
+* Alessandro Volta
+- Luigi Galvani
+- Antonio Meucci
+- Evangelista Torricelli
+
+[Scienza | Media] Quale numero segue immediatamente 1, 1, 2, 3, 5, 8, 13 nella celebre successione di Fibonacci?
+* 21
+- 18
+- 20
+- 26
+
+[Scienza | Media] Quale memoria veloce e volatile di un computer perde tutti i dati non appena manca l'alimentazione?
+* RAM
+- ROM
+- SSD
+- Memoria flash
+
+[Scienza | Media] Qual è il significato della sigla HTML, il linguaggio usato per strutturare le pagine web?
+* HyperText Markup Language
+- High Tech Machine Language
+- HyperTransfer Mode Link
+- Home Tool Markup Logic
+
+[Scienza | Media] Quale scienziato italiano perfezionò il cannocchiale nel 1609 e scoprì i quattro maggiori satelliti di Giove?
+* Galileo Galilei
+- Giordano Bruno
+- Giovanni Keplero
+- Niccolò Copernico
+
+[Scienza | Media] Quale scienziata è l'unica persona nella storia ad aver vinto il Premio Nobel sia in Fisica sia in Chimica?
+* Marie Curie
+- Lise Meitner
+- Irène Joliot-Curie
+- Dorothy Hodgkin
+
+[Scienza | Media] Quale inventore italiano vinse il Nobel per la Fisica nel 1909 grazie allo sviluppo della radiotelegrafia?
+* Guglielmo Marconi
+- Antonio Pacinotti
+- Galileo Ferraris
+- Ettore Majorana
+
+[Scienza | Media] Quale scienziata italiana vinse il Nobel per la Medicina nel 1986 per aver scoperto il fattore di crescita nervoso?
+* Rita Levi-Montalcini
+- Margherita Hack
+- Elena Cattaneo
+- Fabiola Gianotti
+
+[Scienza | Media] Quale matematico inglese, padre dell'informatica, contribuì a decifrare il codice Enigma nella Seconda guerra mondiale?
+* Alan Turing
+- John von Neumann
+- Claude Shannon
+- George Boole
+
+[Scienza | Media] Quale protocollo di comunicazione, spesso seguito dalla S di sicurezza, trasferisce le pagine sul World Wide Web?
+* HTTP
+- SMTP
+- IMAP
+- DHCP
+
+[Scienza | Media] Per quale celebre dimostrazione ottica del Seicento Isaac Newton fece attraversare un prisma di vetro da un raggio solare?
+* Scomporre la luce bianca nei colori
+- Concentrare i raggi X su una lastra
+- Misurare la distanza della Luna
+- Fotografare le macchie solari
+
+[Scienza | Difficile] Quale fisico italiano guidò a Chicago nel 1942 l'accensione del primo reattore nucleare artificiale della storia?
+* Enrico Fermi
+- Emilio Segrè
+- Bruno Pontecorvo
+- Edoardo Amaldi
+
+[Scienza | Difficile] Chi è considerata la prima programmatrice della storia per l'algoritmo scritto per la macchina di Charles Babbage?
+* Ada Lovelace
+- Grace Hopper
+- Margaret Hamilton
+- Hedy Lamarr
+
+[Scienza | Difficile] Come si definisce un numero intero positivo uguale alla somma dei suoi divisori propri, come il 6 e il 28?
+* Numero perfetto
+- Numero aureo
+- Numero irrazionale
+- Numero trascendente
+
+[Scienza | Difficile] Quale informatico britannico inventò tra il 1989 e il 1990 il sistema ipertestuale del World Wide Web?
+* Tim Berners-Lee
+- Vint Cerf
+- Linus Torvalds
+- Dennis Ritchie
+
+[Scienza | Difficile] A quanto equivale per definizione matematica il fattoriale di zero (0!) in calcolo combinatorio?
+* 1
+- 0
+- Indeterminato
+- Infinito
+
+[Scienza | Difficile] Quale matematico svizzero del Settecento risolse il celebre problema dei sette ponti di Königsberg?
+* Leonhard Euler
+- Carl Friedrich Gauss
+- Johann Bernoulli
+- Pierre-Simon Laplace
