@@ -124,7 +124,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | 🔦 L'Uomo Nero | joystick (Uomo Nero: + AFFERRA) | Uno contro tutti al buio: i sopravvissuti caricano le batterie e scappano, l'Uomo Nero (invisibile, solo la luce lo svela) li afferra. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🥊 Fight Club | scommessa, cursore, tifo a raffica | Duelli 1 contro 1 di tempismo: il pubblico scommette su chi vince e tappa a raffica per rendergli il duello più facile. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
 | 🐐 Il Capro Espiatorio | griglia di facce (tocca per votare) | 20 secondi di voto pubblico: chi è più votato si prende il peso da una tonnellata in testa. Negli ultimi 5 secondi la nebbia nasconde i voti sulla TV. **BOT DA CREARE / CALIBRARE**. Vedi sotto |
-| 🏀 Canestro Pazzo | lancio col dito | Punta il telefono verso la TV e lancia il pallone: velocità = forza, direzione = mira. Un canestro, poi tre, poi si muovono. Vedi sotto |
+| 🏀 Canestro Pazzo | lancio col dito | Tutti tirano dal basso al centro col pallone del proprio colore: inclinazione dello swipe = direzione, velocità = distanza. Canestri con le ali che volano: prima uno, poi tre, poi quello d'oro. Vedi sotto |
 | 📖 Il Librone | joystick | Siete su un libro gigante: la pagina cade e si salva solo chi sta dove c'è un buco. 2 vite. Vedi sotto |
 | 🖌️ Vernice Fresca | joystick + SPLAT 💥 | Dipingi il pavimento del tuo colore, anche sopra agli altri. Vince chi ne ha di più dopo 45 secondi. Vedi sotto |
 | 🍽️ Cameriere Acrobata | dito in equilibrio | Il dito è la mano che regge un'asta con una pila di piatti che cresce. Conta la pila più alta. Vedi sotto |
@@ -288,17 +288,18 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 
 ### 🏀 Canestro Pazzo (lancio col dito)
 
-- **Tutti tirano insieme per 70 secondi**, tenendo il telefono puntato verso lo schermo: si lancia il pallone in avanti col dito. La **velocità** del dito è la forza, la **direzione** è la mira. Conta solo l'ultimo tratto del gesto (0,09 s): se il dito si ferma prima di staccarsi, il pallone non parte.
-- "Dritto in su" sul telefono vuol dire **centro del campo** per tutti, da qualunque posto: nessuno è avvantaggiato.
+- **Tutti tirano insieme per 70 secondi**, e **tutti dallo stesso punto, in basso al centro dello schermo** (i giocatori stanno a guardare ai due lati). Ognuno ha il pallone del **proprio colore** (sia sul telefono sia sulla TV).
+- Si lancia col dito: l'**inclinazione** dello swipe è la direzione in cui il pallone va sullo schermo, la **velocità** del dito è quanto lontano arriva. Conta solo l'ultimo tratto del gesto (0,09 s): se il dito si ferma prima di staccarsi, il pallone non parte.
+- I canestri hanno le **ali** e volano fin dall'inizio: bisogna mirare dove saranno.
 - Dopo ogni tiro il telefono dice cosa correggere (corto, lungo, a destra, a sinistra) e la barra FORZA mostra quanto era forte.
 
   | Quando | Canestri | Punti |
   |---|---|---|
-  | 0–20 s | uno, fermo | 2 |
-  | 20–43 s | tre, fermi (quelli ai lati sono più lontani) | 2 al centro, 3 ai lati |
-  | 43–70 s | tre che si muovono, sempre un po' più veloci; a turno (ogni 6 s) uno è d'oro | quello d'oro 5 |
+  | 0–20 s | uno al centro | 2 |
+  | 20–43 s | tre | 2 al centro, 3 ai lati |
+  | 43–70 s | tre; a turno (ogni 6 s) uno è d'oro | quello d'oro 5 |
 
-- Dal terzo canestro di fila **+1** 🔥. Negli **ultimi 10 secondi** vale tutto doppio. I palloni già in volo allo scadere contano.
+- Volano sempre un po' più veloci col passare del tempo. Dal terzo canestro di fila **+1** 🔥. Negli **ultimi 10 secondi** vale tutto doppio. I palloni già in volo allo scadere contano.
 - L'inclinazione vera del telefono non si usa: i sensori di movimento funzionano solo in HTTPS (vedi "Cose da sapere").
 
 ### 📖 Il Librone (corri nel buco)
@@ -468,7 +469,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - le regole di Raggi X (`test/fantasmi.test.mjs`): segretezza della vista TV (nessun `tipo` esposto e trappole indistinguibili dai fantasmi), raggio circolare della lente privata, cattura `+1`/`+3`, rimozione anti-doppio colpo, trappola `−2` (mai sotto `0`) con cortocircuito `2,0 s`, ricarica `1,3 s` e fase finale di Mezzanotte;
 - le regole di Bottino Pesante (`test/bottino.test.mjs`): velocità decrescente col peso fino al 55%, deposito solo su botole aperte e rotazione 1/2 casseforti, spallata a segno con caduta di metà bottino (priorità ai più preziosi), blocco raccolta vittima, immunità e inciampo a vuoto, partenze simmetriche per 3/8/16 giocatori e punteggio finale con spareggio;
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
-- le regole di Canestro Pazzo (`test/canestro.test.mjs`): fasi dei canestri, gesto del dito, esito dei tiri, punti; del Librone (`test/librone.test.mjs`): ritmo, buchi raggiungibili, chi si salva; di Vernice Fresca (`test/vernice.test.mjs`): pittura e conteggio; di Cameriere Acrobata (`test/cameriere.test.mjs`): fisica dell'asta, vento, classifica; di Mungi Mungi (`test/mungi.test.mjs`): programma delle mucche, tirate alternate, calci;
+- le regole di Canestro Pazzo (`test/canestro.test.mjs`): fasi dei canestri, gesto del dito, esito dei tiri, punti, volo dei canestri; del Librone (`test/librone.test.mjs`): ritmo, buchi raggiungibili, chi si salva; di Vernice Fresca (`test/vernice.test.mjs`): pittura e conteggio; di Cameriere Acrobata (`test/cameriere.test.mjs`): fisica dell'asta, vento, classifica; di Mungi Mungi (`test/mungi.test.mjs`): programma delle mucche, tirate alternate, calci;
 - il Quiz (`test/quiz.test.mjs`): tutte le domande vere di `domande-quiz.txt` (formato, 4 risposte diverse, nessuna doppia), blocchi scritti male scartati da soli, pescaggio in parti uguali senza ripetizioni, punti e bonus, pari merito, CPU, rotta del server;
 - una partita simulata di ogni minigioco con bot;
 - una simulazione di rete con il server vero, uno schermo e 16 telefoni finti (ingresso, riconnessione, festa piena);

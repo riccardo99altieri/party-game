@@ -1,15 +1,18 @@
-// Canestro Pazzo: 70 secondi di tiri a canestro, tutti insieme. Prima un canestro fermo,
-// poi tre, poi tre che si muovono (con quello d'oro che cambia). Regole in regole.js.
+// Canestro Pazzo: 70 secondi di tiri a canestri volanti, tutti insieme e tutti dallo stesso
+// punto, in basso al centro, ognuno col pallone del proprio colore. Prima un canestro, poi tre, poi
+// compare quello d'oro che cambia. Regole in regole.js.
 
 import { TAU, clamp, lerp, rand, shade } from '../../shared/util.js';
 import {
-  DURATA, FASE_TRE, FASE_MOTO, DOPPIO, RICARICA, VOLO, H_FERRO, ANG_MAX, SERIE_FUOCO,
-  canestri, numFase, distanzaDaForza, forzaPerDistanza, esitoTiro, puntiCanestro,
+  DURATA, FASE_TRE, FASE_ORO, DOPPIO, RICARICA, VOLO, ORIGINE, ANG_MAX, SERIE_FUOCO, SPONDA,
+  canestri, numFase, arrivo, tiroVerso, esitoTiro, puntiCanestro,
 } from './regole.js';
 
-const NOMI_FASE = ['Un canestro', 'Tre canestri!', 'Si muovono!'];
-const PALLA = 0.2; // raggio del pallone (m)
-const GRAV = 9;
+const NOMI_FASE = ['Canestro volante!', 'Tre canestri!', "C'è quello d'oro!"];
+const PALLA = 50; // raggio del pallone alla partenza (px); volando si rimpicciolisce
+const PALLA_LONTANA = 30;
+const ARCO = 200; // quanto si alza il pallone a metà volo
+const GRAV = 1800;
 const GRADI = Math.PI / 180;
 
 export default {
@@ -17,10 +20,10 @@ export default {
   nome: 'Canestro Pazzo',
   emoji: '🏀',
   colore: '#ea580c',
-  descrizione: 'Punta il telefono verso la TV e lancia il pallone col dito!',
+  descrizione: 'Lancia il tuo pallone col dito e centra i canestri volanti!',
   comeSiGioca: [
-    'Tieni il telefono puntato verso lo schermo e lancia il pallone in avanti col dito: più il dito è veloce, più va lontano; la direzione del dito è la mira',
-    'Prima un canestro fermo (2 punti), poi se ne aggiungono due ai lati (3 punti), poi si muovono tutti: mira dove saranno! Quello d\'oro vale 5',
+    'Tutti i palloni partono dal basso, al centro dello schermo: il tuo è del tuo colore. Lancialo col dito: l\'inclinazione dello swipe decide verso dove va, la velocità quanto lontano arriva',
+    'I canestri hanno le ali: mira dove saranno! Prima uno (2 punti), poi altri due ai lati (3 punti). Quello d\'oro vale 5',
     `Dal terzo canestro di fila +1 🔥. Negli ultimi ${DOPPIO} secondi vale tutto doppio!`,
   ],
   controllo: 'lancio',
@@ -39,10 +42,20 @@ function crea(ctx) {
   let ultimoSuono = 0;
   const palloni = [];
 
+  // Chi gioca sta a guardare in basso, metà per parte: il centro resta libero per i lanci.
+  const aSinistra = Math.ceil(n / 2);
+  const LATO = 790; // larghezza di ognuno dei due gruppi
+  function posto(i) {
+    const sin = i < aSinistra;
+    const quanti = sin ? aSinistra : n - aSinistra;
+    const j = sin ? i : i - aSinistra;
+    return (sin ? 40 : W - 40 - LATO) + ((j + 0.5) * LATO) / quanti;
+  }
+
   const gioc = ctx.giocatori.map((p, i) => ({
     id: p.id,
     p,
-    sx: n > 1 ? lerp(110, W - 110, i / (n - 1)) : W / 2,
+    sx: posto(i),
     punti: 0,
     tiri: 0,
     centri: 0,
@@ -55,11 +68,6 @@ function crea(ctx) {
   const pubblico = Array.from({ length: 90 }, (_, i) => ({ x: (i % 45) * 44 + rand(-8, 8), y: 300 + Math.floor(i / 45) * 62 + rand(-6, 6), c: `hsl(${Math.round(rand(0, 360))}, 35%, ${Math.round(rand(24, 38))}%)`, f: rand(0, TAU) }));
 
   const tempo = () => (partito ? ctx.tempo : 0);
-  // Telecamera dietro a chi tira: da metri a pixel (e scala px/m).
-  function proj(x, y, z) {
-    const s = 1000 / (z + 4);
-    return [W / 2 + x * s, 620 - (y - 1.8) * s, s];
-  }
 
   const vista = (q) => ctx.vista(q.id, { fase: finito ? 'fine' : partito ? 'via' : 'pronti', punti: q.punti, serie: q.serie });
   gioc.forEach(vista);
@@ -71,7 +79,7 @@ function crea(ctx) {
     q.tiri++;
     q.gesto = 0.35;
     const tiro = { forza: clamp(forza, 0, 1), ang: clamp(ang, -ANG_MAX, ANG_MAX) };
-    palloni.push({ q, tiro, t0: tt, x0: (q.sx - W / 2) / 250, x: 0, y: 1.1, z: 0.2, stato: 'volo', rot: 0, vita: 0 });
+    palloni.push({ q, tiro, t0: tt, x: ORIGINE.x, y: ORIGINE.y, r: PALLA, stato: 'volo', rot: 0, vita: 0, scia: [] });
     if (t - ultimoSuono > 0.12) {
       ultimoSuono = t;
       sfx.lancio();
@@ -83,8 +91,9 @@ function crea(ctx) {
     const { q } = b;
     const e = esitoTiro(b.tiro, tt);
     b.canestro = e.canestro.id;
-    b.stato = e.segna ? (e.tipo === 'sponda' ? 'sponda' : 'dentro') : 'libero';
+    b.stato = e.segna ? 'dentro' : 'libero';
     b.vita = 0;
+    b.scia.length = 0;
     let piu = 0;
     if (e.segna) {
       q.serie++;
@@ -92,24 +101,24 @@ function crea(ctx) {
       piu = puntiCanestro(e.canestro, q.serie, tt);
       q.punti += piu;
       q.felice = 0.9;
-      b.vy = -2.5;
-      const [x, y] = proj(e.canestro.x, H_FERRO, e.canestro.z);
+      b.attesa = e.tipo === 'sponda' ? 0.16 : 0;
+      b.vy = 120;
+      const { x, y } = e.canestro;
       fx.testo(x + rand(-50, 50), y - 60 - rand(0, 40), `+${piu}`, { colore: q.p.colore, dim: e.canestro.oro ? 70 : 52 });
       fx.particelle(x, y + 30, { n: e.canestro.oro ? 24 : 10, colori: [q.p.colore, e.canestro.oro ? '#ffd23f' : '#ffffff'], vel: 300, vita: 0.6 });
       if (q.serie === SERIE_FUOCO) fx.testo(clamp(q.sx, 190, W - 190), H - H_AV - 150, 'IN FIAMME! 🔥', { colore: '#ff8a3d', dim: 34 });
       sfx.moneta();
     } else {
       q.serie = 0;
-      const T = VOLO;
       if (e.tipo === 'ferro') {
-        b.vx = rand(-2, 2);
-        b.vy = rand(2, 3.4);
-        b.vz = rand(-2.6, -1);
+        // rimbalza via dal ferro
+        b.vx = rand(-260, 260);
+        b.vy = rand(-620, -380);
         sfx.colpo(0.4);
       } else {
-        b.vx = (b.x - b.x0) / T;
-        b.vy = -7;
-        b.vz = b.z / T;
+        // tira dritto e poi cade
+        b.vx = (e.x - ORIGINE.x) * 0.7;
+        b.vy = (e.y - ORIGINE.y + 4 * ARCO) * 0.7;
       }
     }
     ctx.invia(q.id, { esito: e.tipo, piu, punti: q.punti, serie: q.serie });
@@ -120,35 +129,32 @@ function crea(ctx) {
     b.rot += dt * 7;
     if (b.stato === 'volo') {
       const k = clamp((tempo() - b.t0) / VOLO, 0, 1);
-      const d = distanzaDaForza(b.tiro.forza);
-      b.x = lerp(b.x0, Math.sin(b.tiro.ang) * d, k);
-      b.z = lerp(0.2, Math.cos(b.tiro.ang) * d, k);
-      b.y = lerp(1.1, H_FERRO, k) + 4 * 2.6 * k * (1 - k);
+      const meta = arrivo(b.tiro);
+      b.x = lerp(ORIGINE.x, meta.x, k);
+      b.y = lerp(ORIGINE.y, meta.y, k) - 4 * ARCO * k * (1 - k);
+      b.r = lerp(PALLA, PALLA_LONTANA, k);
+      b.scia.push([b.x, b.y]);
+      if (b.scia.length > 10) b.scia.shift();
       if (k >= 1) arriva(b);
       return;
     }
     b.vita += dt;
-    if (b.stato === 'dentro' || b.stato === 'sponda') {
+    if (b.stato === 'dentro') {
       const c = canestri(tempo()).find((o) => o.id === b.canestro);
-      const attesa = b.stato === 'sponda' ? 0.16 : 0;
-      if (b.y > H_FERRO - 1 && c) {
+      // finché è nella retina segue il canestro che vola
+      if (c && b.y < c.y + c.r) {
         const k = Math.min(1, dt * 14);
         b.x += (c.x - b.x) * k;
-        b.z += (c.z - b.z) * k;
+        if (b.vita <= b.attesa) b.y += (c.y - b.y) * k;
       }
-      if (b.vita > attesa) {
-        b.vy -= GRAV * dt;
+      if (b.vita > b.attesa) {
+        b.vy += GRAV * dt;
         b.y += b.vy * dt;
       }
     } else {
-      b.vy -= GRAV * dt;
+      b.vy += GRAV * dt;
       b.x += b.vx * dt;
       b.y += b.vy * dt;
-      b.z = Math.min(9.6, b.z + b.vz * dt);
-    }
-    if (b.y < PALLA) {
-      b.y = PALLA;
-      b.vy = Math.abs(b.vy) * 0.6;
     }
   }
 
@@ -168,11 +174,11 @@ function crea(ctx) {
   // Disegno
 
   function sfondo(g) {
-    const muro = g.createLinearGradient(0, 0, 0, 750);
-    muro.addColorStop(0, '#2b1a55');
-    muro.addColorStop(1, '#6b3fa0');
-    g.fillStyle = muro;
-    g.fillRect(0, 0, W, 750);
+    const cielo = g.createLinearGradient(0, 0, 0, 760);
+    cielo.addColorStop(0, '#1d1145');
+    cielo.addColorStop(1, '#6b3fa0');
+    g.fillStyle = cielo;
+    g.fillRect(0, 0, W, 760);
     // pubblico sugli spalti
     for (const s of pubblico) {
       const y = s.y + Math.sin(t * 5 + s.f) * 5;
@@ -185,52 +191,62 @@ function crea(ctx) {
       g.fill();
     }
     g.fillStyle = '#20123f';
-    g.fillRect(0, 432, W, 30);
+    g.fillRect(0, 752, W, 24);
     // parquet
-    const leg = g.createLinearGradient(0, 748, 0, H);
+    const leg = g.createLinearGradient(0, 776, 0, H);
     leg.addColorStop(0, '#b9752f');
     leg.addColorStop(1, '#e8a556');
     g.fillStyle = leg;
-    g.fillRect(0, 748, W, H - 748);
+    g.fillRect(0, 776, W, H - 776);
     g.strokeStyle = 'rgba(90,45,10,0.25)';
     g.lineWidth = 3;
-    for (let x = -14; x <= 14; x++) {
-      const [x0, y0] = proj(x, 0, 10);
-      const [x1, y1] = proj(x, 0, 0);
+    for (let x = -12; x <= 12; x++) {
       g.beginPath();
-      g.moveTo(x0, y0);
-      g.lineTo(x1, y1);
+      g.moveTo(W / 2 + x * 85, 776);
+      g.lineTo(W / 2 + x * 170, H);
       g.stroke();
     }
-    g.strokeStyle = 'rgba(255,255,255,0.75)';
+    // la pedana da cui partono tutti i palloni
+    g.strokeStyle = 'rgba(255,255,255,0.45)';
     g.lineWidth = 6;
     g.beginPath();
-    for (let i = 0; i <= 30; i++) {
-      const a = (i / 30) * Math.PI;
-      const [x, y] = proj(Math.cos(a) * 3.2, 0, 6.6 - Math.sin(a) * 3.6);
-      if (i) g.lineTo(x, y);
-      else g.moveTo(x, y);
-    }
+    g.arc(ORIGINE.x, ORIGINE.y, PALLA + 12 + Math.sin(t * 4) * 3, 0, TAU);
     g.stroke();
   }
 
-  function tabellone(g, c) {
-    const zb = c.z + c.r + 0.15;
-    // un filo più in fuori, sulla linea di vista: così il ferro resta davanti al tabellone
-    const xb = (c.x * (zb + 4)) / (c.z + 4);
-    const [bx, by, s] = proj(xb, H_FERRO, zb);
-    const [, terra] = proj(xb, 0, zb);
-    // palo e base
-    g.fillStyle = '#334155';
-    g.fillRect(bx - s * 0.09, by, s * 0.18, terra - by);
+  // Un'ala piumata attaccata in (x, y): verso = -1 a sinistra, 1 a destra.
+  function ala(g, x, y, verso, r, battito, oro) {
+    g.save();
+    g.translate(x, y);
+    g.scale(verso, 1);
+    g.rotate(battito);
+    g.fillStyle = oro ? '#fde68a' : '#f8fafc';
+    g.strokeStyle = oro ? '#b45309' : '#64748b';
+    g.lineWidth = 4;
+    g.lineJoin = 'round';
     g.beginPath();
-    g.ellipse(bx, terra, s * 0.6, s * 0.16, 0, 0, TAU);
+    g.moveTo(0, -r * 0.15);
+    g.quadraticCurveTo(r * 0.5, -r * 0.95, r * 1.1, -r * 0.7);
+    g.quadraticCurveTo(r * 1.15, -r * 0.35, r * 0.85, -r * 0.3);
+    g.quadraticCurveTo(r, -r * 0.05, r * 0.6, 0);
+    g.quadraticCurveTo(r * 0.7, r * 0.25, r * 0.3, r * 0.2);
+    g.quadraticCurveTo(r * 0.1, r * 0.35, 0, r * 0.25);
+    g.closePath();
     g.fill();
-    // tabellone
-    const bw = s * 1.9;
-    const bh = s * 1.3;
+    g.stroke();
+    g.restore();
+  }
+
+  // Ali, tabellone e metà dietro del ferro: tutto quello che sta dietro al pallone.
+  function tabellone(g, c) {
+    const { x, y, r } = c;
+    const bw = r * 2.1;
+    const bh = r * SPONDA;
+    const battito = Math.sin(t * 9 + c.fase) * 0.45;
+    ala(g, x - bw / 2 + 4, y - bh * 0.55, -1, r, battito, c.oro);
+    ala(g, x + bw / 2 - 4, y - bh * 0.55, 1, r, battito, c.oro);
     g.beginPath();
-    g.roundRect(bx - bw / 2, by - bh, bw, bh + s * 0.1, 10);
+    g.roundRect(x - bw / 2, y - bh, bw, bh + r * 0.1, 10);
     g.fillStyle = c.oro ? '#ffd23f' : '#f8fafc';
     g.fill();
     g.lineWidth = 7;
@@ -238,61 +254,62 @@ function crea(ctx) {
     g.stroke();
     g.lineWidth = 5;
     g.strokeStyle = c.oro ? '#b45309' : '#ef4444';
-    g.strokeRect(bx - s * 0.36, by - s * 0.62, s * 0.72, s * 0.52);
-    ctx.testo(g, tempo() >= DURATA - DOPPIO ? `${c.punti}×2` : String(c.punti), bx, by - bh + s * 0.32, { dim: s * 0.42, colore: '#fff' });
-    // metà dietro del ferro
+    g.strokeRect(x - r * 0.45, y - r * 0.8, r * 0.9, r * 0.65);
+    ctx.testo(g, tempo() >= DURATA - DOPPIO ? `${c.punti}×2` : String(c.punti), x, y - bh + r * 0.35, { dim: r * 0.5, colore: '#fff' });
     ferro(g, c, true);
   }
 
   function ferro(g, c, dietro) {
-    const [x, y, s] = proj(c.x, H_FERRO, c.z);
-    const rx = c.r * s;
-    const ry = rx * 0.3;
+    const { x, y, r } = c;
+    const ry = r * 0.3;
     if (!dietro) {
       g.strokeStyle = 'rgba(255,255,255,0.85)';
       g.lineWidth = 3;
-      const lung = s * 0.75;
+      const lung = r * 1.05;
       g.beginPath();
       for (let i = 0; i <= 6; i++) {
         const k = (i / 6) * 2 - 1;
-        g.moveTo(x + k * rx, y + ry * Math.sqrt(1 - k * k) * 0.9);
-        g.lineTo(x + k * rx * 0.55, y + lung);
+        g.moveTo(x + k * r, y + ry * Math.sqrt(1 - k * k) * 0.9);
+        g.lineTo(x + k * r * 0.55, y + lung);
       }
       for (let j = 1; j <= 3; j++) {
         const k = 1 - 0.45 * (j / 3);
-        g.moveTo(x - rx * k, y + (lung * j) / 3);
-        g.quadraticCurveTo(x, y + (lung * j) / 3 + 8, x + rx * k, y + (lung * j) / 3);
+        g.moveTo(x - r * k, y + (lung * j) / 3);
+        g.quadraticCurveTo(x, y + (lung * j) / 3 + 8, x + r * k, y + (lung * j) / 3);
       }
       g.stroke();
     }
     g.strokeStyle = '#ea3a0c';
     g.lineWidth = 11;
     g.beginPath();
-    g.ellipse(x, y, rx, ry, 0, dietro ? Math.PI : 0, dietro ? TAU : Math.PI);
+    g.ellipse(x, y, r, ry, 0, dietro ? Math.PI : 0, dietro ? TAU : Math.PI);
     g.stroke();
   }
 
+  // Il pallone è del colore di chi l'ha tirato.
   function pallone(g, b) {
-    const [x, y, s] = proj(b.x, b.y, b.z);
-    const r = PALLA * s;
-    const alfa = b.stato === 'volo' ? 1 : clamp((2 - b.vita) / 0.4, 0, 1);
+    const alfa = b.stato === 'volo' ? 1 : clamp((1.4 - b.vita) / 0.4, 0, 1);
     if (alfa <= 0) return;
+    const r = b.r;
     g.save();
-    g.globalAlpha = alfa;
-    g.translate(x, y);
-    // alone col colore di chi ha tirato
-    g.beginPath();
-    g.arc(0, 0, r + 5, 0, TAU);
+    g.globalAlpha = alfa * 0.35;
     g.fillStyle = b.q.p.colore;
-    g.fill();
+    b.scia.forEach(([x, y], i) => {
+      g.beginPath();
+      g.arc(x, y, r * (0.25 + (0.6 * i) / b.scia.length), 0, TAU);
+      g.fill();
+    });
+    g.globalAlpha = alfa;
+    g.translate(b.x, b.y);
     g.rotate(b.rot);
     g.beginPath();
     g.arc(0, 0, r, 0, TAU);
-    g.fillStyle = '#f97316';
     g.fill();
+    g.strokeStyle = '#fff';
+    g.lineWidth = 4;
+    g.stroke();
     g.strokeStyle = '#1b1030';
     g.lineWidth = Math.max(2, r * 0.09);
-    g.stroke();
     g.beginPath();
     g.moveTo(-r, 0);
     g.lineTo(r, 0);
@@ -306,7 +323,7 @@ function crea(ctx) {
     const y = H - 58;
     const pose = q.gesto > 0 ? 'jump' : q.felice > 0 ? 'cheer' : 'idle';
     ctx.avatar(g, q.p.av, q.sx, y, H_AV, { pose, t, look: [clamp((W / 2 - q.sx) / 600, -1, 1), -0.8] });
-    ctx.etichetta(g, q.p.nome, q.sx, H - 32, q.p.colore, { dim: n > 8 ? 17 : 21, maxW: Math.min(170, (W - 220) / Math.max(1, n - 1) - 24) });
+    ctx.etichetta(g, q.p.nome, q.sx, H - 32, q.p.colore, { dim: n > 8 ? 17 : 21, maxW: Math.min(170, LATO / aSinistra - 8) });
     const yp = y - H_AV - 46;
     ctx.testo(g, `${q.serie >= SERIE_FUOCO ? '🔥' : ''}${q.punti}`, q.sx, yp, { dim: n > 8 ? 36 : 46, colore: q.punti > 0 && q.punti === capo ? '#ffd23f' : '#fff' });
   }
@@ -325,7 +342,7 @@ function crea(ctx) {
     if (m.prossimo == null) {
       m.prossimo = cpu.reazione() + cpu.num(0.2, 0.7);
       m.forma = Math.exp(cpu.errore(0.2)); // la giornata: buona o storta
-      m.biasF = cpu.errore(cpu.per(0.11, 0.08, 0.05));
+      m.biasF = cpu.errore(cpu.per(0.13, 0.095, 0.06));
       m.biasA = cpu.errore(cpu.per(6, 4, 2.5)) * GRADI;
     }
     if (tt < m.prossimo) return;
@@ -339,10 +356,10 @@ function crea(ctx) {
       c = oro && cpu.prob(cpu.per(0.4, 0.6, 0.85)) ? oro : cpu.scegli(visti.slice(1));
     }
     const p = prima.find((o) => o.id === c.id) || c;
-    const anticipo = cpu.per(0.35, 0.7, 0.95);
-    const x = c.x + ((c.x - p.x) / 0.3) * (VOLO + ritardo) * anticipo;
-    const forza = forzaPerDistanza(Math.hypot(x, c.z) + 0.15) + m.biasF + cpu.errore(cpu.per(0.072, 0.056, 0.043) * m.forma);
-    const ang = Math.atan2(x, c.z) + m.biasA + cpu.errore(cpu.per(5, 4, 3.1) * m.forma) * GRADI;
+    const avanti = ((VOLO + ritardo) / 0.3) * cpu.per(0.35, 0.7, 0.95);
+    const meta = tiroVerso(c.x + (c.x - p.x) * avanti, c.y + (c.y - p.y) * avanti);
+    const forza = meta.forza + m.biasF + cpu.errore(cpu.per(0.09, 0.07, 0.054) * m.forma);
+    const ang = meta.ang + m.biasA + cpu.errore(cpu.per(5, 4, 3.1) * m.forma) * GRADI;
     m.biasF *= cpu.per(0.85, 0.7, 0.55);
     m.biasA *= cpu.per(0.85, 0.7, 0.55);
     lancia(q, forza, ang);
@@ -361,19 +378,19 @@ function crea(ctx) {
         q.felice = Math.max(0, q.felice - dt);
       }
       for (const b of palloni) muoviPallone(b, dt);
-      for (let i = palloni.length - 1; i >= 0; i--) if (palloni[i].stato !== 'volo' && palloni[i].vita > 2) palloni.splice(i, 1);
+      for (let i = palloni.length - 1; i >= 0; i--) if (palloni[i].stato !== 'volo' && palloni[i].vita > 1.4) palloni.splice(i, 1);
       capo = Math.max(...gioc.map((q) => q.punti));
       if (!partito || finito) return;
       const tt = tempo();
       const f = numFase(tt);
       if (f !== faseVista) {
         faseVista = f;
-        fx.testo(W / 2, 250, NOMI_FASE[f], { colore: '#ffd23f', dim: 100, vita: 1.8, vy: -30 });
+        fx.testo(W / 2, 640, NOMI_FASE[f], { colore: '#ffd23f', dim: 100, vita: 1.8, vy: -30 });
         sfx.ding();
       }
       if (!doppioDetto && tt >= DURATA - DOPPIO) {
         doppioDetto = true;
-        fx.testo(W / 2, 250, 'PUNTI DOPPI!', { colore: '#ff4d6d', dim: 120, vita: 1.8, vy: -30 });
+        fx.testo(W / 2, 640, 'PUNTI DOPPI!', { colore: '#ff4d6d', dim: 120, vita: 1.8, vy: -30 });
         sfx.via();
       }
       // i palloni già in volo allo scadere contano ancora
@@ -382,21 +399,17 @@ function crea(ctx) {
 
     disegna(g) {
       sfondo(g);
-      const pezzi = [];
-      for (const c of canestri(tempo())) {
-        pezzi.push({ z: c.z + c.r + 0.15, f: () => tabellone(g, c) });
-        pezzi.push({ z: c.z - c.r, f: () => ferro(g, c, false) });
-      }
-      for (const b of palloni) pezzi.push({ z: b.z, f: () => pallone(g, b) });
-      pezzi.sort((a, b) => b.z - a.z);
-      const davanti = pezzi.filter((p) => p.z <= 0.5);
-      for (const p of pezzi) if (p.z > 0.5) p.f();
+      const lista = canestri(tempo());
+      for (const c of lista) tabellone(g, c);
+      // i palloni che entrano passano tra il ferro dietro e la retina davanti
+      for (const b of palloni) if (b.stato === 'dentro') pallone(g, b);
+      for (const c of lista) ferro(g, c, false);
       for (const q of gioc) giocatore(g, q);
-      for (const p of davanti) p.f();
+      for (const b of palloni) if (b.stato !== 'dentro') pallone(g, b);
       ctx.barraTempo(g, DURATA - tempo(), DURATA);
       const tt = tempo();
-      const prossima = tt < FASE_TRE ? FASE_TRE : tt < FASE_MOTO ? FASE_MOTO : 0;
-      if (partito && prossima && prossima - tt < 3) ctx.testo(g, tt < FASE_TRE ? 'Arrivano altri canestri…' : 'Stanno per muoversi…', W / 2, 96, { dim: 36, colore: shade('#ffd23f', 0.3) });
+      const prossima = tt < FASE_TRE ? FASE_TRE : tt < FASE_ORO ? FASE_ORO : 0;
+      if (partito && prossima && prossima - tt < 3) ctx.testo(g, tt < FASE_TRE ? 'Arrivano altri canestri…' : 'Arriva quello d\'oro…', W / 2, 96, { dim: 36, colore: shade('#ffd23f', 0.3) });
       else if (tt >= DURATA - DOPPIO && !finito) ctx.testo(g, '✖️2 PUNTI DOPPI', W / 2, 100, { dim: 44, colore: '#ff4d6d' });
     },
 
