@@ -1118,3 +1118,169 @@ button {
   font-size: 18px;
   opacity: 0.9;
 }
+
+/* ---------------------------------------------------------------- Quiz */
+
+.tel-quiz {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 14px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.tel-quiz.esatto {
+  background: linear-gradient(180deg, #14894a, #0b5a34);
+}
+
+.tel-quiz.sbagliato {
+  background: linear-gradient(180deg, #b3243f, #6d1230);
+}
+
+.tq-barra {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 16px;
+  padding: 8px 16px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.tq-barra b {
+  color: var(--giallo);
+  font-size: 26px;
+}
+
+.tq-info {
+  flex: none;
+  text-align: center;
+  font-size: 17px;
+  opacity: 0.9;
+}
+
+.tq-info b {
+  color: var(--giallo);
+}
+
+.tq-opzioni {
+  flex: 1 0 auto;
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 10px;
+}
+
+.tq-opzioni button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 8px 14px;
+  text-align: left;
+  color: var(--scuro);
+  background: #fff;
+  border: 4px solid var(--scuro);
+  border-radius: 20px;
+}
+
+.tq-opzioni button.on {
+  background: var(--giallo);
+  box-shadow: 0 0 0 4px #fff;
+}
+
+.tq-lettera {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--viola);
+  color: #fff;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.tq-testo {
+  min-width: 0;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.tq-conferma,
+.tq-avanti {
+  flex: none;
+  margin-top: 4px;
+}
+
+.tq-conferma:not(:disabled) {
+  background: linear-gradient(180deg, #7ff0a4, var(--verde));
+}
+
+.tq-esito {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.tq-esito h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.tq-esito p,
+.tq-nota {
+  margin: 0;
+  font-size: 19px;
+  text-align: center;
+}
+
+.tq-esito ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1.5;
+}
+
+.tq-totale {
+  font-size: 52px;
+  font-weight: 700;
+  color: var(--giallo);
+}
+
+.tq-giusta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  color: var(--scuro);
+  border: 4px solid var(--scuro);
+  border-radius: 18px;
+  padding: 10px 16px;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: left;
+}
+
+/* Telefono in orizzontale: due risposte per riga. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .tq-opzioni {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tq-opzioni button {
+    min-height: 52px;
+  }
+}

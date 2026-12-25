@@ -9,6 +9,17 @@ import { caricaHost, CONTROLLI } from '../games/index.js';
 import { creaPartita } from './runner.js';
 import { LIVELLI, LIVELLO_BASE, livelloValido } from '../games/cpu.js';
 import { apriEditor } from '../shared/editor.js';
+import { creaScenaQuiz, nuovoQuiz } from '../quiz/host.js';
+import {
+  analizzaDomandeQuiz,
+  estraiDomandeQuiz,
+  preparaDomanda,
+  segnaUsata,
+  classificaQuiz,
+  domandeSprint,
+  infoCategoria,
+  NUMERI_DOMANDE,
+} from '../quiz/regole.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -31,6 +42,19 @@ let serata = { punti: {}, vittorie: {} };
 let prefs = { n: 10, doppio: true, esclusi: [] };
 try {
   Object.assign(prefs, JSON.parse(localStorage.getItem('pg-torneo') || '{}'));
+} catch {}
+
+// Quiz: lo stato della partita in corso, le preferenze e le domande già uscite.
+let quiz = null;
+let quizInArrivo = false;
+let prefsQuiz = { n: 15, sprint: true, escluse: [] };
+let domandeUsate = [];
+try {
+  Object.assign(prefsQuiz, JSON.parse(localStorage.getItem('pg-quiz') || '{}'));
+} catch {}
+try {
+  const usate = JSON.parse(localStorage.getItem('pg-quiz-usate') || '[]');
+  if (Array.isArray(usate)) domandeUsate = usate;
 } catch {}
 
 // Potenza dei bot che si aggiungono (l'ultima scelta resta ricordata).
@@ -85,9 +109,12 @@ function onMessage(msg) {
       if (msg.saved) {
         torneo = msg.saved.torneo || null;
         serata = msg.saved.serata || serata;
+        // con una scena già aperta il quiz vero è quello che abbiamo noi
+        if (!scena) quiz = msg.saved.quiz || null;
       }
       if (!scena) {
-        if (torneo && torneo.indice < torneo.totale) vaiA(scenaClassifica({ modo: 'torneo', ripresa: true }));
+        if (quiz) vaiA(quiz.fase === 'podio' ? podioQuiz() : scenaQuiz());
+        else if (torneo && torneo.indice < torneo.totale) vaiA(scenaClassifica({ modo: 'torneo', ripresa: true }));
         else vaiA(scenaLobby());
       } else if (scena.refresh) scena.refresh();
       break;
@@ -148,7 +175,7 @@ function vista(to, v) {
 }
 
 function salva() {
-  net.send({ t: 'save', s: { torneo, serata } });
+  net.send({ t: 'save', s: { torneo, serata, quiz } });
 }
 
 function avviso(testoAvviso) {
@@ -315,6 +342,7 @@ function scenaLobby() {
           <div class="lobby-bottoni">
             <button class="btn btn-grande" data-a="torneo">🏆 Torneo</button>
             <button class="btn btn-grande btn-2" data-a="libera">🎯 Scelta libera</button>
+            <button class="btn btn-grande btn-quiz" data-a="quiz">🧠 Quiz</button>
           </div>
           <div class="lobby-info">
             <span class="conta"></span>
@@ -346,6 +374,7 @@ function scenaLobby() {
       const a = b.dataset.a;
       if (a === 'torneo') apriTorneo();
       else if (a === 'libera') vaiLibera();
+      else if (a === 'quiz') apriQuiz();
       else if (a === 'bot') aggiungiBot();
       else if (a === 'personaggi') apriPersonaggi();
       else if (a === 'schermo') schermoIntero();
@@ -455,6 +484,67 @@ function scenaLobby() {
     vista('*', { screen: 'attesa', emoji: '🏆', titolo: 'Si prepara il torneo', testo: 'Lo schermo sta scegliendo le regole…' });
   }
 
+  // Le categorie si leggono dal file ogni volta: possono essercene di nuove.
+  async function apriQuiz() {
+    if (gestione || modale || quizInArrivo) return;
+    if (attivi().length < MIN_GIOCATORI) return avviso(`Servono almeno ${MIN_GIOCATORI} giocatori (anche bot)`);
+    quizInArrivo = true;
+    const banca = await caricaDomande();
+    quizInArrivo = false;
+    if (!banca || scena !== questa || gestione || modale) return;
+    const inclusa = (c) => !prefsQuiz.escluse.includes(c);
+    const testoSprint = (n) => `⭐ Le ultime ${domandeSprint(n)} domande valgono punti base doppi`;
+    modale = document.createElement('div');
+    modale.className = 'modale schermo-entra';
+    modale.innerHTML = `
+      <div class="modale-card quiz-card">
+        <h1>🧠 Nuovo Quiz</h1>
+        <div class="mod-sez">Quante domande?</div>
+        <div class="mod-numeri">${NUMERI_DOMANDE.map((n) => `<button class="num ${n === prefsQuiz.n ? 'on' : ''}" data-n="${n}">${n}</button>`).join('')}</div>
+        <label class="mod-toggle"><input type="checkbox" class="sprint" ${prefsQuiz.sprint ? 'checked' : ''}> <span>${testoSprint(prefsQuiz.n)}</span></label>
+        <div class="mod-sez">Categorie in gioco</div>
+        <div class="mod-categorie">${banca.categorie
+          .map(
+            (c) =>
+              `<label class="mod-gioco ${inclusa(c.nome) ? 'on' : ''}"><input type="checkbox" data-c="${esc(c.nome)}" ${inclusa(c.nome) ? 'checked' : ''}>${infoCategoria(c.nome).emoji} ${esc(c.nome)} <small>${c.n} ${c.n === 1 ? 'domanda' : 'domande'}</small></label>`,
+          )
+          .join('')}</div>
+        ${banca.errori.length ? `<div class="mod-avviso">⚠️ In domande-quiz.txt ci sono domande scritte male, saltate: righe ${banca.errori.slice(0, 8).map((e) => e.riga).join(', ')}${banca.errori.length > 8 ? '…' : ''}</div>` : ''}
+        <div class="mod-foot">
+          <button class="btn btn-3" data-m="annulla">Annulla</button>
+          <button class="btn btn-grande" data-m="via">Inizia! ▶</button>
+        </div>
+      </div>`;
+    let n = prefsQuiz.n;
+    modale.onclick = (e) => {
+      const num = e.target.closest('[data-n]');
+      if (num) {
+        n = Number(num.dataset.n);
+        for (const b of modale.querySelectorAll('[data-n]')) b.classList.toggle('on', b === num);
+        modale.querySelector('.mod-toggle span').textContent = testoSprint(n);
+        sfx.click();
+      }
+      const cb = e.target.closest('.mod-gioco input');
+      if (cb) cb.parentElement.classList.toggle('on', cb.checked);
+      const m = e.target.closest('[data-m]')?.dataset.m;
+      if (!m) return;
+      sfx.click();
+      if (m === 'annulla') chiudiModale();
+      else modale.conferma();
+    };
+    modale.conferma = () => {
+      const caselle = [...modale.querySelectorAll('.mod-gioco input')];
+      if (!caselle.some((c) => c.checked)) return avviso('Scegli almeno una categoria');
+      prefsQuiz = { n, sprint: modale.querySelector('.sprint').checked, escluse: caselle.filter((c) => !c.checked).map((c) => c.dataset.c) };
+      try {
+        localStorage.setItem('pg-quiz', JSON.stringify(prefsQuiz));
+      } catch {}
+      iniziaQuiz(n);
+    };
+    ui.appendChild(modale);
+    vista('*', { screen: 'attesa', emoji: '🧠', titolo: 'Si prepara il Quiz', testo: 'Lo schermo sta scegliendo categorie e domande…' });
+  }
+
   function chiudiModale() {
     if (modale) modale.remove();
     modale = null;
@@ -480,7 +570,7 @@ function scenaLobby() {
     net.send({ t: 'addbot', name: nome, avatar: casuale(null), level: livelloNuoviBot });
   }
 
-  return {
+  const questa = {
     entra() {
       musica(true);
       render();
@@ -516,6 +606,8 @@ function scenaLobby() {
         iniziaTorneo(n, prefs.doppio, GIOCHI.map((x) => x.id).filter((id) => !prefs.esclusi.includes(id)));
       } else if (d.azione === 'libera') {
         if (attivi().length >= MIN_GIOCATORI) vaiLibera();
+      } else if (d.azione === 'quiz') {
+        iniziaQuiz(NUMERI_DOMANDE.includes(d.n) ? d.n : prefsQuiz.n);
       }
     },
     tasto(e) {
@@ -525,13 +617,14 @@ function scenaLobby() {
         return true;
       }
       if (e.key === 'Enter') {
-        if (modale) confermaTorneo();
+        if (modale) (modale.conferma || confermaTorneo)();
         else apriTorneo();
         return true;
       }
       return false;
     },
   };
+  return questa;
 }
 
 // ---------------------------------------------------------------------------
@@ -889,7 +982,7 @@ function scenaClassifica({ modo, delta = null, ripresa = false }) {
 
   function avanti() {
     if (modo === 'serata') return vaiA(scenaCatalogo());
-    if (finale) return vaiA(scenaPodio());
+    if (finale) return vaiA(podioTorneo());
     vaiA(scenaRoulette());
   }
 
@@ -1030,28 +1123,43 @@ function scenaClassifica({ modo, delta = null, ripresa = false }) {
 // ---------------------------------------------------------------------------
 // Podio
 
-function scenaPodio() {
+function podioTorneo() {
+  const storico = { ...torneo };
   const punti = {};
-  for (const p of lista()) punti[p.id] = torneo.punti[p.id] || 0;
-  const ordine = lista()
-    .map((p) => p.id)
-    .sort((a, b) => punti[b] - punti[a] || (torneo.vittorie[b] || 0) - (torneo.vittorie[a] || 0));
-  const pos = {};
+  for (const p of lista()) punti[p.id] = storico.punti[p.id] || 0;
+  const vittorie = (id) => storico.vittorie[id] || 0;
+  const ordine = Object.keys(punti).sort((a, b) => punti[b] - punti[a] || vittorie(b) - vittorie(a));
+  const posizioni = {};
   ordine.forEach((id, i) => {
-    pos[id] = i > 0 && punti[id] === punti[ordine[i - 1]] && (torneo.vittorie[id] || 0) === (torneo.vittorie[ordine[i - 1]] || 0) ? pos[ordine[i - 1]] : i + 1;
+    const sopra = ordine[i - 1];
+    posizioni[id] = i > 0 && punti[id] === punti[sopra] && vittorie(id) === vittorie(sopra) ? posizioni[sopra] : i + 1;
   });
+  const max = Math.max(0, ...ordine.map(vittorie));
+  const re = ordine.filter((id) => max > 0 && vittorie(id) === max).map((id) => giocatori.get(id).nome);
+  return scenaPodio({
+    punti,
+    posizioni,
+    premi: re.length && re.length <= 3 ? [`🎯 Più minigiochi vinti: ${re.join(', ')} (${max})`] : [],
+    testoAncora: '🔁 Un altro torneo',
+    onFine(azione) {
+      torneo = null;
+      salva();
+      if (azione === 'ancora') iniziaTorneo(storico.totale, storico.doppio, GIOCHI.map((d) => d.id).filter((id) => !prefs.esclusi.includes(id)));
+      else vaiA(scenaLobby());
+    },
+  });
+}
+
+// Podio finale di torneo e Quiz. punti e posizioni: { id: numero }; premi: righe di testo;
+// onFine riceve 'ancora' o 'lobby'.
+function scenaPodio({ punti, posizioni: pos, premi, testoAncora, extraVista = {}, onFine: fine }) {
+  const ordine = Object.keys(pos)
+    .filter((id) => giocatori.has(id))
+    .sort((a, b) => pos[a] - pos[b]);
   const gradini = [1, 2, 3].map((n) => ordine.filter((id) => pos[id] === n));
   let t = 0;
   let prossimiCoriandoli = 0;
   const vincitori = gradini[0].map((id) => giocatori.get(id)?.nome).filter(Boolean);
-  const storico = { ...torneo };
-
-  function fine(azione) {
-    torneo = null;
-    salva();
-    if (azione === 'ancora') iniziaTorneo(storico.totale, storico.doppio, GIOCHI.map((d) => d.id).filter((id) => !prefs.esclusi.includes(id)));
-    else vaiA(scenaLobby());
-  }
 
   return {
     entra() {
@@ -1061,15 +1169,13 @@ function scenaPodio() {
         sfx.fanfara();
         fx.coriandoli(260);
       }, 1700);
-      const piuVittorie = Math.max(0, ...ordine.map((id) => storico.vittorie[id] || 0));
-      const re = ordine.filter((id) => piuVittorie > 0 && (storico.vittorie[id] || 0) === piuVittorie).map((id) => giocatori.get(id).nome);
       ui.innerHTML = `
         <div class="podio schermo-entra">
           <div class="podio-titolo">🏆 ${vincitori.length > 1 ? 'Campioni' : 'Campione'}: ${esc(vincitori.join(' e '))}!</div>
-          ${re.length && re.length <= 3 ? `<div class="podio-premio">🎯 Più minigiochi vinti: ${esc(re.join(', '))} (${piuVittorie})</div>` : ''}
+          ${premi.map((x) => `<div class="podio-premio">${esc(x)}</div>`).join('')}
           <div class="podio-foot">
             <button class="btn btn-3" data-a="lobby">🏠 Lobby</button>
-            <button class="btn" data-a="ancora">🔁 Un altro torneo</button>
+            <button class="btn" data-a="ancora">${testoAncora}</button>
           </div>
         </div>`;
       ui.querySelector('.podio').onclick = (e) => {
@@ -1079,7 +1185,7 @@ function scenaPodio() {
       const capo = capoId();
       for (const p of lista()) {
         if (p.bot) continue;
-        vista(p.id, { screen: 'podio', pos: pos[p.id], tot: ordine.length, punti: punti[p.id], capo, vincitori });
+        vista(p.id, { screen: 'podio', pos: pos[p.id] || ordine.length, tot: ordine.length, punti: punti[p.id] || 0, capo, vincitori, ...extraVista });
       }
     },
     aggiorna(dt) {
@@ -1156,6 +1262,86 @@ function scenaPodio() {
       return false;
     },
   };
+}
+
+// ---------------------------------------------------------------------------
+// Quiz (la scena è in public/quiz/host.js)
+
+// Rilegge domande-quiz.txt: le domande aggiunte a mano entrano subito in gioco.
+async function caricaDomande() {
+  try {
+    const r = await fetch('/api/quiz-domande', { cache: 'no-store' });
+    if (!r.ok) throw new Error(await r.text());
+    const banca = analizzaDomandeQuiz(await r.text());
+    if (!banca.domande.length) throw new Error('nessuna domanda valida');
+    return banca;
+  } catch (err) {
+    console.error(err);
+    avviso('Non riesco a leggere le domande (domande-quiz.txt)');
+    return null;
+  }
+}
+
+async function iniziaQuiz(n) {
+  if (quizInArrivo) return;
+  if (attivi().length < MIN_GIOCATORI) return avviso(`Servono almeno ${MIN_GIOCATORI} giocatori (anche bot)`);
+  const partenza = scena;
+  quizInArrivo = true;
+  const banca = await caricaDomande();
+  quizInArrivo = false;
+  if (!banca || scena !== partenza) return; // nel frattempo si è andati altrove
+  let categorie = banca.categorie.map((c) => c.nome).filter((c) => !prefsQuiz.escluse.includes(c));
+  if (!categorie.length) categorie = banca.categorie.map((c) => c.nome); // le categorie scelte non ci sono più nel file
+  const { scelte, usate } = estraiDomandeQuiz(banca.domande, { n, categorie, usate: domandeUsate });
+  domandeUsate = usate;
+  if (scelte.length < n) avviso(`In queste categorie ci sono solo ${scelte.length} domande`);
+  quiz = nuovoQuiz({ domande: scelte.map((d) => preparaDomanda(d)), sprint: prefsQuiz.sprint, giocatori: attivi() });
+  vaiA(scenaQuiz());
+}
+
+function scenaQuiz() {
+  return creaScenaQuiz(app, {
+    quiz,
+    onSalva: salva,
+    onMostrata(id) {
+      domandeUsate = segnaUsata(domandeUsate, id);
+      try {
+        localStorage.setItem('pg-quiz-usate', JSON.stringify(domandeUsate));
+      } catch {}
+    },
+    onPodio: () => vaiA(podioQuiz()),
+    onLobby: chiudiQuiz,
+  });
+}
+
+function chiudiQuiz() {
+  quiz = null;
+  salva();
+  vaiA(scenaLobby());
+}
+
+function podioQuiz() {
+  const q = quiz;
+  const punti = {};
+  for (const [id, g] of Object.entries(q.stato)) punti[id] = g.punti;
+  // Chi ha il massimo in una voce (se non sono in troppi a pari merito).
+  const premio = (campo, minimo, etichettaPremio) => {
+    const presenti = Object.keys(q.stato).filter((id) => giocatori.has(id));
+    const max = Math.max(0, ...presenti.map((id) => q.stato[id][campo]));
+    const chi = presenti.filter((id) => q.stato[id][campo] === max);
+    return max >= minimo && chi.length <= 3 ? `${etichettaPremio}: ${chi.map((id) => giocatori.get(id).nome).join(', ')} (${max})` : null;
+  };
+  return scenaPodio({
+    punti,
+    posizioni: Object.fromEntries(classificaQuiz(q.stato).map((r) => [r.id, r.posizione])),
+    premi: [premio('esatte', 1, '🎯 Più risposte esatte'), premio('serieMax', 3, '🔥 Serie più lunga')].filter(Boolean),
+    testoAncora: '🔁 Un altro Quiz',
+    extraVista: { quiz: true },
+    onFine(azione) {
+      if (azione === 'ancora') iniziaQuiz(NUMERI_DOMANDE.find((n) => n >= q.domande.length) || prefsQuiz.n);
+      else chiudiQuiz();
+    },
+  });
 }
 
 // ---------------------------------------------------------------------------

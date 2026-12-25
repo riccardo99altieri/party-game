@@ -1526,3 +1526,480 @@ body.audio-ok .audio-hint {
   font-weight: 700;
   background: rgba(10, 4, 30, 0.9);
 }
+
+/* ---------------------------------------------------------------- Quiz */
+
+/* Tre pulsanti grandi: devono stare su una riga sola. */
+.lobby-bottoni .btn {
+  font-size: 46px;
+  padding: 18px 36px;
+  white-space: nowrap;
+}
+
+.btn-quiz {
+  background: linear-gradient(180deg, #7fdcff, var(--azzurro));
+}
+
+.quiz-card {
+  width: 1200px;
+  max-height: 1040px;
+  display: flex;
+  flex-direction: column;
+}
+
+.mod-categorie {
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 8px 20px;
+}
+
+.mod-categorie small {
+  margin-left: auto;
+  font-size: 20px;
+  opacity: 0.7;
+}
+
+.mod-avviso {
+  margin-top: 16px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #b45309;
+}
+
+.podio-premio + .podio-premio {
+  top: 200px;
+}
+
+.quiz {
+  position: absolute;
+  inset: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 540px;
+  gap: 40px;
+}
+
+.qz-sx {
+  min-width: 0;
+}
+
+.qz-dentro {
+  height: 1000px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.qz-testa {
+  flex: none;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 30px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.qz-numero b {
+  font-size: 44px;
+  color: var(--giallo);
+}
+
+.qz-cat,
+.qz-doppi {
+  color: var(--scuro);
+  font-weight: 700;
+  border: 4px solid var(--scuro);
+  border-radius: 999px;
+  padding: 6px 22px;
+}
+
+.qz-cat {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--c);
+}
+
+.qz-doppi {
+  background: var(--giallo);
+  animation: qz-pulsa 0.9s ease-in-out infinite;
+}
+
+@keyframes qz-pulsa {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.qz-secondi {
+  margin-left: auto;
+  min-width: 110px;
+  text-align: right;
+  font-size: 80px;
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--verde);
+}
+
+.qz-barra {
+  flex: none;
+  height: 22px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.qz-barra div {
+  height: 100%;
+  border-radius: 11px;
+  background: var(--verde);
+  transform-origin: left;
+}
+
+.poco .qz-barra div {
+  background: var(--giallo);
+}
+
+.poco .qz-secondi {
+  color: var(--giallo);
+}
+
+.pochissimo .qz-barra div {
+  background: #ff4d6d;
+}
+
+.pochissimo .qz-secondi {
+  color: #ff4d6d;
+}
+
+.pochissimo:not(.svelata) .qz-secondi {
+  animation: qz-pulsa 0.5s ease-in-out infinite;
+}
+
+.svelata .qz-barra,
+.svelata .qz-secondi {
+  opacity: 0.35;
+}
+
+.qz-domanda {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 50px 34px;
+  background: #fff;
+  color: var(--scuro);
+  border: 6px solid var(--scuro);
+  border-radius: 40px;
+  box-shadow: 0 12px 0 rgba(0, 0, 0, 0.3);
+}
+
+.qz-domanda p {
+  margin: 0;
+  width: 100%;
+  max-height: 100%;
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.qz-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -34px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.qz-banner span {
+  background: var(--giallo);
+  border: 4px solid var(--scuro);
+  border-radius: 999px;
+  padding: 6px 26px;
+  font-size: 30px;
+  font-weight: 700;
+  white-space: nowrap;
+  animation: entra 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.qz-banner .genio {
+  background: var(--rosa);
+  color: #fff;
+}
+
+.qz-opzioni {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 200px;
+  gap: 24px;
+  margin-top: 14px;
+}
+
+.qz-opz {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 24px;
+  background: var(--pannello);
+  border: 5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 32px;
+  transition: opacity 0.4s, background 0.4s, transform 0.4s;
+}
+
+.qz-lettera {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  background: var(--giallo);
+  color: var(--scuro);
+  font-size: 56px;
+  font-weight: 700;
+}
+
+.qz-testo {
+  flex: 1;
+  min-width: 0;
+  max-height: 104px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.svelata .qz-opz {
+  padding-bottom: 66px;
+}
+
+.qz-opz.sbagliata {
+  opacity: 0.6;
+  background: rgba(10, 4, 24, 0.9);
+}
+
+.qz-opz.giusta {
+  background: linear-gradient(180deg, #1fa95b, #117a3f);
+  border-color: var(--giallo);
+  box-shadow: 0 0 50px rgba(76, 217, 123, 0.7);
+  transform: scale(1.02);
+}
+
+.qz-opz.giusta::after {
+  content: '✔';
+  font-size: 80px;
+  line-height: 1;
+  color: var(--giallo);
+}
+
+.qz-teste {
+  position: absolute;
+  left: 24px;
+  bottom: 8px;
+  display: flex;
+}
+
+.qz-testina {
+  width: var(--passo);
+}
+
+.qz-testina canvas {
+  display: block;
+  border-radius: 50%;
+  background: var(--c);
+  border: 3px solid var(--scuro);
+  animation: entra 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.qz-piede {
+  flex: none;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.qz-presenze {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+}
+
+.qz-gettone {
+  position: relative;
+  opacity: 0.55;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.qz-gettone canvas {
+  display: block;
+  border-radius: 50%;
+  background: var(--c);
+  border: 3px solid var(--scuro);
+}
+
+.qz-gettone.ok {
+  opacity: 1;
+  transform: translateY(-6px);
+}
+
+.qz-gettone.ok::after {
+  content: '✔';
+  position: absolute;
+  right: -4px;
+  bottom: -8px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--verde);
+  border: 3px solid var(--scuro);
+  color: var(--scuro);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.qz-gettone.off {
+  opacity: 0.2;
+}
+
+.qz-note {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  max-height: 100px;
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.qz-piede .btn {
+  flex: none;
+}
+
+.qz-chiudi {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.qz-classifica {
+  height: 1000px;
+  background: var(--pannello);
+  border-radius: 36px;
+  padding: 18px 20px;
+}
+
+.qz-classifica h2 {
+  margin: 0 0 12px;
+  height: 46px;
+  font-size: 36px;
+  line-height: 46px;
+  text-align: center;
+}
+
+.qz-righe {
+  position: relative;
+}
+
+.qz-riga {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 0 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-left: 10px solid var(--c);
+  border-radius: 14px;
+  font-weight: 700;
+  transition: transform 0.9s cubic-bezier(0.5, 0, 0.2, 1.2), background 0.4s;
+}
+
+.qz-riga canvas {
+  flex: none;
+}
+
+.qz-riga.su {
+  background: rgba(76, 217, 123, 0.3);
+}
+
+.qz-riga.giu {
+  background: rgba(255, 77, 109, 0.2);
+}
+
+.qz-pos {
+  flex: none;
+  width: 48px;
+  font-size: 26px;
+  text-align: center;
+}
+
+.qz-nome {
+  flex: 1;
+  min-width: 0;
+  font-size: 26px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qz-serie {
+  flex: none;
+  font-size: 22px;
+}
+
+.qz-delta {
+  flex: none;
+  font-size: 24px;
+  color: var(--verde);
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.4s, transform 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.qz-delta.vis {
+  opacity: 1;
+  transform: none;
+}
+
+.qz-delta.zero {
+  color: #fff;
+  opacity: 0.4;
+}
+
+.qz-punti {
+  flex: none;
+  min-width: 70px;
+  text-align: right;
+  font-size: 32px;
+  color: var(--giallo);
+}
+
+/* In pausa la domanda si copre: niente tempo extra per pensarci. */
+.qz-pausa {
+  background: rgba(10, 4, 30, 0.97);
+}

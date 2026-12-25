@@ -24,14 +24,48 @@ Il terminale mostra due indirizzi: quello per lo schermo (`http://localhost:3100
 3. Il primo che entra è il **capo 👑**: dal telefono sceglie come giocare. Si può comandare anche dal computer con il mouse.
 4. Prima di ogni minigioco lo schermo spiega le regole e ognuno preme **PRONTO!** sul telefono.
 
-### Due modalità
+### Tre modalità
 
 - **🏆 Torneo** (la principale): si sceglie quanti minigiochi (5, 10, 15 o 20). Vengono pescati a caso, senza ripetizioni finché non finiscono. Dopo ogni minigioco si vede la classifica generale, alla fine c'è il podio. Si possono escludere dei minigiochi e far valere doppio l'ultimo.
 - **🎯 Scelta libera**: si sceglie il minigioco da un catalogo. I punti vanno nella "classifica della serata".
+- **🧠 Quiz**: domande a risposta multipla, con classifica sempre in vista. Vedi sotto.
 
 ### Punti
 
 In ogni minigioco prendi **1 punto per ogni avversario che batti**, più **2 punti bonus se vinci**. I pari merito prendono gli stessi punti. Esempio con 6 giocatori: 1° = 7 punti, 2° = 4, 3° = 3, 4° = 2, 5° = 1, 6° = 0.
+
+### 🧠 Quiz
+
+Da 3 a 16 giocatori, bot compresi. Dalla lobby si preme **🧠 Quiz** e si scelgono il numero di domande (10, 15, 20 o 30), le categorie e lo **Sprint Finale ⭐** (punti base doppi nelle ultime 3 domande, 2 se il quiz è da 10). Il capo 👑 può avviarlo anche dal telefono, con le ultime scelte fatte sullo schermo.
+
+- **Domanda**: compare sullo schermo grande con quattro risposte e 30 secondi di tempo. Sul telefono tocchi A, B, C o D (puoi cambiare idea) e poi **CONFERMA ✔**. Quando hanno confermato tutti si passa subito alla soluzione. Se il tempo scade e avevi solo toccato una risposta, vale quella, ma senza bonus rapidità.
+- **Soluzione**: lo schermo mostra la risposta giusta, chi ha scelto cosa e i sorpassi in classifica. Si va avanti **solo a mano**: pulsante **Avanti ▶**, Invio o Spazio sul computer, oppure il capo 👑 dal telefono.
+- Sul telefono si vedono solo i propri punti; la classifica è sullo schermo grande.
+- **Esc** mette in pausa (e copre la domanda). Se si ricarica lo schermo il quiz riprende da dov'era; chi entra a quiz iniziato parte da 0 punti.
+
+| Punti | Quanto | Quando |
+|---|---|---|
+| Base | +100 (+200 nello Sprint Finale) | Risposta esatta |
+| ⚡ Rapidità | da 0 a +30 | Più secondi restano quando confermi, più vale |
+| 🥇 Fulmine | +15 | Il primo a confermare la risposta esatta |
+| 🔥 Serie | +10 / +20 / +30 | 3, 4, 5 o più risposte esatte di fila |
+| 🧠 Genio Solitario | +25 | Sei l'unico ad averla indovinata |
+
+**Aggiungere domande**: stanno tutte in `domande-quiz.txt`, che si apre anche col Blocco Note. In fondo al file, lascia una riga vuota e scrivi:
+
+```text
+[Cinema | Facile] Chi ha diretto il film "Titanic" del 1997?
+* James Cameron
+- Steven Spielberg
+- Christopher Nolan
+- Ridley Scott
+```
+
+- `*` è la risposta giusta, `-` le tre sbagliate: il gioco le mescola ogni volta. La difficoltà (Facile, Media, Difficile) si può omettere: vale Media.
+- Una categoria nuova, per esempio `[Sport]`, compare da sola tra quelle da scegliere.
+- Per farle scrivere a un'AI c'è un **prompt già pronto** all'inizio del file: incollalo, controlla le risposte e copia il risultato in fondo.
+- Salva in UTF-8: le domande nuove entrano già nel quiz successivo, senza riavviare il server. Una domanda scritta male viene saltata (la finestra 🧠 Nuovo Quiz dice a che riga); `npm test` controlla tutto il file.
+- Le domande già uscite non si ripetono finché la loro categoria non è finita (lo ricorda il browser dello schermo).
 
 ### Personaggi salvati dal computer
 
@@ -49,7 +83,7 @@ Nella lobby, sullo schermo, c'è il pulsante **👥 Personaggi**: apre l'elenco 
 | Tasto | Cosa fa |
 |---|---|
 | Invio / Spazio | Avanti (o "Via!" nella scheda del minigioco) |
-| Esc | Pausa durante un minigioco (riprendi, ricomincia, esci senza punti) |
+| Esc | Pausa durante un minigioco (riprendi, ricomincia, esci senza punti) o durante il Quiz |
 | M | Audio sì/no |
 | F | Schermo intero |
 
@@ -359,6 +393,8 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | `public/schermo.html`, `public/host/` | Schermo principale: lobby, torneo, classifiche, podio (`app.js`), ciclo dei minigiochi (`runner.js`), canvas ed effetti (`stage.js`), suoni (`audio.js`) |
 | `public/gioca.html`, `public/phone/` | Telefono: ingresso e schermate (`app.js`), controlli riutilizzabili (`widgets.js`) |
 | `public/shared/` | Codice comune: rete con orologio sincronizzato (`net.js`), avatar (`avatar.js`), editor dell'avatar usato da telefono e schermo (`editor.js`), utilità (`util.js`), QR code (`qr.js`) |
+| `public/quiz/` | La modalità Quiz: regole pure (`regole.js`: lettura delle domande, pescaggio, punti, CPU), scena dello schermo (`host.js`), telefono (`phone.js`) |
+| `domande-quiz.txt` | Le domande del Quiz; il server lo rilegge a ogni quiz (`GET /api/quiz-domande`) |
 | `public/games/` | Un minigioco per cartella + il registro `index.js` |
 | `ANALISI-MINIGIOCHI.md` | Analisi uno ad uno, categorizzazione dei minigiochi e registro dei prompt in `prompts-minigiochi/` |
 | `test/` | Test automatici (`npm test`) |
@@ -434,6 +470,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - le regole di Bottino Pesante (`test/bottino.test.mjs`): velocità decrescente col peso fino al 55%, deposito solo su botole aperte e rotazione 1/2 casseforti, spallata a segno con caduta di metà bottino (priorità ai più preziosi), blocco raccolta vittima, immunità e inciampo a vuoto, partenze simmetriche per 3/8/16 giocatori e punteggio finale con spareggio;
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
 - le regole di Canestro Pazzo (`test/canestro.test.mjs`): fasi dei canestri, gesto del dito, esito dei tiri, punti, volo dei canestri; del Librone (`test/librone.test.mjs`): ritmo, buchi raggiungibili, chi si salva; di Vernice Fresca (`test/vernice.test.mjs`): pittura e conteggio; di Cameriere Acrobata (`test/cameriere.test.mjs`): fisica dell'asta, vento, classifica; di Mungi Mungi (`test/mungi.test.mjs`): programma delle mucche, tirate alternate, calci;
+- il Quiz (`test/quiz.test.mjs`): tutte le domande vere di `domande-quiz.txt` (formato, 4 risposte diverse, nessuna doppia), blocchi scritti male scartati da soli, pescaggio in parti uguali senza ripetizioni, punti e bonus, pari merito, CPU, rotta del server;
 - una partita simulata di ogni minigioco con bot;
 - una simulazione di rete con il server vero, uno schermo e 16 telefoni finti (ingresso, riconnessione, festa piena);
 - i personaggi salvati (galleria, ripresa del posto da un altro telefono, modifica, eliminazione, riavvio del server) e la loro gestione dallo schermo (nuovo, modifica anche di chi è nella festa, niente eliminazione di chi è dentro). I test usano una cartella temporanea, quindi non toccano i tuoi personaggi.
