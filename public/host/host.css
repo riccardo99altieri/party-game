@@ -1695,7 +1695,9 @@ body.audio-ok .audio-hint {
 }
 
 .svelata .qz-barra,
-.svelata .qz-secondi {
+.svelata .qz-secondi,
+.fermo .qz-barra,
+.fermo .qz-secondi {
   opacity: 0.35;
 }
 
@@ -1706,7 +1708,7 @@ body.audio-ok .audio-hint {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px 50px 34px;
+  padding: 20px 50px 76px; /* sotto resta lo spazio per chi ha fatto partire il timer */
   background: #fff;
   color: var(--scuro);
   border: 6px solid var(--scuro);
@@ -1749,6 +1751,35 @@ body.audio-ok .audio-hint {
 .qz-banner .genio {
   background: var(--rosa);
   color: #fff;
+}
+
+/* Chi ha confermato per primo: faccia e nome */
+.qz-primo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 2px 34px 2px 8px;
+  background: var(--giallo);
+  border: 4px solid var(--scuro);
+  border-radius: 999px;
+  white-space: nowrap;
+  animation: entra 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.qz-primo canvas {
+  border-radius: 50%;
+  background: var(--c);
+  border: 3px solid var(--scuro);
+}
+
+.qz-primo p {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.qz-primo b {
+  font-size: 46px;
 }
 
 .qz-opzioni {

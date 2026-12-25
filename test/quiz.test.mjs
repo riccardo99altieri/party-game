@@ -18,6 +18,7 @@ import {
   calcolaEsitoDomanda,
   classificaQuiz,
   tuttiConfermati,
+  avanzaOrologi,
   bonusRapidita,
   bonusSerie,
   domandeSprint,
@@ -217,6 +218,17 @@ test('classifica con pari merito e chiusura anticipata', () => {
   assert.equal(tuttiConfermati(['a', 'b'], { a: ok(1), b: { opzione: 1, confermata: false } }), false);
   assert.equal(tuttiConfermati(['a', 'b'], { a: ok(1), b: no(1) }), true);
   assert.equal(tuttiConfermati([], {}), false, 'se si scollegano tutti si aspetta il tempo');
+});
+
+test('timer: resta fermo finché nessuno conferma, poi scende fino a 30', () => {
+  const q = { trascorso: 0, lettura: 0, primo: null };
+  avanzaOrologi(q, 100);
+  assert.deepEqual([q.lettura, q.trascorso], [100, 0]);
+  q.primo = 'a';
+  avanzaOrologi(q, 12);
+  assert.deepEqual([q.lettura, q.trascorso], [112, 12]);
+  avanzaOrologi(q, 40);
+  assert.equal(q.trascorso, 30);
 });
 
 test('Sprint Finale: ultime 2 domande con 10, ultime 3 da 15 in su', () => {
