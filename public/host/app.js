@@ -20,6 +20,8 @@ import {
   infoCategoria,
   NUMERI_DOMANDE,
 } from '../quiz/regole.js';
+import { creaScenaCarte, nuovaPartitaCarte } from '../carte/host.js';
+import { classificaCarte, minutiStimati, MODALITA, PORTATE_POSSIBILI, TEMPI_TURNO } from '../carte/regole.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -55,6 +57,17 @@ try {
 try {
   const usate = JSON.parse(localStorage.getItem('pg-quiz-usate') || '[]');
   if (Array.isArray(usate)) domandeUsate = usate;
+} catch {}
+
+// Carte (Ultimo Brindisi): la partita in corso e le ultime impostazioni usate.
+let carte = null;
+let prefsCarte = { modalita: 'turno', portate: 3, tempoTurno: 20, tutorial: true };
+try {
+  const p = JSON.parse(localStorage.getItem('pg-carte') || '{}');
+  if (MODALITA.includes(p.modalita)) prefsCarte.modalita = p.modalita;
+  if (PORTATE_POSSIBILI.includes(p.portate)) prefsCarte.portate = p.portate;
+  if (TEMPI_TURNO.includes(p.tempoTurno)) prefsCarte.tempoTurno = p.tempoTurno;
+  if (typeof p.tutorial === 'boolean') prefsCarte.tutorial = p.tutorial;
 } catch {}
 
 // Potenza dei bot che si aggiungono (l'ultima scelta resta ricordata).
@@ -109,11 +122,15 @@ function onMessage(msg) {
       if (msg.saved) {
         torneo = msg.saved.torneo || null;
         serata = msg.saved.serata || serata;
-        // con una scena già aperta il quiz vero è quello che abbiamo noi
-        if (!scena) quiz = msg.saved.quiz || null;
+        // con una scena già aperta il quiz vero è quello che abbiamo noi (e così la partita a carte)
+        if (!scena) {
+          quiz = msg.saved.quiz || null;
+          carte = msg.saved.carte || null;
+        }
       }
       if (!scena) {
         if (quiz) vaiA(quiz.fase === 'podio' ? podioQuiz() : scenaQuiz());
+        else if (carte) vaiA(carte.fase === 'podio' ? podioCarte() : scenaCarte());
         else if (torneo && torneo.indice < torneo.totale) vaiA(scenaClassifica({ modo: 'torneo', ripresa: true }));
         else vaiA(scenaLobby());
       } else if (scena.refresh) scena.refresh();
@@ -175,7 +192,7 @@ function vista(to, v) {
 }
 
 function salva() {
-  net.send({ t: 'save', s: { torneo, serata, quiz } });
+  net.send({ t: 'save', s: { torneo, serata, quiz, carte } });
 }
 
 function avviso(testoAvviso) {
@@ -343,6 +360,7 @@ function scenaLobby() {
             <button class="btn btn-grande" data-a="torneo">🏆 Torneo</button>
             <button class="btn btn-grande btn-2" data-a="libera">🎯 Scelta libera</button>
             <button class="btn btn-grande btn-quiz" data-a="quiz">🧠 Quiz</button>
+            <button class="btn btn-grande btn-carte" data-a="carte">🃏 Carte</button>
           </div>
           <div class="lobby-info">
             <span class="conta"></span>
@@ -375,6 +393,7 @@ function scenaLobby() {
       if (a === 'torneo') apriTorneo();
       else if (a === 'libera') vaiLibera();
       else if (a === 'quiz') apriQuiz();
+      else if (a === 'carte') apriCarte();
       else if (a === 'bot') aggiungiBot();
       else if (a === 'personaggi') apriPersonaggi();
       else if (a === 'schermo') schermoIntero();
@@ -545,6 +564,59 @@ function scenaLobby() {
     vista('*', { screen: 'attesa', emoji: '🧠', titolo: 'Si prepara il Quiz', testo: 'Lo schermo sta scegliendo categorie e domande…' });
   }
 
+  function apriCarte() {
+    if (gestione || modale) return;
+    if (attivi().length < MIN_GIOCATORI) return avviso(`Servono almeno ${MIN_GIOCATORI} giocatori (anche bot)`);
+    const scelte = { ...prefsCarte };
+    const pulsante = (campo, valore, titolo, sotto) => `<button class="ct-scelta" data-campo="${campo}" data-valore="${valore}"><b>${titolo}</b><small>${sotto}</small></button>`;
+    modale = document.createElement('div');
+    modale.className = 'modale schermo-entra';
+    modale.innerHTML = `
+      <div class="modale-card ct-avvio">
+        <h1>🍷 Nuovo Banchetto <small>Ultimo Brindisi</small></h1>
+        <div class="mod-sez">Come si gioca</div>
+        <div class="ct-scelte due">
+          ${pulsante('modalita', 'turno', '🕯️ A turno', 'Uno alla volta: si vede bene chi fa cosa')}
+          ${pulsante('modalita', 'insieme', '🎭 Tutti insieme', 'Tutti scelgono nello stesso momento: meno attesa quando siete in tanti')}
+        </div>
+        <div class="mod-sez">Durata</div>
+        <div class="ct-scelte">
+          ${[[2, '⚡ Lampo'], [3, '🍷 Classica'], [4, '👑 Gran Banchetto']].map(([n, t]) => pulsante('portate', n, t, `${n} Portate · <span class="ct-min" data-p="${n}"></span>`)).join('')}
+        </div>
+        <div class="mod-sez">Ritmo del turno</div>
+        <div class="ct-scelte">
+          ${[[15, 'Rapido'], [20, 'Normale'], [35, 'Tranquillo']].map(([n, t]) => pulsante('tempoTurno', n, t, `${n} secondi`)).join('')}
+        </div>
+        <label class="mod-toggle"><input type="checkbox" class="tutorial" ${scelte.tutorial ? 'checked' : ''}> 📖 Mostra le 3 regole illustrate prima di iniziare</label>
+        <div class="mod-foot">
+          <button class="btn btn-3" data-m="annulla">Annulla</button>
+          <button class="btn btn-grande" data-m="via">A Tavola! ▶</button>
+        </div>
+      </div>`;
+    const accendi = () => {
+      for (const b of modale.querySelectorAll('.ct-scelta')) b.classList.toggle('on', String(scelte[b.dataset.campo]) === b.dataset.valore);
+      for (const s of modale.querySelectorAll('.ct-min')) s.textContent = `circa ${minutiStimati(attivi().length, scelte.modalita, Number(s.dataset.p))} min`;
+    };
+    modale.onclick = (e) => {
+      const b = e.target.closest('.ct-scelta');
+      if (b) {
+        const { campo, valore } = b.dataset;
+        scelte[campo] = campo === 'modalita' ? valore : Number(valore);
+        sfx.click();
+        accendi();
+      }
+      const m = e.target.closest('[data-m]')?.dataset.m;
+      if (!m) return;
+      sfx.click();
+      if (m === 'annulla') chiudiModale();
+      else modale.conferma();
+    };
+    modale.conferma = () => iniziaCarte({ ...scelte, tutorial: modale.querySelector('.tutorial').checked });
+    accendi();
+    ui.appendChild(modale);
+    vista('*', { screen: 'attesa', emoji: '🍷', titolo: 'Si apparecchia la tavola', testo: 'Lo schermo sta scegliendo come giocare a carte…' });
+  }
+
   function chiudiModale() {
     if (modale) modale.remove();
     modale = null;
@@ -608,6 +680,8 @@ function scenaLobby() {
         if (attivi().length >= MIN_GIOCATORI) vaiLibera();
       } else if (d.azione === 'quiz') {
         iniziaQuiz(NUMERI_DOMANDE.includes(d.n) ? d.n : prefsQuiz.n);
+      } else if (d.azione === 'carte') {
+        iniziaCarte(prefsCarte);
       }
     },
     tasto(e) {
@@ -1340,6 +1414,51 @@ function podioQuiz() {
     onFine(azione) {
       if (azione === 'ancora') iniziaQuiz(NUMERI_DOMANDE.find((n) => n >= q.domande.length) || prefsQuiz.n);
       else chiudiQuiz();
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Carte: Ultimo Brindisi (la scena è in public/carte/host.js)
+
+function iniziaCarte(scelte) {
+  if (attivi().length < MIN_GIOCATORI) return avviso(`Servono almeno ${MIN_GIOCATORI} giocatori (anche bot)`);
+  carte = nuovaPartitaCarte({ ...scelte, giocatori: attivi() });
+  // dopo la prima volta le regole illustrate si mostrano solo se richieste
+  prefsCarte = { ...scelte, tutorial: false };
+  try {
+    localStorage.setItem('pg-carte', JSON.stringify(prefsCarte));
+  } catch {}
+  vaiA(scenaCarte());
+}
+
+function scenaCarte() {
+  return creaScenaCarte(app, { partita: carte, onSalva: salva, onPodio: () => vaiA(podioCarte()), onLobby: chiudiCarte });
+}
+
+function chiudiCarte() {
+  carte = null;
+  salva();
+  vaiA(scenaLobby());
+}
+
+function podioCarte() {
+  const c = carte;
+  const righe = classificaCarte(c).filter((r) => giocatori.has(r.id));
+  const premio = (campo, etichettaPremio) => {
+    const max = Math.max(0, ...righe.map((r) => c.giocatori[r.id][campo]));
+    const chi = righe.filter((r) => c.giocatori[r.id][campo] === max);
+    return max > 0 && chi.length <= 3 ? `${etichettaPremio}: ${chi.map((r) => giocatori.get(r.id).nome).join(', ')} (${max})` : null;
+  };
+  return scenaPodio({
+    punti: Object.fromEntries(righe.map((r) => [r.id, r.punti])),
+    posizioni: Object.fromEntries(righe.map((r) => [r.id, r.posizione])),
+    premi: [premio('avvelenamenti', '☠️ Avvelenatore di corte'), premio('brindisiPuri', '🍷 Più Brindisi puri')].filter(Boolean),
+    testoAncora: '🔁 Un altro Banchetto',
+    extraVista: { carte: true },
+    onFine(azione) {
+      if (azione === 'ancora') iniziaCarte(prefsCarte);
+      else chiudiCarte();
     },
   });
 }

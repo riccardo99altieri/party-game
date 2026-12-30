@@ -10,6 +10,7 @@ import { caricaPhone, CONTROLLI } from '../games/index.js';
 import * as widgets from './widgets.js';
 import { montaQuiz } from '../quiz/phone.js';
 import { NUMERI_DOMANDE } from '../quiz/regole.js';
+import { montaCarte } from '../carte/phone.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -52,7 +53,7 @@ let connesso = false;
 let vista = null;
 let editor = null;
 let montato = null; // { run, id, istanza, el, carica }
-let quizAperto = null; // { run, istanza }
+let quizAperto = null; // { run, istanza }: il Quiz o la partita a carte
 let animazioni = [];
 let prontoRun = null;
 let fase = 'avvio'; // avvio | ingresso | editor | dentro | rimosso | piena
@@ -469,7 +470,8 @@ function mostraVista(v) {
   if (!v || fase !== 'dentro') return;
   if (editor) return; // prima si finisce di modificare l'avatar
   if (v.screen === 'game') return mostraGioco(v);
-  if (v.screen === 'quiz') return mostraQuiz(v);
+  if (v.screen === 'quiz') return mostraQuiz(v, montaQuiz);
+  if (v.screen === 'carte') return mostraQuiz(v, montaCarte);
   smonta();
   const capo = me && v.capo === me.id;
   switch (v.screen) {
@@ -511,6 +513,7 @@ function vistaLobby(v, capo) {
                 <div class="capo-label">🧠 Quiz da</div>
                 <div class="capo-numeri">${NUMERI_DOMANDE.map((n) => `<button data-quiz="${n}" ${v.pochi ? 'disabled' : ''}>${n}</button>`).join('')}</div>
               </div>
+              <button class="btn-tel secondario" data-a="carte" ${v.pochi ? 'disabled' : ''}>🃏 Carte: Ultimo Brindisi</button>
             </div>`
           : `<p class="lob-attesa">${nomeCapo ? `Il capo 👑 <b>${esc(nomeCapo)}</b> sceglie come giocare…` : 'In attesa…'}</p>`
       }
@@ -527,7 +530,7 @@ function vistaLobby(v, capo) {
     const q = e.target.closest('[data-quiz]');
     if (q) return inviaSys({ azione: 'quiz', n: Number(q.dataset.quiz) });
     const a = e.target.closest('[data-a]')?.dataset.a;
-    if (a === 'libera') inviaSys({ azione: 'libera' });
+    if (a === 'libera' || a === 'carte') inviaSys({ azione: a });
     else if (a === 'modifica') mostraEditor();
     else if (a === 'esci' && confirm('Vuoi davvero uscire dalla festa?')) net.send({ t: 'leave' });
   };
@@ -594,17 +597,18 @@ function vistaClassifica(v, capo) {
 }
 
 function vistaPodio(v, capo) {
+  const che = v.quiz ? 'Quiz' : v.carte ? 'Banchetto' : 'torneo';
   const medaglie = { 1: '🏆', 2: '🥈', 3: '🥉' };
   schermo.innerHTML = `
     <div class="tel-ris ${v.pos === 1 ? 'primo' : ''}">
-      <div class="ris-gioco">Fine del ${v.quiz ? 'Quiz' : 'torneo'}!</div>
+      <div class="ris-gioco">Fine del ${che}!</div>
       <div class="ris-pos">${medaglie[v.pos] || ''}<span>${v.pos}°</span></div>
       <div class="ris-su">su ${v.tot} · ${v.punti} punti</div>
       <div class="ris-avatar"></div>
       <p>${v.pos === 1 ? 'Sei il campione! 🎉' : `Ha vinto ${esc((v.vincitori || []).join(' e '))}`}</p>
       ${
         capo
-          ? `<button class="btn-tel grande" data-a="ancora">🔁 Un altro ${v.quiz ? 'Quiz' : 'torneo'}</button><button class="btn-tel secondario" data-a="lobby">🏠 Torna alla lobby</button>`
+          ? `<button class="btn-tel grande" data-a="ancora">🔁 Un altro ${che}</button><button class="btn-tel secondario" data-a="lobby">🏠 Torna alla lobby</button>`
           : ''
       }
     </div>`;
@@ -641,15 +645,15 @@ function bindAvanti() {
 }
 
 // ---------------------------------------------------------------------------
-// Quiz
+// Quiz e Carte: si montano una volta e poi ricevono le viste nuove
 
-function mostraQuiz(v) {
+function mostraQuiz(v, monta) {
   if (!quizAperto || quizAperto.run !== v.run) {
     smonta();
     schermo.innerHTML = '';
     quizAperto = {
       run: v.run,
-      istanza: montaQuiz(schermo, {
+      istanza: monta(schermo, {
         io: { id: me.id },
         invia: (d) => net.send({ t: 'in', d: { run: v.run, d } }),
         sys: inviaSys,
