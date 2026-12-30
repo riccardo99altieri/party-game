@@ -4,15 +4,13 @@
 
 import { TAU, clamp, lerp, rand, shade } from '../../shared/util.js';
 import {
-  DURATA, FASE_TRE, FASE_ORO, DOPPIO, RICARICA, VOLO, ORIGINE, ANG_MAX, SERIE_FUOCO, SPONDA,
-  canestri, numFase, arrivo, tiroVerso, esitoTiro, puntiCanestro,
+  DURATA, FASE_TRE, FASE_ORO, DOPPIO, RICARICA, GRAV, ORIGINE, ANG_MAX, SERIE_FUOCO, SPONDA,
+  canestri, numFase, volo, posizione, tiroVerso, esitoTiro, puntiCanestro,
 } from './regole.js';
 
 const NOMI_FASE = ['Canestro volante!', 'Tre canestri!', "C'è quello d'oro!"];
 const PALLA = 50; // raggio del pallone alla partenza (px); volando si rimpicciolisce
 const PALLA_LONTANA = 30;
-const ARCO = 200; // quanto si alza il pallone a metà volo
-const GRAV = 1800;
 const GRADI = Math.PI / 180;
 
 export default {
@@ -22,7 +20,7 @@ export default {
   colore: '#ea580c',
   descrizione: 'Lancia il tuo pallone col dito e centra i canestri volanti!',
   comeSiGioca: [
-    'Tutti i palloni partono dal basso, al centro dello schermo: il tuo è del tuo colore. Lancialo col dito: l\'inclinazione dello swipe decide verso dove va, la velocità quanto lontano arriva',
+    'Tutti i palloni partono dal basso, al centro dello schermo: il tuo è del tuo colore. Lancialo col dito: l\'inclinazione dello swipe decide verso dove va, la velocità quanto lontano arriva. Si segna quando il pallone ricade nel canestro dall\'alto',
     'I canestri hanno le ali: mira dove saranno! Prima uno (2 punti), poi altri due ai lati (3 punti). Quello d\'oro vale 5',
     `Dal terzo canestro di fila +1 🔥. Negli ultimi ${DOPPIO} secondi vale tutto doppio!`,
   ],
@@ -79,7 +77,7 @@ function crea(ctx) {
     q.tiri++;
     q.gesto = 0.35;
     const tiro = { forza: clamp(forza, 0, 1), ang: clamp(ang, -ANG_MAX, ANG_MAX) };
-    palloni.push({ q, tiro, t0: tt, x: ORIGINE.x, y: ORIGINE.y, r: PALLA, stato: 'volo', rot: 0, vita: 0, scia: [] });
+    palloni.push({ q, volo: volo(tiro), esito: esitoTiro(tiro, tt), t0: tt, x: ORIGINE.x, y: ORIGINE.y, r: PALLA, stato: 'volo', rot: 0, vita: 0, scia: [] });
     if (t - ultimoSuono > 0.12) {
       ultimoSuono = t;
       sfx.lancio();
@@ -88,12 +86,11 @@ function crea(ctx) {
 
   function arriva(b) {
     const tt = tempo();
-    const { q } = b;
-    const e = esitoTiro(b.tiro, tt);
+    const { q, esito: e } = b;
     b.canestro = e.canestro.id;
-    b.stato = e.segna ? 'dentro' : 'libero';
+    b.stato = e.segna ? 'dentro' : e.tipo === 'ferro' ? 'libero' : 'perso';
     b.vita = 0;
-    b.scia.length = 0;
+    if (b.stato !== 'perso') b.scia.length = 0;
     let piu = 0;
     if (e.segna) {
       q.serie++;
@@ -102,7 +99,7 @@ function crea(ctx) {
       q.punti += piu;
       q.felice = 0.9;
       b.attesa = e.tipo === 'sponda' ? 0.16 : 0;
-      b.vy = 120;
+      b.vy = 350; // la retina lo frena
       const { x, y } = e.canestro;
       fx.testo(x + rand(-50, 50), y - 60 - rand(0, 40), `+${piu}`, { colore: q.p.colore, dim: e.canestro.oro ? 70 : 52 });
       fx.particelle(x, y + 30, { n: e.canestro.oro ? 24 : 10, colori: [q.p.colore, e.canestro.oro ? '#ffd23f' : '#ffffff'], vel: 300, vita: 0.6 });
@@ -112,13 +109,9 @@ function crea(ctx) {
       q.serie = 0;
       if (e.tipo === 'ferro') {
         // rimbalza via dal ferro
-        b.vx = rand(-260, 260);
-        b.vy = rand(-620, -380);
+        b.vx = (b.x < e.canestro.x ? -1 : 1) * rand(160, 380);
+        b.vy = rand(-900, -600);
         sfx.colpo(0.4);
-      } else {
-        // tira dritto e poi cade
-        b.vx = (e.x - ORIGINE.x) * 0.7;
-        b.vy = (e.y - ORIGINE.y + 4 * ARCO) * 0.7;
       }
     }
     ctx.invia(q.id, { esito: e.tipo, piu, punti: q.punti, serie: q.serie });
@@ -127,15 +120,15 @@ function crea(ctx) {
 
   function muoviPallone(b, dt) {
     b.rot += dt * 7;
-    if (b.stato === 'volo') {
-      const k = clamp((tempo() - b.t0) / VOLO, 0, 1);
-      const meta = arrivo(b.tiro);
-      b.x = lerp(ORIGINE.x, meta.x, k);
-      b.y = lerp(ORIGINE.y, meta.y, k) - 4 * ARCO * k * (1 - k);
-      b.r = lerp(PALLA, PALLA_LONTANA, k);
+    if (b.stato === 'volo' || b.stato === 'perso') {
+      const s = tempo() - b.t0;
+      const arrivato = b.stato === 'volo' && s >= b.esito.dopo;
+      Object.assign(b, posizione(b.volo, arrivato ? b.esito.dopo : s));
+      b.r = lerp(PALLA, PALLA_LONTANA, clamp(s / b.volo.durata, 0, 1));
       b.scia.push([b.x, b.y]);
       if (b.scia.length > 10) b.scia.shift();
-      if (k >= 1) arriva(b);
+      if (b.stato === 'perso') b.vita += dt; // tira dritto e cade
+      if (arrivato) arriva(b);
       return;
     }
     b.vita += dt;
@@ -356,10 +349,11 @@ function crea(ctx) {
       c = oro && cpu.prob(cpu.per(0.4, 0.6, 0.85)) ? oro : cpu.scegli(visti.slice(1));
     }
     const p = prima.find((o) => o.id === c.id) || c;
-    const avanti = ((VOLO + ritardo) / 0.3) * cpu.per(0.35, 0.7, 0.95);
+    const durata = volo(tiroVerso(c.x, c.y)).durata;
+    const avanti = ((durata + ritardo) / 0.3) * cpu.per(0.35, 0.7, 0.95);
     const meta = tiroVerso(c.x + (c.x - p.x) * avanti, c.y + (c.y - p.y) * avanti);
-    const forza = meta.forza + m.biasF + cpu.errore(cpu.per(0.09, 0.07, 0.054) * m.forma);
-    const ang = meta.ang + m.biasA + cpu.errore(cpu.per(5, 4, 3.1) * m.forma) * GRADI;
+    const forza = meta.forza + m.biasF + cpu.errore(cpu.per(0.16, 0.12, 0.09) * m.forma);
+    const ang = meta.ang + m.biasA + cpu.errore(cpu.per(10, 7, 5.2) * m.forma) * GRADI;
     m.biasF *= cpu.per(0.85, 0.7, 0.55);
     m.biasA *= cpu.per(0.85, 0.7, 0.55);
     lancia(q, forza, ang);
@@ -401,11 +395,12 @@ function crea(ctx) {
       sfondo(g);
       const lista = canestri(tempo());
       for (const c of lista) tabellone(g, c);
-      // i palloni che entrano passano tra il ferro dietro e la retina davanti
-      for (const b of palloni) if (b.stato === 'dentro') pallone(g, b);
+      // i palloni che entrano scendono tra il ferro dietro e la retina davanti
+      const entra = (b) => b.stato === 'dentro' || (b.stato === 'volo' && b.esito.segna && tempo() - b.t0 >= b.volo.cima);
+      for (const b of palloni) if (entra(b)) pallone(g, b);
       for (const c of lista) ferro(g, c, false);
       for (const q of gioc) giocatore(g, q);
-      for (const b of palloni) if (b.stato !== 'dentro') pallone(g, b);
+      for (const b of palloni) if (!entra(b)) pallone(g, b);
       ctx.barraTempo(g, DURATA - tempo(), DURATA);
       const tt = tempo();
       const prossima = tt < FASE_TRE ? FASE_TRE : tt < FASE_ORO ? FASE_ORO : 0;
