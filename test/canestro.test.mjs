@@ -3,14 +3,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  DURATA, FASE_TRE, FASE_ORO, DOPPIO, ANG_MAX, CAMBIO_ORO, PUNTI_ORO, ORIGINE,
-  canestri, arrivo, tiroVerso, distanzaDaForza, forzaPerDistanza, gestoTiro, esitoTiro, puntiCanestro,
+  DURATA, FASE_TRE, FASE_ORO, DOPPIO, ANG_MAX, CAMBIO_ORO, PUNTI_ORO, ORIGINE, SOPRA,
+  canestri, arrivo, tiroVerso, volo, posizione, distanzaDaForza, forzaPerDistanza, gestoTiro, esitoTiro, puntiCanestro,
 } from '../public/games/canestro/regole.js';
 
-// il tiro perfetto verso un canestro, o sbagliato di `piu` px in distanza e `storto` rad
-const verso = (c, piu = 0, storto = 0) => {
-  const t = tiroVerso(c.x, c.y);
-  return { forza: forzaPerDistanza(distanzaDaForza(t.forza) + piu), ang: t.ang + storto };
+// il tiro perfetto lanciato al tempo t0: mira dove il canestro sarà quando arriva il pallone
+const mira = (id, t0) => {
+  let tiro;
+  let dopo = 1;
+  for (let i = 0; i < 20; i++) {
+    const c = canestri(t0 + dopo).find((o) => o.id === id);
+    tiro = tiroVerso(c.x, c.y);
+    dopo = volo(tiro).durata;
+  }
+  return tiro;
 };
 // un dito che va dritto alla velocità (vx, vy) in px/s, un punto ogni 8 ms
 const dito = (vx, vy, ms = 160) => Array.from({ length: ms / 8 + 1 }, (_, i) => ({ x: 200 + vx * i * 0.008, y: 600 + vy * i * 0.008, t: 1000 + i * 8 }));
@@ -79,27 +85,81 @@ test('non è un lancio: dito fermo, verso il basso, fermo prima di lasciare', ()
   assert.ok(Math.abs(gestoTiro([...fermato, { ...f, t: f.t + 15 }]).forza - gestoTiro(fermato).forza) < 1e-9);
 });
 
-test('ogni canestro si può centrare, e si può raggiungere con angoli e forze normali', () => {
+test('la parabola: sale sopra il punto mirato e ci arriva scendendo', () => {
   for (let t = 0; t < DURATA; t += 0.25) {
     for (const c of canestri(t)) {
-      const tiro = verso(c);
-      assert.ok(Math.abs(tiro.ang) < ANG_MAX && tiro.forza > 0.1 && tiro.forza < 0.9);
-      const e = esitoTiro(tiro, t);
-      assert.equal(e.tipo, 'dentro');
-      assert.equal(e.canestro.id, c.id);
+      const v = volo(tiroVerso(c.x, c.y));
+      const cima = posizione(v, v.cima);
+      const fine = posizione(v, v.durata);
+      assert.ok(Math.hypot(fine.x - c.x, fine.y - c.y) < 1e-6);
+      assert.ok(Math.abs(c.y - cima.y - SOPRA) < 1e-6);
+      assert.ok(cima.y > 60, 'la cima resta nello schermo');
+      assert.ok(v.durata > 0.8 && v.durata < 1.1);
+      assert.ok(v.durata - v.cima > 0.25, 'la discesa si vede');
     }
   }
 });
 
+test('ogni canestro si può centrare, e si può raggiungere con angoli e forze normali', () => {
+  let sfiorati = 0; // rarissimo: per strada tocca il ferro di un altro canestro
+  for (let t = 0; t < DURATA; t += 0.25) {
+    for (const { id } of canestri(t)) {
+      const tiro = mira(id, t);
+      assert.ok(Math.abs(tiro.ang) < ANG_MAX && tiro.forza > 0.1 && tiro.forza < 0.9);
+      const e = esitoTiro(tiro, t);
+      if (e.canestro.id !== id) {
+        sfiorati++;
+        continue;
+      }
+      assert.equal(e.tipo, 'dentro');
+      assert.ok(Math.abs(e.y - e.canestro.y) < 2, 'si segna all\'altezza del ferro');
+      assert.ok(e.dopo > volo(tiro).cima, 'e in discesa');
+    }
+  }
+  assert.ok(sfiorati <= 3);
+});
+
+test('in salita non si segna, ricadendo sì', () => {
+  // più forte del giusto: passa davanti al canestro salendo e ci ricade dentro
+  let provati = 0;
+  for (let t = 0; t < FASE_TRE - 2; t += 0.05) {
+    for (const piu of [100, 200, 300]) {
+      const giusto = mira('centro', t);
+      const tiro = { forza: forzaPerDistanza(distanzaDaForza(giusto.forza) + piu), ang: 0 };
+      const v = volo(tiro);
+      const e = esitoTiro(tiro, t);
+      assert.ok(e.dopo >= v.cima);
+      const c = canestri(t + e.dopo)[0];
+      assert.equal(e.segna, Math.abs(c.x - ORIGINE.x) <= c.r * 0.7);
+      if (e.segna) provati++;
+    }
+  }
+  assert.ok(provati > 20);
+});
+
 test('gli errori: corto, lungo, di lato, ferro e tabellone', () => {
-  const [c] = canestri(0);
-  // il tabellone sta sopra il ferro: da sotto, un filo troppo forte entra di sponda
-  assert.equal(esitoTiro(tiroVerso(c.x, c.y - c.r), 0).tipo, 'sponda');
-  assert.equal(esitoTiro(tiroVerso(c.x + c.r * 1.1, c.y), 0).tipo, 'ferro');
-  assert.equal(esitoTiro(verso(c, -200), 0).tipo, 'corto');
-  assert.equal(esitoTiro(verso(c, 300), 0).tipo, 'lungo');
-  assert.equal(esitoTiro(verso(c, 0, 0.6), 0).tipo, 'destra');
-  assert.equal(esitoTiro(verso(c, 0, -0.6), 0).tipo, 'sinistra');
+  // un tiro spostato di dx px al livello del ferro del canestro di sinistra o di destra
+  const t = 25;
+  const spostato = (id, dx) => {
+    const m = arrivo(mira(id, t));
+    return esitoTiro(tiroVerso(m.x + dx, m.y), t).tipo;
+  };
+  // un filo lungo tocca il tabellone ed entra, un filo corto prende il ferro
+  assert.equal(spostato('destra', 83), 'sponda');
+  assert.equal(spostato('destra', -83), 'ferro');
+  assert.equal(spostato('sinistra', -83), 'sponda');
+  assert.equal(spostato('sinistra', 83), 'ferro');
+  assert.equal(spostato('destra', 115), 'ferro');
+  const sbagliato = (id, piu, storto) => {
+    const m = mira(id, t);
+    return esitoTiro({ forza: forzaPerDistanza(distanzaDaForza(m.forza) + piu), ang: m.ang + storto }, t).tipo;
+  };
+  assert.equal(sbagliato('destra', 300, 0), 'lungo');
+  assert.equal(sbagliato('destra', -300, 0), 'corto');
+  const uno = mira('centro', 0);
+  assert.equal(esitoTiro({ ...uno, ang: uno.ang + 0.5 }, 0).tipo, 'destra');
+  assert.equal(esitoTiro({ ...uno, ang: uno.ang - 0.5 }, 0).tipo, 'sinistra');
+  assert.equal(esitoTiro({ ...mira('centro', 8.6), forza: 0 }, 8.6).tipo, 'corto'); // qui il canestro è in alto
   assert.ok(Math.abs(distanzaDaForza(forzaPerDistanza(600)) - 600) < 1e-9);
 });
 
