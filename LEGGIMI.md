@@ -39,7 +39,7 @@ In ogni minigioco prendi **1 punto per ogni avversario che batti**, più **2 pun
 
 Da 3 a 16 giocatori, bot compresi. Dalla lobby si preme **🧠 Quiz** e si scelgono il numero di domande (10, 15, 20 o 30), le categorie e lo **Sprint Finale ⭐** (punti base doppi nelle ultime 3 domande, 2 se il quiz è da 10). Il capo 👑 può avviarlo anche dal telefono, con le ultime scelte fatte sullo schermo.
 
-- **Domanda**: compare sullo schermo grande con quattro risposte. Sul telefono tocchi A, B, C o D (puoi cambiare idea) e poi **CONFERMA ✔**. I 30 secondi partono solo quando il primo conferma (lo schermo mostra chi è, con faccia e nome): fino ad allora si legge con calma. Quando hanno confermato tutti si passa subito alla soluzione. Se il tempo scade e avevi solo toccato una risposta, vale quella, ma senza bonus rapidità.
+- **Domanda**: compare sullo schermo grande con quattro risposte. Sul telefono rileggi la domanda e tocchi A, B, C o D (puoi cambiare idea) e poi **CONFERMA ✔**. I 30 secondi partono solo quando il primo conferma (lo schermo mostra chi è, con faccia e nome): fino ad allora si legge con calma. Quando hanno confermato tutti si passa subito alla soluzione. Se il tempo scade e avevi solo toccato una risposta, vale quella, ma senza bonus rapidità.
 - **Soluzione**: lo schermo mostra la risposta giusta, chi ha scelto cosa e i sorpassi in classifica. Si va avanti **solo a mano**: pulsante **Avanti ▶**, Invio o Spazio sul computer, oppure il capo 👑 dal telefono.
 - Sul telefono si vedono solo i propri punti; la classifica è sullo schermo grande.
 - **Esc** mette in pausa (e copre la domanda). Se si ricarica lo schermo il quiz riprende da dov'era; chi entra a quiz iniziato parte da 0 punti.
