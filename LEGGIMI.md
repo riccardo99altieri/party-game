@@ -24,11 +24,12 @@ Il terminale mostra due indirizzi: quello per lo schermo (`http://localhost:3100
 3. Il primo che entra è il **capo 👑**: dal telefono sceglie come giocare. Si può comandare anche dal computer con il mouse.
 4. Prima di ogni minigioco lo schermo spiega le regole e ognuno preme **PRONTO!** sul telefono.
 
-### Tre modalità
+### Quattro modalità
 
 - **🏆 Torneo** (la principale): si sceglie quanti minigiochi (5, 10, 15 o 20). Vengono pescati a caso, senza ripetizioni finché non finiscono. Dopo ogni minigioco si vede la classifica generale, alla fine c'è il podio. Si possono escludere dei minigiochi e far valere doppio l'ultimo.
 - **🎯 Scelta libera**: si sceglie il minigioco da un catalogo. I punti vanno nella "classifica della serata".
 - **🧠 Quiz**: domande a risposta multipla, con classifica sempre in vista. Vedi sotto.
+- **🃏 Carte**: "Ultimo Brindisi", un gioco di carte e di bluff con mano segreta sul telefono. Vedi sotto.
 
 ### Punti
 
@@ -67,6 +68,27 @@ Da 3 a 16 giocatori, bot compresi. Dalla lobby si preme **🧠 Quiz** e si scelg
 - Salva in UTF-8: le domande nuove entrano già nel quiz successivo, senza riavviare il server. Una domanda scritta male viene saltata (la finestra 🧠 Nuovo Quiz dice a che riga); `npm test` controlla tutto il file.
 - Le domande già uscite non si ripetono finché la loro categoria non è finita (lo ricorda il browser dello schermo).
 
+### 🃏 Carte: Ultimo Brindisi
+
+Da 3 a 16 giocatori, bot compresi. Ognuno ha sul telefono fino a 5 carte segrete; sulla TV ci sono da 3 a 5 **Calici** in cui tutti versano. Vince chi alla fine ha più rubini 💎.
+
+- **Versi una carta** in un Calice: **scoperta** (tutti la vedono, +1 💎 e ne peschi un'altra) oppure **coperta** (si vede solo che l'hai messa tu). Il ☠️ Veleno si versa solo coperto. Un Calice tiene 5 carte.
+- **Oppure lo bevi**: se ha almeno 2 carte puoi alzarlo. Gli altri hanno **7 secondi** per unirsi col loro unico gettone 🥂 della Portata, o per usare Scippo e Anello. Poi la TV scopre le carte dal fondo alla cima.
+- **Puro**: i 💎 del Calice sono di chi l'ha alzato, e chi si è unito ne prende una parte. **Avvelenato**: chi ha bevuto perde 2 💎 e il tesoro va all'avvelenatore.
+- I Calici bevuti si rimpiazzano finché c'è riserva. Quando ne resta uno arriva l'**🍾 Ultimo Calice**: versano in quattro, poi tutti scelgono in segreto se bere o passare. Finita l'ultima Portata, podio.
+- Le carte sono 13 e arrivano un po' alla volta: la TV presenta quelle nuove all'inizio di ogni Portata. Toccando una carta sul telefono se ne legge la spiegazione.
+
+Quando si preme **🃏 Carte** si sceglie (e lo schermo se lo ricorda per la volta dopo):
+
+| Scelta | Opzioni |
+|---|---|
+| Come si gioca | **🕯️ A turno**: uno alla volta, si vede bene chi fa cosa · **🎭 Tutti insieme**: tutti scelgono nello stesso momento e la TV mostra gli eventi uno alla volta. Meno attesa quando si è in tanti |
+| Durata | ⚡ Lampo (2 Portate) · 🍷 Classica (3) · 👑 Gran Banchetto (4). La finestra dice quanti minuti ci vogliono, in base a quanti siete |
+| Ritmo del turno | Rapido (15 s) · Normale (20 s) · Tranquillo (35 s) |
+| 📖 Le 3 regole illustrate | Accese la prima volta |
+
+Il capo 👑 può avviarla dal telefono con le ultime scelte fatte. **Esc** mette in pausa (da lì anche le regole rapide con tutte le carte). Se si ricarica lo schermo la partita riprende da dov'era; chi ricarica il telefono ritrova mano, 💎 e gettone; se qualcuno si scollega il gioco va avanti per lui con mosse prudenti; chi arriva a partita iniziata gioca dalla Portata dopo. Il regolamento completo è in `modalita-carte/01-REGOLAMENTO-COMPLETO.md`.
+
 ### Personaggi salvati dal computer
 
 Nella lobby, sullo schermo, c'è il pulsante **👥 Personaggi**: apre l'elenco dei personaggi salvati (in ordine alfabetico), con il mouse.
@@ -83,7 +105,7 @@ Nella lobby, sullo schermo, c'è il pulsante **👥 Personaggi**: apre l'elenco 
 | Tasto | Cosa fa |
 |---|---|
 | Invio / Spazio | Avanti (o "Via!" nella scheda del minigioco) |
-| Esc | Pausa durante un minigioco (riprendi, ricomincia, esci senza punti) o durante il Quiz |
+| Esc | Pausa durante un minigioco (riprendi, ricomincia, esci senza punti), durante il Quiz o le Carte |
 | M | Audio sì/no |
 | F | Schermo intero |
 
@@ -395,9 +417,13 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | `public/shared/` | Codice comune: rete con orologio sincronizzato (`net.js`), avatar (`avatar.js`), editor dell'avatar usato da telefono e schermo (`editor.js`), utilità (`util.js`), QR code (`qr.js`) |
 | `public/quiz/` | La modalità Quiz: regole pure (`regole.js`: lettura delle domande, pescaggio, punti, CPU), scena dello schermo (`host.js`), telefono (`phone.js`) |
 | `domande-quiz.txt` | Le domande del Quiz; il server lo rilegge a ogni quiz (`GET /api/quiz-domande`) |
+| `public/carte/` | La modalità Carte (Ultimo Brindisi): regole pure (`regole.js`), CPU (`bot.js`), scena dello schermo (`host.js`), telefono (`phone.js`), Calici e carte disegnati (`disegni.js`, `arte/`), tutti gli stili (`carte.css`) |
+| `modalita-carte/` | I documenti di progetto delle Carte: regolamento, catalogo, interfaccia, bilanciamento |
 | `public/games/` | Un minigioco per cartella + il registro `index.js` |
 | `ANALISI-MINIGIOCHI.md` | Analisi uno ad uno, categorizzazione dei minigiochi e registro dei prompt in `prompts-minigiochi/` |
 | `test/` | Test automatici (`npm test`) |
+
+Nelle Carte lo stato contiene segreti: lo schermo deve disegnare solo da `vistaTv(stato)`, ogni telefono riceve solo `vistaTelefono(stato, id)` e le CPU decidono solo da `conoscenza(stato, id)`.
 
 ### Come aggiungere un minigioco
 
@@ -471,6 +497,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
 - le regole di Canestro Pazzo (`test/canestro.test.mjs`): fasi dei canestri, gesto del dito, esito dei tiri, punti, volo dei canestri; del Librone (`test/librone.test.mjs`): ritmo, buchi raggiungibili, chi si salva; di Vernice Fresca (`test/vernice.test.mjs`): pittura e conteggio; di Cameriere Acrobata (`test/cameriere.test.mjs`): fisica dell'asta, vento, classifica; di Mungi Mungi (`test/mungi.test.mjs`): programma delle mucche, tirate alternate, calci;
 - il Quiz (`test/quiz.test.mjs`): tutte le domande vere di `domande-quiz.txt` (formato, 4 risposte diverse, nessuna doppia), blocchi scritti male scartati da soli, pescaggio in parti uguali senza ripetizioni, punti e bonus, pari merito, CPU, rotta del server;
+- le Carte (`test/carte.test.mjs`): mazzo e Portate, versamenti, Brindisi, Scippo, Anello, Mano Lesta, Specchio ed Elisir, Ultimo Calice, modalità Tutti insieme, scollegati e rientri, segretezza di quello che ricevono TV, telefoni e CPU, partite intere di soli bot a 3, 8, 12 e 16 in entrambe le modalità;
 - una partita simulata di ogni minigioco con bot;
 - una simulazione di rete con il server vero, uno schermo e 16 telefoni finti (ingresso, riconnessione, festa piena);
 - i personaggi salvati (galleria, ripresa del posto da un altro telefono, modifica, eliminazione, riavvio del server) e la loro gestione dallo schermo (nuovo, modifica anche di chi è nella festa, niente eliminazione di chi è dentro). I test usano una cartella temporanea, quindi non toccano i tuoi personaggi.
