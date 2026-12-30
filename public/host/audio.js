@@ -172,7 +172,7 @@ export const sfx = {
     rumore(dur, { freq, a, vol: 0.5 });
     tono(fCol, durCol, { a: aCol, tipo: 'triangle', vol: 0.4 });
   },
-  punto: (i = 0) => tono(523 * Math.pow(2, (i % 12) / 12), 0.12, { tipo: 'triangle', vol: 0.15 }),
+  punto: (i = 0) => tono(523 * Math.pow(2, (i === 12 ? 12 : i % 12) / 12), 0.12, { tipo: 'triangle', vol: 0.15 }),
 };
 
 // ---------------------------------------------------------------------------

@@ -1372,13 +1372,18 @@ body.audio-ok .audio-hint {
   gap: 16px;
 }
 
+/* I minigiochi sono tanti: scorre solo la griglia, così titolo e tasti restano fermi. */
 .cat-griglia {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   grid-auto-rows: 1fr;
+  align-content: start;
   gap: 26px;
   margin: 24px 0 14px;
+  padding: 10px 14px 18px 6px;
 }
 
 .cat-card {

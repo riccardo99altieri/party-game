@@ -100,7 +100,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - Sotto "🤖 Potenza dei bot" si cambia la potenza di **tutti** i bot con un clic (e vale anche per quelli che aggiungi dopo).
 - Per cambiarne **uno solo**, clicca l'icona 🐣 / 🙂 / 🔥 accanto al suo nome, in basso a sinistra: gira tra le tre potenze.
 - Le CPU giocano pulito: sanno solo quello che saprebbe una persona (lo schermo grande e il proprio telefono), reagiscono con tempi umani e hanno ognuna un carattere un po' diverso (più aggressiva, più prudente, più costante…).
-- **BOT DA CREARE / CALIBRARE** — in questi giochi le CPU sono provvisorie (un cervello unico, le tre potenze giocano uguali): 🔦 L'Uomo Nero, 🥊 Fight Club, 🐐 Il Capro Espiatorio. In questi le tre potenze sono già diverse, ma vanno ancora calibrate sulle persone vere: 🏀 Canestro Pazzo, 📖 Il Librone, 🖌️ Vernice Fresca, 🍽️ Cameriere Acrobata, 🐄 Mungi Mungi.
+- **BOT DA CREARE / CALIBRARE** — in questi giochi le CPU sono provvisorie (un cervello unico, le tre potenze giocano uguali): 🔦 L'Uomo Nero, 🥊 Fight Club, 🐐 Il Capro Espiatorio; in **🐝 Alveare Cadente**, **🏺 Scavo Faraonico**, **🥁 Maestro del Ritmo**, **🏎️ Tutto di Traverso**, **☄️ Rimbalzo Rovente**, **🧱 Che Sagoma!**, **🐑 Lazo al Volo**, **⛈️ Piove sul Bagnato**, **🪚 Tira e Molla** e **🔨 Chi Offre di Più?** è scelta progettuale esplicita (**una sola difficoltà**). In questi le tre potenze sono già diverse, ma vanno ancora calibrate sulle persone vere: 🏀 Canestro Pazzo, 📖 Il Librone, 🖌️ Vernice Fresca, 🍽️ Cameriere Acrobata, 🐄 Mungi Mungi.
 
 ## I minigiochi
 
@@ -134,6 +134,16 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | 🎈 Palloncino al Limite | pompa a stantuffo + ANNODA 🪢 | Pompa e annoda prima del botto: più è grosso più vale, se scoppia non vale niente. Vedi sotto |
 | 👻 Raggi X | lente a raggi X + CATTURA! ⚡ | Doppio schermo nella villa infestata: guarda sulla TV quali mobili tremano, controllali con lo Scanner privato sul telefono ed evita i Poltergeist trappola! Vedi sotto |
 | 💰 Bottino Pesante | joystick + SPALLATA 💥 | Raccogli tesori dalla fontana centrale, sopporta il peso della pila sulla testa, deposita nelle botole-cassaforte aperte a rotazione e placa gli altri per rubare metà bottino |
+| 🐝 Alveare Cadente | joystick + BALZO 🚀 | Arena 2.5D di esagoni di miele che si incrinano e crollano sotto i piedi: salta oltre i buchi generando un'onda d'urto. **Una sola difficoltà CPU**. Vedi sotto |
+| 🏺 Scavo Faraonico | piccona e spazzola | Tocca per spaccare la roccia e strofina col dito per spazzolare la sabbia: estrai i reperti d'oro evitando la dinamite! **Una sola difficoltà CPU**. Vedi sotto |
+| 🥁 Maestro del Ritmo | quattro tamburi a tempo | Ascolta la sequenza musicale del Maestro sulla TV e ripetila a tempo sui 4 pad `2×2` del telefono! 5 round con Gran Finale ×1,5. **Una sola difficoltà CPU**. Vedi sotto |
+| 🏎️ Tutto di Traverso | due pedali ⬅️ ➡️ | Gara di kart vista dall'alto, 3 giri: un pollice curva, tutti e due insieme in curva fanno derapare e caricano il Mini-Turbo. **BOT CPU: una sola difficoltà**. Vedi sotto |
+| ☄️ Rimbalzo Rovente | joystick + TIRA ☄️ / PARATA 🛡️ | Pinball-dodgeball in un'arena ottagonale: scaglia le sfere cometa di sponda o para al volo i tiri altrui e rispediscili a velocità turbo. Vedi sotto |
+| 🧱 Che Sagoma! | marionetta: trascini mani e piedi | Sei una marionetta: mettiti nella posa del buco che si avvicina sulla TV, altrimenti… SPLAT! Dieci muri, l'ultimo d'oro vale doppio. **BOT CPU: una sola difficoltà**. Vedi sotto |
+| 🐑 Lazo al Volo | joystick + TIRA! 🪢 | La tua corsa è la tua corda: gira attorno alle pecore (e agli amici!) per chiudere il cappio evitando il caprone nero; ultimi 15 s transumanza ×2. **Una sola difficoltà CPU**. Vedi sotto |
+| ⛈️ Piove sul Bagnato | joystick + SCAMBIA 🔄 | Patata bollente fisica in arena: la nuvola nera insegue la sua preda, le piove addosso e la fulmina; premi SCAMBIA! per passarla a chi stai mirando. **Una sola difficoltà CPU**. Vedi sotto |
+| 🪚 Tira e Molla | sega a due (trascina avanti e indietro) | Cooperativo a coppie: ai due capi dello stesso segone si taglia solo muovendosi insieme, un compagno diverso a ogni manche. **Una sola difficoltà CPU**. Vedi sotto |
+| 🔨 Chi Offre di Più? | paletta da asta | Asta al rialzo in 6 lotti con dobloni contati, indizi privati e bluff: appoggia il pollice, alza il telefono e molla quando il prezzo sale troppo! **Una sola difficoltà CPU**. Vedi sotto |
 
 ### 🐙 Il Polpo (uno contro tutti)
 
@@ -372,6 +382,105 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - **💥 SPALLATA!**: scatto di `0,26 s` (ricarica `1,6 s`). Se urti un avversario non immune, gli fai cadere a terra **metà del bottino** (priorità ai pezzi più preziosi, bloccati per la vittima `0,9 s`), lo stordisci `0,55 s` e gli dai `1,4 s` di immunità. Se vai a vuoto, **inciampi** per `0,65 s`!
 - **Gran Finale (55 s totali)**: negli ultimi **12 s** scatta la **Febbre del Diamante** con pioggia di gemme e classifica segreta sulla TV. Contano solo i punti in cassaforte (a parità spareggia il valore ancora in mano).
 
+### 🐝 Alveare Cadente (sopravvivenza su favo esagonale)
+
+> ⚠️ **BOT CPU: una sola difficoltà** — Facile, Normale e Difficile giocano tutti uguali.
+
+- **Zero camping**: tutti i giocatori (3–16) partono in cerchio simmetrico su un grande favo 2.5D di esagoni di miele (`91` celle per 3–8 giocatori, `127` per 9–16). Dopo `1,5 s` di grazia iniziale, ogni esagono calpestato si incrina e precipita nel miele in **`1,4 s`**.
+- **🚀 BALZO!**: tuffo in avanti ad arco (ricarica `1,7 s`) che permette di scavalcare fino a **2 esagoni mancanti** senza cadere e genera all'atterraggio un'onda d'urto che **incrina i 6 esagoni adiacenti, che cedono prima (`0,75 s`)**, spingendo leggermente via gli avversari vicini.
+- **Escalation in 2 atti (`65 s` totali)**:
+  - **0–40 s (Miele Vivo)**: gli esagoni caduti ricrescono dal miele dopo `2,5 s` (con `0,7 s` di bolle dorate di preavviso).
+  - **40–65 s (Crollo Finale)**: gli esagoni precipitati **non ricrescono più**; da **`48 s`** l'anello esterno si sgretola progressivamente verso il centro (poi il secondo anello da `57 s`).
+- Vince l'ultimo rimasto in piedi (o tutti i sopravvissuti a pari merito allo scadere); i caduti sono ordinati dal più resistente al primo caduto.
+
+### 🏺 Scavo Faraonico (maschera tattile "Piccona e Spazzola")
+
+> ⚠️ **BOT CPU: una sola difficoltà** — Facile, Normale e Difficile giocano tutti uguali.
+
+- **Un solo dito, due gesti naturali** sulla lastra `16×12`: **colpetto secco (`⛏️ Piccone`)** per crepare una chiazza `3×3` di crosta di roccia dura trasformandola in sabbia; **strofinamento continuo (`🖌️ Spazzola`)** per spazzare via la sabbia dorata (sulla roccia dura scivola senza romperla).
+- **Rischio/velocità**: estrai i reperti sepolti (**🏺 Anfora +2**, **👑 Maschera +3**, **🪲 Scarabeo Reale +5**, all'`80%` di scoperta) per passare subito alla lastra successiva (`#1, #2, #3…`, identica per tutti). Se scopri il rosso di una **🧨 Dinamite**, fermati subito lì: a `5` celle scoperte (o con una picconata diretta senza roccia sopra) esplode (**−2 pt** e `1,5 s` di stordimento). Se liberi tutti i reperti senza esplosioni: **`+1 pt` bonus *"Scavo Pulito!"***.
+- **TV anti-sbirciata**: la TV mostra solo la mensola del museo con i reperti accumulati, l'esploratore e l'avanzamento della lastra corrente — mai la mappa nascosta di reperti e dinamiti. Negli ultimi **`12 s`** (`55 s` totali) scatta **`🌟 CAMERA DEL FARAONE!`** con uno Scarabeo Reale extra da `+5 pt` su ogni nuova lastra.
+
+### 🥁 Maestro del Ritmo (Call & Response musicale)
+
+> ⚠️ **BOT CPU: una sola difficoltà** — Facile, Normale e Difficile giocano tutti uguali.
+
+- **Quattro strumenti armoniosi e accessibili (`2×2`)** identici su TV e telefono (colore + emoji + forma + nota dell'accordo maggiore di Do): **🔴 `🥁` `▲` Tamburo** (`Do`), **🟡 `🎺` `●` Tromba** (`Mi`), **🟢 `🎹` `■` Synth** (`Sol`), **🔵 `🔔` `★` Campana** (`Do alto`).
+- **5 round progressivi**: `3` note in quarti (`110 BPM`), `4` note (`114 BPM`), `4` note con `1` sincope (`116 BPM`), `5` note (`120 BPM`) e **`🌟 GRAN FINALE BIS!`** da `6` note (`124 BPM`, **punti `×1,5`**).
+- **Zero latenza e anti-copia**: i tocchi vengono timbrati sul `pointerdown` con l'orologio sincronizzato `api.ora()` rispetto a `tZero`. Sulla TV durante l'esecuzione gli avatar battono a tempo con note bianche neutre `♪` senza mai mostrare il colore premuto; la barra-spartito riaccende la soluzione solo a battuta conclusa.
+- **Punti**: *Perfetto* (`±95 ms`) = `+3`, *Buono* (`±220 ms`) = `+2`, *Quasi* (`±380 ms`) = `+1`, errore/mancata = `0`, tocco extra = `-1` (mai sotto `0` nel round). **Bonus `🔥 ASSOLO PERFETTO` (`+3` prima del moltiplicatore)** se tutte le note sono *Perfetto* o *Buono* senza tocchi extra. A parità di punti spareggia il numero totale di note *Perfetto*.
+
+### 🏎️ Tutto di Traverso (kart, derapate e Mini-Turbo)
+
+> ⚠️ **BOT CPU: una sola difficoltà** — Facile, Normale e Difficile giocano tutti uguali.
+
+- **Due pedali, occhi sulla TV**: il kart accelera da solo. Tutta la metà sinistra del telefono è `⬅️`, tutta la destra è `➡️` (va bene tenerlo in orizzontale o in verticale).
+- **Derapata**: mentre curvi con un pollice, appoggia **anche l'altro**. Il kart si intraversa e gira più stretto. Dopo **0,50 s** arrivano le scintille **blu** 🔹, dopo **1,15 s** quelle **oro** 🔸. Alza un pollice e parte il **Mini-Turbo** (blu +34% per 0,95 s, oro +54% per 1,45 s). Se premi i due pedali andando dritto, invece, freni.
+- L'oro chiede una curva a U intera (circa 190°): i tre tornanti della pista sono fatti apposta, ma bisogna entrarci larghi. Toccare il **cordolo** rallenta e fa perdere la carica.
+- **In pista**: 4 pedane **⚡** (spinta di 0,85 s) e 4 macchie d'**olio 🛢️** all'esterno delle curve (testacoda di 0,7 s). Col Turbo Oro sull'olio si passa indenni e chi viene speronato vola via. Le posizioni cambiano a ogni gara.
+- **Partenza equa**: ognuno deve percorrere esattamente 3 giri **dal proprio posto in griglia**, quindi partire dietro non è uno svantaggio di distanza (chi parte dietro taglia il traguardo un attimo prima della linea disegnata). I posti sono a sorte e nei primi 2 secondi i kart si attraversano.
+- **🔥 Ultimo giro**: quando il primo lo comincia compaiono 2 **stelle ⭐** che danno subito il Super Turbo (tornano dopo 5 secondi).
+- **Fine**: dal primo arrivo restano **12 secondi** (e comunque non si superano i 75). In classifica prima chi è arrivato, per tempo, poi gli altri per strada percorsa.
+
+### ☄️ Rimbalzo Rovente (pinball-dodgeball)
+
+> ⚠️ **BOT CPU: una sola difficoltà** — Facile, Normale e Difficile giocano tutti uguali.
+
+- Tutti i giocatori (3–16) in un'**arena ottagonale** con 8 sponde elastiche e una torretta al centro, **60 secondi senza eliminazioni**. Telefono: **joystick** (muove e mira) e **un solo pulsante** che cambia da solo.
+- **Raccolta**: passando su una sfera spenta a mani vuote la prendi (2 sfere fino a 5 giocatori, 3 fino a 10, poi 4). Con la sfera corri al 90% e hai **3,5 secondi** per tirarla: altrimenti **scotta** e ti scoppia nei guanti (−1). Negli ultimi 1,2 s lampeggia di rosso sulla TV.
+- **☄️ TIRA**: la sfera prende il tuo colore, rimbalza sulle pareti e sulla torretta e si spegne al **terzo rimbalzo** sulle pareti (o dopo 2,6 s). Le tue sfere non ti colpiscono mai.
+- **🛡️ PARATA** (a mani vuote): scudo per **0,28 secondi**, ricarica 0,95 s (dimezzata se va a segno). La sfera parata diventa tua e riparte a velocità turbo dove punta il joystick, o dritta a chi l'ha tirata se il joystick è fermo.
+- **Punti**: colpo diretto **+2**, di sponda o dopo una parata **+3**, chi è colpito **−1** (mai sotto zero), resta stordito un attimo, poi per poco è immune e lampeggia. A parità vince chi ha fatto più colpi di sponda o in parata.
+- **🌟 Maxi-Cometa d'Oro**: a **45 secondi** la spara la torretta; è più grossa e tutti i suoi colpi valgono **doppio** (+4, +6).
+- Negli **ultimi 10 secondi** la TV nasconde la classifica.
+
+### 🧱 Che Sagoma! (la marionetta e il buco nel muro)
+
+> ⚠️ **BOT CPU: una sola difficoltà** — Facile, Normale e Difficile giocano tutti uguali.
+
+- **Telefono**: la tua marionetta a tutto schermo, con quattro maniglie (mani gialle, piedi azzurri). Si trascinano anche tutte insieme e **restano dove le lasci**, da un muro all'altro. Il dito non copre la maniglia: conta di quanto lo sposti. `↺` rimette la marionetta dritta.
+- **Occhi sulla TV**: il buco e il nome della posa si vedono solo lì; il telefono non suggerisce niente. Nei riquadri in basso ci sono le marionette di tutti, dal vivo, ma il buco ci compare solo dopo l'impatto.
+- **Dieci muri in circa 80 secondi**, nessuna eliminazione: normali 🧱, **fantasma** 👻 (dopo 2 secondi un sipario copre il buco), **a testa in giù** 🙃 (si capovolge tutto sulla TV, sul telefono no), **ballerino** 🔀 (a metà strada cambia forma: conta l'ultima), **lampo** ⚡ (4 secondi) e il **Muro d'Oro** 👑 finale, che cambia forma e vale doppio.
+- **Punti** (si guarda quanto è lontano ogni arto da dove dovrebbe stare): **Perfetto** 12, altrimenti da 0 a 10 secondo la precisione; se un arto è proprio fuori è **SPLAT!** (0–3 punti). Dopo l'impatto le maniglie sul telefono diventano verdi, gialle o rosse: così vedi quale arto era fuori posto.
+- Negli ultimi due muri la TV nasconde i punti 🤫. A parità di punti vince chi è stato in media più preciso.
+
+### 🐑 Lazo al Volo (cattura per accerchiamento)
+
+> ⚠️ **BOT CPU: una sola difficoltà** — Facile, Normale e Difficile giocano tutti uguali.
+
+- **La tua corsa è la tua corda**: tutti i giocatori (`3–16`) partono sullo stesso ovale su un prato `44×22`. Correndo si srotola il lazo dietro di te (lunghezza massima `18` u, minima `6` u per tirare); da fermo la corda resta dov'è. Quando superi la lunghezza minima compare l'anteprima del cappio con la linea tratteggiata verso la coda.
+- **Cattura e rischio**: premendo **🪢 TIRA!** chiudi il cappio e acchiappi tutto quello che è dentro (regola *nonzero*, funziona anche se la corda si incrocia da sola). Più pecore in un colpo, più punti: `1, 3, 6, 10, 15…` (poi `+3` per ogni pecora extra), con **pecore d'oro `+3`**. Se dentro c'è il **caprone nero**, la corda si spezza (`CRAC!`, `0` punti e `1,1 s` di stordimento).
+- **Lazo agli amici**: gli altri giocatori non immuni nel cappio restano legati per `0,9 s` (poi `4 s` di immunità), perdono fino a `2` punti (mai sotto `0`) e chi tira guadagna `max(1, punti persi)` (mai raddoppiato).
+- **Transumanza (`60 s` totali)**: negli ultimi **`15 s`** il cielo e il prato virano al tramonto arancione, entrano più pecore dai 4 cancelli e i punti delle pecore raddoppiano (`×2`). Negli ultimi `10 s` i punteggi sulla TV sono nascosti (`🤫`). A parità di punti vince chi ha fatto la presa migliore.
+
+### ⛈️ Piove sul Bagnato (patata bollente fisica in arena)
+
+> ⚠️ **BOT CPU: una sola difficoltà** — Facile, Normale e Difficile giocano tutti uguali.
+
+- **La nuvola ce l'ha con te**: nella piazza (`44×22`, 3–16 giocatori) girano da `1` a `4` nuvole nere (`1` per 3 giocatori, `2` per 4–7, `3` per 8–11, `4` per 12–16). Ogni nuvola insegue sempre una preda accelerando progressivamente (`8,2 → 12,5 u/s`), bagna chiunque passi sotto (`2 L/s`) e ogni `5 s` scaglia un fulmine (`+4 L` e `0,7 s` di stordimento, con `0,9 s` di lampeggio di preavviso).
+- **Rimonta automatica**: dopo ogni fulmine la nuvola punta il giocatore più asciutto non già inseguito (mai due volte di fila lo stesso). Chi passa "sotto il naso" a una nuvola lontana dalla sua preda se la prende.
+- **🔄 SCAMBIA!**: ti scambi di posto con chi stai mirando (ricarica `5 s`, immunità `1,2 s`) e gli passi la tua nuvola (lui non può restituirla per `1 s`). Sul telefono lo sfondo diventa temporale con bordo giallo pulsante quando sei la preda.
+- **Sole e Diluvio (`60 s` totali)**: il raggio di sole vagante asciuga `1,6 L/s` divisi tra chi c'è sotto. Negli ultimi `15 s` scatta il **Diluvio** (nuvole più larghe `×1,25`, pioggia `×1,4`, velocità `×1,1`); negli ultimi `10 s` i litri spariscono dalla TV (`🤫 Chi è il più asciutto?`). Vince chi resta **più asciutto** (meno litri).
+
+### 🪚 Tira e Molla (cooperativo a coppie)
+
+> ⚠️ **BOT CPU: una sola difficoltà** — Facile, Normale e Difficile giocano tutti uguali.
+
+- **A coppie ai due capi della stessa sega**: tre manche da `16 s` (circa `65 s` in tutto), ogni volta con un compagno diverso. Sul telefono si trascina il manico avanti e indietro; la lama taglia solo di quanto **si muovono tutti e due nello stesso verso**, quindi comanda il più lento.
+- **La banda del paese** sulla TV batte il tempo (`⬅️ TIRA!` / `MOLLA! ➡️`), più svelta a ogni manche. È un consiglio: due che si intendono possono andare più veloci.
+- **Fuori tempo la lama si piega**, e se si insiste **TWANG!**: incastrata per `0,9 s`. Il bordo del telefono (verde, giallo, rosso) dice come si sta andando.
+- **Punti**: le fette della coppia contano per tutti e due; **l’ultima manche vale doppio**. La classifica si vede dopo le prime due manche, poi resta segreta fino ai risultati.
+- **Il Compare 🤠**: in numero dispari chi resta senza compagno sega con lui (mai due volte la stessa persona). Subentra anche se un pollice resta fermo per `2,5 s` o il telefono si scollega: le fette di quel tempo contano solo per chi c’è.
+
+### 🔨 Chi Offre di Più? (asta con indizi segreti e bluff)
+
+> ⚠️ **BOT CPU: una sola difficoltà** — Facile, Normale e Difficile giocano tutti uguali.
+
+- **6 lotti all'incanto** (`5` oggetti buffi + **🧰 La Cassa Misteriosa** finale da `0` a `45 ⭐`): ogni giocatore parte con **`40` dobloni 💰** per tutta la partita e si vendono circa `n / 3` pezzi uguali per lotto (`1` con 3 giocatori, `3` con 8, `5` con 16).
+- **Informazioni segrete e bluff**: in ogni lotto ciascun telefono riceve **in privato** un indizio vero sul valore (`almeno`, `al massimo`, `tra`) e **una sola volta a partita** (mai sulla Cassa) la **🤫 soffiata esatta**. La TV non mostra mai gli indizi né il valore vero prima del colpo di martello.
+- **Il telefono è la tua paletta**: appoggia il pollice e alza il telefono in aria davanti a tutti mentre il prezzo sale (`1 → 60` dobloni). Staccare il pollice per più di `0,25 s` ti fa ritirare (se resti senza soldi esci da solo **`AL VERDE!`**). Se il prezzo finale supera il valore vero del pezzo, l'ultimo giocatore ritiratosi volontariamente incassa **`+4` dobloni di mancia bluff 😈**.
+- **Punti finali**: ogni pezzo aggiudicato vale le sue stelle `⭐`; a fine partita **ogni `2` dobloni avanzati valgono `1` stella**. A pari stelle decidono prima i dobloni rimasti, poi il tempo totale con la paletta alzata (*coraggio*). Nell'ultimo lotto la TV nasconde le stelle (`⭐ ?`).
+
 ## Cose da sapere
 
 - Se un telefono si spegne o perde la connessione, basta riaprire la pagina: si rientra al proprio posto con la propria schermata.
@@ -468,6 +577,16 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 - le regole di Palloncino al Limite (`test/palloncino.test.mjs`): valore più che proporzionale, serie uguale per tutti dallo stesso seme, segnali della gomma, scoppio e stordimento, nodo e punti in cassa, palloncino aperto allo scadere che non vale, limite all'aria al secondo, spareggio;
 - le regole di Raggi X (`test/fantasmi.test.mjs`): segretezza della vista TV (nessun `tipo` esposto e trappole indistinguibili dai fantasmi), raggio circolare della lente privata, cattura `+1`/`+3`, rimozione anti-doppio colpo, trappola `−2` (mai sotto `0`) con cortocircuito `2,0 s`, ricarica `1,3 s` e fase finale di Mezzanotte;
 - le regole di Bottino Pesante (`test/bottino.test.mjs`): velocità decrescente col peso fino al 55%, deposito solo su botole aperte e rotazione 1/2 casseforti, spallata a segno con caduta di metà bottino (priorità ai più preziosi), blocco raccolta vittima, immunità e inciampo a vuoto, partenze simmetriche per 3/8/16 giocatori e punteggio finale con spareggio;
+- le regole di Alveare Cadente (`test/alveare.test.mjs`): conversione `hexAPiano` ↔ `pianoAHex`, conteggio celle (`91` per `R=5`, `127` per `R=6`), partenze simmetriche equidistanti per 3/8/16 giocatori, incrinatura e crollo dopo `1,4 s`, ricrescita prima di `40 s` e stop ricrescita dopo `40 s`, sorvolo dei buchi durante `🚀 BALZO`, onda d'urto sui 6 esagoni adiacenti e classifica finale;
+- le regole di Scavo Faraonico (`test/scavo.test.mjs`): determinismo di `generaLastra(seme, k)` e assenza di sovrapposizioni con margine >= 1 cella, roccia 35–45%, `spazzola` solo su sabbia (`1 → 0`) vs `piccone` `3×3` su roccia (`2 → 1`), limite *token bucket*, estrazione all'`80%`, dinamite sicura a `1–4` celle ed esplosione a `>= 5` o su picconata diretta (`-2 pt`, mai sotto `0`, blocco `1,5 s`), cambio lastra automatico con bonus *Scavo Pulito* e *Camera del Faraone*;
+- le regole di Maestro del Ritmo (`test/ritmo.test.mjs`): determinismo di `generaProgramma(seme)` sui 5 round crescenti (`3, 4, 4, 5, 6` note, `×1,5` al 5° round, pad sempre in `0..3`), `valutaEsecuzione` per finestre *Perfetto/Buono/Quasi*, bonus *Assolo Perfetto*, penalità tocchi extra senza mai scendere sotto `0`, moltiplicatore del Gran Finale e spareggio sul numero di note *Perfetto*;
+- le regole di Tutto di Traverso (`test/derapata.test.mjs`): pista ad anello chiuso senza tratti che si toccano, stessa distanza per 3/8/16 kart, sterzata e derapata, soglie blu e oro, Mini-Turbo al rilascio, cordoli (nessuno esce o si incastra), olio, pedane, sportellate, ultimo giro, 12 secondi finali e classifica;
+- le regole di Rimbalzo Rovente (`test/rimbalzo.test.mjs`): partenze in cerchio nell'ottagono, raccolta, sfera che scotta, rimbalzo speculare e spegnimento al terzo, colpo diretto/di sponda/in contro-parata, penalità mai sotto zero e Maxi-Cometa d'Oro doppia;
+- le regole di Che Sagoma! (`test/sagoma.test.mjs`): 24 pose (anche specchiate) tutte raggiungibili e ben diverse tra loro, gomiti e ginocchia lunghi giusti e senza scatti, specchio, giudizio e punti mai negativi, 10 muri uguali dallo stesso seme senza pose ripetute con il Muro d'Oro in fondo, pose dalla rete controllate e limitate;
+- le regole di Lazo al Volo (`test/lazo.test.mjs`): `dentroPoligono` (orario, antiorario, concavo, corda incrociata), `stendiCorda` (tetto `CORDA_MAX` e fermo), `tira` (punti `1/3/6/10/15/18`, oro `+3`, doppio da `45 s`, rifiuti per corda corta/ricarica/ko/legato), caprone (`0` punti, `1,1 s` ko, corda azzerata), giocatore legato (perdita max `2`, mai sotto `0`, immunità), partenze simmetriche per 3/8/16 giocatori, rimpiazzi e determinismo per seme;
+- le regole di Piove sul Bagnato (`test/nuvola.test.mjs`): `scambia` (inversione posizioni, passaggio nuvola, immunità `1,2 s`, ricarica `5 s` / `1 s`, blocchi da stordito/volo/ricarica/fuori portata), `bersaglioScambio` (priorità al cono di mira e fallback al più vicino), `piuAsciutto` (mai la preda di prima né quella di un'altra nuvola), pioggia, fulmine, raggio di sole condiviso mai sotto `0`, diluvio unico, invariante nessuna preda doppia per 3–16 giocatori, partenze simmetriche e determinismo da seme;
+- le regole di Tira e Molla (`test/segone.test.mjs`): coppie senza ripetizioni da 3 a 16 (e il Compare mai due volte alla stessa persona), taglio solo nello stesso verso, resa e velocità utile, strappo e ripartenza dopo `0,9 s`, segatore automatico a tempo con un altro o con una persona, Compare dopo `2,5 s` fermi con le fette solo al compagno, ultima manche doppia;
+- le regole di Chi Offre di Più? (`test/asta.test.mjs`): curva `prezzo` monotona in `[1, PREZZO_MAX]`, `pezzi` per 3/8/16 giocatori, `programma` deterministico con indizi veri e una sola soffiata esatta mai sulla Cassa, equità di `vincitori` a pari istante, lotto intero (prezzo dell'ultima uscita, affare a `1`, al verde, invenduto, grazia `0,25 s`, mancia bluff solo se `p > valore` e ritiro volontario), conversione dobloni→stelle con spareggio e verifica di segretezza sulle viste della partita simulata;
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
 - le regole di Canestro Pazzo (`test/canestro.test.mjs`): fasi dei canestri, gesto del dito, esito dei tiri, punti, volo dei canestri; del Librone (`test/librone.test.mjs`): ritmo, buchi raggiungibili, chi si salva; di Vernice Fresca (`test/vernice.test.mjs`): pittura e conteggio; di Cameriere Acrobata (`test/cameriere.test.mjs`): fisica dell'asta, vento, classifica; di Mungi Mungi (`test/mungi.test.mjs`): programma delle mucche, tirate alternate, calci;
 - il Quiz (`test/quiz.test.mjs`): tutte le domande vere di `domande-quiz.txt` (formato, 4 risposte diverse, nessuna doppia), blocchi scritti male scartati da soli, pescaggio in parti uguali senza ripetizioni, punti e bonus, pari merito, CPU, rotta del server;
