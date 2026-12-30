@@ -1190,6 +1190,19 @@ button {
   color: var(--giallo);
 }
 
+.tq-domanda {
+  flex: none;
+  background: rgba(255, 255, 255, 0.14);
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-radius: 18px;
+  padding: 10px 14px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .tq-opzioni {
   flex: 1 0 auto;
   display: grid;
@@ -1299,6 +1312,11 @@ button {
 
 /* Telefono in orizzontale: due risposte per riga. */
 @media (orientation: landscape) and (max-height: 500px) {
+  .tq-domanda {
+    font-size: 17px;
+    padding: 6px 12px;
+  }
+
   .tq-opzioni {
     grid-template-columns: 1fr 1fr;
   }

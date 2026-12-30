@@ -1,4 +1,4 @@
-// Quiz sul telefono: in alto solo i propri punti, poi le quattro risposte e CONFERMA,
+// Quiz sul telefono: in alto i propri punti, la domanda, le quattro risposte e CONFERMA,
 // l'attesa (senza mostrare che cosa si è scelto) e l'esito con il dettaglio dei punti.
 
 import { LETTERE } from './regole.js';
@@ -21,6 +21,7 @@ export function montaQuiz(el, api) {
       <div class="tel-quiz scorre">
         ${barra()}
         <div class="tq-info">${v.numero}/${v.totale} · ${esc(v.categoria)}${v.doppia ? ' · <b>⭐ doppi</b>' : ''}</div>
+        ${v.testo ? `<div class="tq-domanda">${esc(v.testo)}</div>` : ''}
         <div class="tq-opzioni">${v.opzioni
           .map((o, i) => `<button data-i="${i}"><span class="tq-lettera">${LETTERE[i]}</span><span class="tq-testo">${esc(o)}</span></button>`)
           .join('')}</div>

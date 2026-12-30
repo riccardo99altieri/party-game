@@ -103,7 +103,7 @@ export function creaScenaQuiz(app, { quiz, onSalva, onMostrata, onPodio, onLobby
     };
     if (quiz.fase === 'domanda') {
       const r = quiz.risposte[id];
-      return { ...v, opzioni: d.opzioni, confermata: !!r?.confermata, selezione: r?.confermata ? null : (r?.opzione ?? null) };
+      return { ...v, testo: d.testo, opzioni: d.opzioni, confermata: !!r?.confermata, selezione: r?.confermata ? null : (r?.opzione ?? null) };
     }
     return {
       ...v,
