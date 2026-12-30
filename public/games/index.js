@@ -1,7 +1,7 @@
 // Registro dei minigiochi. Per aggiungerne uno: crea la cartella games/<id>/
 // con host.js e phone.js (vedi LEGGIMI.md) e aggiungi l'id qui sotto.
 
-export const ELENCO = ['sumo', 'lumache', 'bocce', 'filo', 'manoferma', 'galleria', 'colore', 'twister', 'fuoco', 'unico', 'ali', 'polpo', 'bomba', 'pollici', 'intruso', 'uomonero', 'fightclub', 'capro', 'canestro', 'librone', 'vernice', 'cameriere', 'mungi', 'spazzatutto', 'pompieri', 'palloncino', 'fantasmi', 'bottino', 'alveare', 'scavo', 'ritmo', 'derapata', 'rimbalzo'];
+export const ELENCO = ['sumo', 'lumache', 'bocce', 'filo', 'manoferma', 'galleria', 'colore', 'twister', 'fuoco', 'unico', 'ali', 'polpo', 'bomba', 'pollici', 'intruso', 'uomonero', 'fightclub', 'capro', 'canestro', 'librone', 'vernice', 'cameriere', 'mungi', 'spazzatutto', 'pompieri', 'palloncino', 'fantasmi', 'bottino', 'alveare', 'scavo', 'ritmo', 'derapata', 'rimbalzo', 'sagoma', 'lazo', 'nuvola', 'segone', 'asta'];
 
 // Icone e nomi dei tipi di controllo (per le schede del catalogo).
 export const CONTROLLI = {
@@ -36,6 +36,11 @@ export const CONTROLLI = {
   ritmo: { emoji: '🥁', nome: 'Quattro tamburi a tempo' },
   pedali: { emoji: '🏎️', nome: 'Due pedali e derapata' },
   parata: { emoji: '☄️', nome: 'Joystick, tiro e parata' },
+  marionetta: { emoji: '🧵', nome: 'Marionetta' },
+  lazo: { emoji: '🪢', nome: 'Joystick e lazo' },
+  scambio: { emoji: '⛈️', nome: 'Joystick e scambio' },
+  sega: { emoji: '🪚', nome: 'Sega a due' },
+  paletta: { emoji: '🙋', nome: 'Paletta da asta' },
 };
 
 export async function caricaHost() {

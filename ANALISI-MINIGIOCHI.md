@@ -231,6 +231,37 @@ Serve a due scopi:
 - **Telefono**: Punti in alto, `widgets.joystick` (muove e mira) + un solo `widgets.pulsante` contestuale **☄️ TIRA!** (con la sfera) / **🛡️ PARATA!** (a mani vuote, tendina di ricarica `0,95 s`), vibrazione e avvisi visivi per iOS.
 - **Meccanica TV & Architettura**: Ottagono regolare (apotema `11,5`) con torretta solida; rimbalzo speculare `v' = v − 2(v·N)N`, spegnimento al terzo rimbalzo sulle pareti o dopo `2,6 s`; tiro `17,5 u/s`, turbo `24,5 u/s`; finestra di parata `0,28 s` (raggio `1,55`); regola "Scotta!" dopo `3,5 s` in mano; partenze in cerchio chiuso e sfere iniziali sfasate con `seeded(seme)`. Sponde al neon che si accendono al rimbalzo, scie colorate, cupola di parata, classifica nascosta negli ultimi 10 s. CPU a **una sola difficoltà**.
 
+### 34. 🧱 Che Sagoma! (`sagoma`)
+- **File**: `public/games/sagoma/regole.js` · `public/games/sagoma/disegno.js` · `public/games/sagoma/host.js` · `public/games/sagoma/phone.js`
+- **Obiettivo**: Mettere la propria marionetta nella posa del buco prima che il muro arrivi: 10 muri in circa 82 s, senza eliminazioni (3–16 giocatori). Punti per precisione (`12` perfetto, `0–10` altrimenti), Muro d'Oro finale `×2`, spareggio sulla qualità media.
+- **Telefono**: **Marionetta multi-touch**: quattro maniglie (mani e piedi) trascinate insieme con `pointerId` diversi, trascinamento relativo (presa entro `70 px`), restano dove le lasci. Si mandano 8 interi al massimo ogni `60 ms` e solo se cambiano. Mai il nome o la forma del buco. Dopo l'impatto le maniglie si colorano per arto; ogni vibrazione ha un segnale visivo per iOS.
+- **Meccanica TV & Architettura**: Scheletro in "unità corpo" col bacino in `(0, 0)`: gomiti e ginocchia calcolati da `piega` senza scatti. `disegno.js` è condiviso tra TV e telefono (`marionetta`, `impronta` per il buco). 24 pose su 3 livelli, scaletta fissa di 10 muri con pose da `seeded(seme)` e sei tipi (`normale`, `fantasma`, `capovolto`, `cambio`, `lampo`, `oro`). L'host ricontrolla e limita ogni posa, aspetta `0,12 s` dopo l'impatto e poi rivela i risultati a cascata; punti nascosti negli ultimi 2 muri.
+- **CPU**: **una sola difficoltà** (cervello unico in `host.js`): decide una volta sola per ogni buco che vede, con errore a campana, poi muove due arti alla volta.
+
+### 35. 🐑 Lazo al Volo (`lazo`)
+- **File**: `public/games/lazo/regole.js` · `public/games/lazo/host.js` · `public/games/lazo/phone.js`
+- **Obiettivo**: Corsa al bestiame per accerchiamento (`60 s`, nessuna eliminazione, 3–16 giocatori): correre attorno alle pecore srotolando la propria corda (`CORDA_MAX = 18`, `CORDA_MIN = 6`) e premere **🪢 TIRA!** per chiudere il cappio e catturare tutto quello che è dentro (punti triangolari `1/3/6/10/15`, poi `+3` per pecora; oro `+3`), evitando il **caprone nero** (`0` pt, corda spezzata, `1,1 s` ko) e legando anche gli altri giocatori (`0,9 s` legato, poi `4 s` immune, perdita `min(2, punti)` e guadagno `max(1, persi)` mai raddoppiato).
+- **Telefono**: Fascia superiore col colore giocatore (testo base + avvisi lampo e lampeggio oro per `k >= 5` + lampo rosso schermo intero su caprone), `widgets.joystick` fluttuante a sinistra (`Corri!`) + `widgets.pulsante` rotondo **🪢 TIRA!** a destra con tendina `.cd` (`0,7 s`) e doppio aspetto spento (`Corda corta`, trema senza inviare) / acceso (verde brillante pulsante). Occhi 100% sulla TV; ogni vibrazione è sempre abbinata a feedback visivo per iOS.
+- **Meccanica TV & Architettura**: Prato `44×22` (`SCALA = 39`, centro `(960, 604)`) con strisce tagliate, fiori/ciuffi fissi, staccionata e 4 cancelli aperti per i rimpiazzi (`0,12 s`). Algoritmo di chiusura *nonzero winding* (`dentroPoligono`) che gestisce anche corde auto-intersecanti e versi orario/antiorario; anteprima trasparente del cappio con tratteggio dalla lunghezza minima. Sprite offscreen per pecora bianca, d'oro (scintille) e caprone nero (corna, occhi rossi, fumo) con zampette animate. Negli ultimi `15 s` scatta la **🌅 Transumanza** (tramonto arancione, più pecore e punti doppi); negli ultimi `10 s` classifica segreta (`🤫`). Spareggio sulla presa migliore (`punti + min(migliore, 99) * 0.01`). **Bot CPU: una sola difficoltà** (cervello unico leggero che valuta 6 pecore candidate evitando caproni, gira attorno con raggio `2,5–3,0` u tenendo il centro a `>= 3` u dal recinto e tira dopo `5,2–6,0` rad con `75%` di accortezza sul caprone).
+
+### 36. ⛈️ Piove sul Bagnato (`nuvola`)
+- **File**: `public/games/nuvola/regole.js` · `public/games/nuvola/host.js` · `public/games/nuvola/phone.js`
+- **Obiettivo**: Patata bollente fisica in arena (`60 s`, nessuna eliminazione): evitare le `1–4` nuvole nere che inseguono la propria preda, piovono addosso (`2 L/s`) e fulminano ogni `5 s` (`+4 L`, `0,7 s` stordimento). Vince chi chiude con **meno litri**.
+- **Telefono**: Layout verticale con `widgets.joystick` fluttuante a sinistra (`Corri e mira!`) + `widgets.pulsante` rotondo **🔄 SCAMBIA!** a destra con tendina `.cd` (`5 s`) e impulso quando si è preda e carichi. Quando sei la preda tutto lo sfondo diventa temporale (`#1e293b`, gocce animate, bordo giallo pulsante, `⛈️ CE L'HAI TU!`). Vibrazioni sempre abbinate a flash visivo/lampo bianco per iOS. Occhi 100% sulla TV.
+- **Meccanica TV & Architettura**: Piazza `44×22` unità (`SCALA = 39`, centro `(960, 604)`) con pietre chiare, aiuole/panchine esterne, pozzanghere che si asciugano in `6 s` (max `40`), bruciature da fulmine e raggio di sole vagante (`R_SOLE = 2,6`, `1,6 L/s` divisi tra chi c'è sotto). Le nuvole hanno corpo semi-trasparente (`0,85`) `122 px` sopra l'ombra esatta di pioggia, occhi che guardano la preda, lampeggio giallo negli ultimi `0,9 s`, tratteggio colorato alla preda e anellino `🔄` solo attorno a `bersaglioScambio` delle prede. `scambia()` inverte le posizioni in arco (`0,28 s`, `90 px`), passa la nuvola, dà `1,2 s` di immunità e blocca il ricevente per `1 s`. Ultimi `15 s`: **Diluvio** (`raggio ×1,25`, `pioggia ×1,4`, `vel ×1,1`); ultimi `10 s`: litri nascosti sulla TV (`🤫`). **Bot CPU: una sola difficoltà** (cervello unico leggero ogni `0,12–0,25 s`: fuga sotto `7,5 u` scivolando lungo i bordi, avvicinamento all'avversario se preda con `25%` scambio sotto `3 u`, altrimenti sole o passeggio lento).
+
+### 37. 🪚 Tira e Molla (`segone`) — **una sola difficoltà**
+- **File**: `public/games/segone/regole.js` · `public/games/segone/host.js` · `public/games/segone/phone.js`
+- **Obiettivo**: **Cooperativo a coppie** (classifica individuale): in 3 manche da 16 s, ogni volta con un compagno diverso, affettare salame, formaggio e tronco col segone a due manici e sommare più fette possibile (ultima manche doppia).
+- **Telefono**: Rotaia orizzontale con un manico enorme da trascinare avanti e indietro (posizione assoluta `0..1`, al massimo un pacchetto ogni 40 ms), bordo verde/giallo/rosso secondo la sincronia, `TWANG!` quando la lama si incastra.
+- **Meccanica TV & Architettura**: Fisica su host (`regole.js`): taglia il movimento comune dei due pollici, lo scarto piega la lama. Metronomo della “banda del paese”, riquadri delle coppie in `ctx.griglia`. CPU e Compare 🤠 (in numero dispari o per chi è fermo) non inseguono il compagno ma vanno a tempo e si correggono a ogni sua inversione. **CPU a una sola difficoltà**.
+
+### 38. 🔨 Chi Offre di Più? (`asta`)
+- **File**: `public/games/asta/regole.js` · `public/games/asta/host.js` · `public/games/asta/phone.js`
+- **Obiettivo**: Asta al rialzo in `6` lotti (`5` oggetti del catalogo + **🧰 La Cassa Misteriosa** finale da `0` a `45 ⭐`) con portafoglio condiviso di **`40` dobloni 💰** per tutta la partita. Si vendono `max(1, round(n / 3))` pezzi uguali per lotto; i dobloni avanzati valgono `floor(soldi / 2)` stelle ⭐ (spareggio: prima dobloni rimasti, poi secondi con paletta alzata).
+- **Telefono**: Due modalità verticali nettamente separate (prefisso `ast-`, contenitore persistente così il pollice non cade tra le fasi): in `sbircia` carta segreta scura con l'indizio privato vero (`almeno`, `alpiu`, `tra` o la **🤫 soffiata esatta** dorata una volta a partita); in `mani`/`asta` l'indizio scompare e l'intero schermo diventa una **paletta colorata** col proprio avatar da alzare in aria tenendo il pollice premuto (multi-touch `Set` di `pointerId`, `cattura`, `pointercancel`, `blur`/`visibilitychange`, grazia `0,25 s`). Lampi `parte`, `caldo` (*Manca uno!*), `fuori` e `comprato` con vibrazione + segnale visivo per iOS.
+- **Meccanica TV & Architettura**: Sala d'aste in velluto viola con lampadario, cornici storte, banditore con leggio e martelletto animato, piedistallo girevole (emoji a `190 px`), prezzo gigante dinamico (`150→230 px`, da bianco a rosso) e pubblico in `ctx.griglia` con palette colorate alzate/abbassate. **Segretezza tassativa**: nessuna `ctx.vista('*', ...)`, nessun indizio mai disegnato sulla TV, valore svelato solo dopo il colpo di martello e stelle nascoste (`⭐ ?`) nel sesto lotto. Mancia **`😈 BLUFF! +4 💰`** all'ultimo ritiratosi volontario quando `prezzo > valore`. **Bot CPU: una sola difficoltà** (cervello unico onesto che decide il limite una volta per lotto usando solo il proprio indizio e il proprio portafoglio).
+
 ---
 
 ## 3. Categorizzazione Multi-Asse e Spazi Creativi Aperti
@@ -239,21 +270,23 @@ Serve a due scopi:
 
 | Famiglia di Controller | Focus Visivo | Minigiochi Ufficiali Attuali | Autorità Fisica / Rete |
 |---|---|---|---|
-| **Pad Arcade Standard** (Joystick ± 1 bottone) | **100% TV** | `sumo` (Joy+Pugno), `librone` (Solo Joy), `vernice` (Joy+Splat), `spazzatutto` (Joy+Salta), `bottino` (Joy+Spallata), `alveare` (Joy+Balzo), `rimbalzo` (Joy+Tira/Parata) | Host (`host.js`) |
+| **Pad Arcade Standard** (Joystick ± 1 bottone) | **100% TV** | `sumo` (Joy+Pugno), `librone` (Solo Joy), `vernice` (Joy+Splat), `spazzatutto` (Joy+Salta), `bottino` (Joy+Spallata), `alveare` (Joy+Balzo), `rimbalzo` (Joy+Tira/Parata), `lazo` (Joy+Lazo), `nuvola` (Joy+Scambia) | Host (`host.js`) |
 | **Azione Singola / Raffica / Manovella** | **100% TV** | `fuoco` (1 bottone), `ali` (Tap raffica), `lumache` (Manovella) | Host + Clock sync `ora()` |
 | **Ritmo Musicale / Call & Response** | **80% TV / Tatto pad `2×2`** | `ritmo` (4 tamburi luminosi a tempo) | Host + Clock sync `ora()` |
 | **Due Pedali a Tutto Schermo** (tatto cieco) | **100% TV** | `derapata` (Sterzo + due pollici insieme = Derapata) | Host (`regole.js`) |
 | **Gesto Balistico verso la TV** | **Telefono → TV** | `bocce` (Fionda), `canestro` (Flick in avanti) | Gesto su Telefono → Fisica su Host |
 | **Gesto Mimetico + Segnale solo su TV** | **80% TV / Tatto cieco** | `mungi` (2 pollici in giù alternati) | Host (`regole.js`) |
 | **Multi-Touch / Postura Speciale** | **90% Telefono** | `twister` (5 dita 1 mano sul tavolo), `pollici` (2 pollici su binari), `bomba` (4 gesti), `pompieri` (2 pollici = telo elastico) | Telefono + Seme / Host timer |
+| **Multi-Touch / Postura Speciale** (marionetta) | **50% TV (il buco) + 50% Telefono (la posa)** | `sagoma` (mani e piedi trascinati insieme) | Posa dal Telefono → Giudizio su Host (`regole.js`) |
 | **Dosaggio Analogico del Gesto (*Push-Your-Luck*)** | **Tatto + occhi sulla TV** | `palloncino` (Pompa a stantuffo + Annoda) | Host (`regole.js`) |
 | **Maschera Canvas Tattile (*Piccona e Spazzola*)** | **90% Telefono** | `scavo` (`Tap` Roccia + `Drag` Sabbia) | Predizione Telefono + Autorità Host |
 | **Strumento di Precisione / Equilibrio / Creatività** | **95% Telefono** | `filo` (Tracciato), `cameriere` (Equilibrio 1D), `manoferma`, `colore`, `galleria` | Telefono (`120 Hz`) o Valutazione Host |
-| **Secondo Schermo Privato / Ruoli / Psicologia** | **50% TV + 50% Telefono** | `intruso`, `uomonero`, `polpo`, `fantasmi`, `fightclub`, `unico`, `capro` | Host |
+| **Secondo Schermo Privato / Ruoli / Psicologia** | **50% TV + 50% Telefono** | `intruso`, `uomonero`, `polpo`, `fantasmi`, `fightclub`, `unico`, `capro`, `asta` | Host |
+| **Cooperativo a Coppie / Sincronia tra Telefoni** | **80% TV + compagno nella stanza** | `segone` (Sega a due manici) | Host (`regole.js`) |
 
 ### Spazi Creativi Aperti nel Catalogo Ufficiale
-- **Giochi cooperativi a squadre temporanee o 2v2 / Staffetta / Patata bollente fisica in arena**.
-- **Asta / Bluff a risorse limitate o Quiz visivo d'osservazione caotica sulla TV** (es. *"Quanti pinguini col cappello rosso sono appena passati?"*).
+- **2v2 / Staffetta**.
+- **Quiz visivo d'osservazione caotica sulla TV** (es. *"Quanti pinguini col cappello rosso sono appena passati?"*).
 
 ---
 
@@ -271,3 +304,8 @@ Serve a due scopi:
 | `prompts-minigiochi/08-scavo.md` | `scavo` | 🏺 Scavo Faraonico | **Fantasioso**: Maschera canvas (`Tap` = Piccone su roccia + `Sfregamento` = Spazzola su sabbia) | Scavo tattile di reperti d'oro su lastre condivise evitando di dissotterrare le dinamiti (*una sola difficoltà*) | ✅ Implementato |
 | `prompts-minigiochi/09-rimbalzo.md` | `rimbalzo` | ☄️ Rimbalzo Rovente | **Standard**: Joystick + `☄️ TIRA / 🛡️ PARATA!` | Pinball-Dodgeball ottagonale a punti con tiri di sponda, contro-parata turbo e Maxi-Cometa d'Oro (*una sola difficoltà*) | ✅ Implementato |
 | `prompts-minigiochi/10-ritmo.md` | `ritmo` | 🥁 Maestro del Ritmo | **Fantasioso**: 4 Tamburi musicali `2×2` + clock sync `api.ora()` | *Call & Response* musicale in 5 round col Maestro in TV, giudicato al millisecondo (*una sola difficoltà*) | ✅ Implementato |
+| `prompts-minigiochi/11-lazo.md` | `lazo` | 🐑 Lazo al Volo | **Standard**: Joystick + `🪢 TIRA!` | Cattura per accerchiamento: correndo stendi la corda, il cappio prende pecore (punti crescenti), pecore d'oro e avversari, ma non il caprone nero (*una sola difficoltà*) | ✅ Implementato |
+| `prompts-minigiochi/12-sagoma.md` | `sagoma` | 🧱 Che Sagoma! | **Fantasioso**: Marionetta multi-touch (trascini mani e piedi) | Muri col buco a forma di posa da imitare guardando la TV, con muri fantasma, a testa in giù e Muro d'Oro che cambia forma (*una sola difficoltà*) | ✅ Implementato |
+| `prompts-minigiochi/13-nuvola.md` | `nuvola` | ⛈️ Piove sul Bagnato | **Standard**: Joystick + `🔄 SCAMBIA!` | Patata bollente fisica in arena: nuvole nere che inseguono una preda, scambio di posto con chi si mira e raggio di sole che asciuga (*una sola difficoltà*) | ✅ Implementato |
+| `prompts-minigiochi/14-segone.md` | `segone` | 🪚 Tira e Molla | **Fantasioso**: trascinamento avanti e indietro a tempo col compagno | Cooperativo a coppie che cambiano: segone a due manici, banda del paese, Compare 🤠 nei dispari | ✅ Implementato |
+| `prompts-minigiochi/15-asta.md` | `asta` | 🔨 Chi Offre di Più? | **Fantasioso**: Telefono-paletta da alzare in aria (tieni premuto) + indizio segreto | Asta al rialzo a dobloni limitati con informazioni private, bluff e Cassa Misteriosa finale (*una sola difficoltà*) | ✅ Implementato |
