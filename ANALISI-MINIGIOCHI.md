@@ -200,6 +200,37 @@ Serve a due scopi:
 - **Telefono**: Barra superiore col colore giocatore (`🔒 Cassa: X pt · 🎒 In spalla: Y pt`, lampeggiante `"🏃 Corri alla cassaforte!"` da `8 pt`), `widgets.joystick` fluttuante a sinistra + `widgets.pulsante` **💥 SPALLATA!** a destra con tendina di ricarica (`1,6 s`), vibrazione e avvisi visivi per iOS.
 - **Meccanica TV & Architettura**: Arena logica `44×22` unità (`SCALA = 38`), fontana solida al centro (`R_FONTANA = 2.0`) e 4 casseforti equidistanti nei quadranti (`R_CASSA = 2.1`) con rotazione ogni `11 s` (1 aperta per 3–7 giocatori, 2 opposte per 8–16, `2,5 s` di preavviso). Pila visiva oscillante fino a `10` pezzi sopra ogni avatar (velocità da `100%` al `55%` col peso, alone dorato da `8 pt`). Spallata da `0,26 s` (`18,5 u/s`): a segno fa cadere metà bottino con priorità ai pezzi preziosi (`0,9 s` blocco per la vittima, `0,55 s` stordimento, `1,4 s` immunità); a vuoto fa inciampare `0,65 s`. Ultimi `12 s`: **Febbre del Diamante** e classifica nascosta sulla TV (`🤫`). Spareggio finale sul valore ancora in spalla (`cassaforte + inSpalla * 0.01`). CPU tattiche differenziate per livello (avidità personale, priorità gemme, anticipo chiusura casseforti e spallate mirate).
 
+### 29. 🐝 Alveare Cadente (`alveare`)
+- **File**: `public/games/alveare/regole.js` · `public/games/alveare/host.js` · `public/games/alveare/phone.js`
+- **Obiettivo**: Sopravvivere fino a `65 s` su un grande favo 2.5D di esagoni di miele (`91` celle per 3–8 giocatori, `127` per 9–16) che si incrinano e crollano dopo `1,4 s` appena qualcuno li calpesta. Vince l'ultimo rimasto in piedi (pari merito se più sopravvissuti allo scadere).
+- **Telefono**: `widgets.joystick` fluttuante a sinistra + `widgets.pulsante` **🚀 BALZO!** a destra con tendina `.cd` (`1,7 s`), barra superiore col colore giocatore e avvisi visivi/tattili abbinati per iOS (tuffo nel miele con schermata ambrata dedicata). Occhi 100% sulla TV.
+- **Meccanica TV & Architettura**: Geometria esagonale assiale *pointy-top* con arrotondamento cubico esatto (`cubeRound`) e proiezione 2.5D (`SY = 0.76`, `CY = 575`, spessore `16 px`, crepe ramificate, vibrazione e caduta animata). Partenze simmetriche in cerchio (`rSpawn = R * sqrt(3) * 0.58`), *coyote time* di `0,09 s` sugli spigoli e collisione elastica leggera spalla-a-spalla. **🚀 BALZO!** percorre `~3,28 u` in `0,42 s` (quota parabolica fino a `1,35 u`) scavalcando fino a 2 esagoni mancanti e generando all'atterraggio un'onda d'urto (`T_URTO_BALZO = 0,42 s` sui 6 vicini + impulso `3,6 u/s` agli avversari vicini). Escalation: `0–40 s` **Miele Vivo** (ricrescita dopo `2,5 s` con `0,7 s` di bolle di preavviso); `40–65 s` **Crollo Finale** (stop ricrescita + sgretolamento progressivo dell'anello esterno da `48 s` e interno da `57 s`). **Bot CPU: una sola difficoltà** (cervello unico leggero che ogni `0,1–0,16 s` guarda quanta strada libera ha in 12 direzioni, cammina piano per non consumare il favo, e salta solo quando la strada finisce e dall’atterraggio può scappare).
+
+### 30. 🏺 Scavo Faraonico (`scavo`)
+- **File**: `public/games/scavo/regole.js` · `public/games/scavo/host.js` · `public/games/scavo/phone.js`
+- **Obiettivo**: Corsa archeologica di `55 s` su una sequenza deterministica di lastre `16×12` condivise (`Lastra #1, #2, #3…`): estrarre reperti d'oro (`🏺 Anfora +2`, `👑 Maschera +3`, `🪲 Scarabeo Reale +5`) evitando di far esplodere le dinamiti sepolte (`🧨 −2 pt`, `1,5 s` di stordimento). Bonus **`+1 pt` *"Scavo Pulito!"*** per lastra senza esplosioni e **`🌟 Camera del Faraone`** negli ultimi `12 s` con uno Scarabeo Reale extra per ogni nuova lastra.
+- **Telefono**: Maschera canvas `4:3` (`api.widgets.canvasPieno` con `eventiFusi` e `cattura`) a **un solo dito e due gesti naturali**: `Tap` (`⛏️ Piccone`, spacca `3×3` di roccia `2 → 1` o pulisce `1` cella di sabbia; fa esplodere subito una dinamite se priva di roccia) vs `Drag` (`🖌️ Spazzola`, spazza solo la sabbia `1 → 0`, scivolando sulla roccia). Predizione locale istantanea + sincronizzazione autorevole host (merge conservativo `Math.min`). Feedback visivi e aptici abbinati per iOS (allerta gialla pulsante con `1–4` celle di dinamite scoperte, overlay fumoso su esplosione).
+- **Meccanica TV & Architettura**: **Segretezza anti-sbirciata**: la TV non disegna mai la griglia `16×12` né le posizioni dei tesori/dinamiti; mostra in `ctx.griglia` la **Mensola del Museo** con i reperti estratti, l'avatar esploratore davanti a una parete decorativa con barra avanzamento `trovati/totali`, schegge, sbuffi di sabbia e cratere sulle esplosioni. *Token bucket* sulla spazzola (`110` celle/s). Spareggio finale su `repertiEstratti`. **Bot CPU: una sola difficoltà** (cervello unico onesto che guarda solo `strato` e celle già scoperte `=== 0`, con `15%` di disattenzione umana).
+
+### 31. 🥁 Maestro del Ritmo (`ritmo`)
+- **File**: `public/games/ritmo/regole.js` · `public/games/ritmo/host.js` · `public/games/ritmo/phone.js`
+- **Obiettivo**: Sfida musicale *Call & Response* in `5` round progressivi (`110→124 BPM`, `3, 4, 4, 5, 6` note con sincopi dal 3° round e **`🌟 GRAN FINALE BIS!`** a punti `×1,5`): memorizzare la sequenza suonata dal Maestro sulla TV e ripeterla a tempo sui 4 pad del telefono.
+- **Telefono**: Console `2×2` a tutto schermo con 4 strumenti accessibili (colore + emoji + forma + posizione fissa + nota dell'accordo di Do maggiore): **🔴 `🥁` `▲` Tamburo** (`Do`), **🟡 `🎺` `●` Tromba** (`Mi`), **🟢 `🎹` `■` Synth** (`Sol`), **🔵 `🔔` `★` Campana** (`Do alto`). Cattura istantanea del timestamp `api.ora()` sul `pointerdown` (zero ritardo Wi-Fi), pulsazione neon + onda circolare bianca immediata per iOS, indicatori `● ● ○ ○` dei tocchi del round e badge di esito/vibrazione a battuta conclusa.
+- **Meccanica TV & Architettura**: Teatro al neon (`#140826` → `#2e104d`) con tendoni, riflettori, **Maestro Direttore** robotico con bacchetta a tempo, 4 grandi pad `2×2` simmetrici al telefono, **barra-spartito orizzontale** con pallina-metronomo (durante il ponte le note colorate sfumano in sagome neutre `?`) e anfiteatro per `3–16` giocatori. **Anti-cheat e anti-copia**: `frase.note` non viene mai inviato ai telefoni, e in TV durante l'esecuzione gli avatar saltellano con note bianche neutre `♪` senza mai svelare il colore premuto. Note WebAudio tramite `ctx.sfx.punto(i)` (con `punto(12)` su Do alto). Spareggio finale sul numero totale di note *Perfetto* (`puntiTotali + perfettiTotali * 0.01`). **Bot CPU: una sola difficoltà** (pianifica una volta per round con `~83%` memoria nota, `5%` salto nota e jitter gaussiano di `110 ms`).
+
+### 32. 🏎️ Tutto di Traverso (`derapata`)
+- **File**: `public/games/derapata/regole.js` · `public/games/derapata/mente.js` · `public/games/derapata/host.js` · `public/games/derapata/phone.js`
+- **Obiettivo**: Gara di kart dall'alto a 3 giri (circa 35–45 s, massimo 75): arrivare primi derapando in curva per caricare il Mini-Turbo.
+- **Telefono**: **Due pedali a tutto schermo** (`⬅️` metà sinistra, `➡️` metà destra), tatto cieco. Un pollice curva; tutti e due insieme in curva = derapata; a ruote dritte = freno. Spia blu/oro con vibrazione e testo per iOS. Si inviano solo i cambi di stato `{ sx, dx }`.
+- **Meccanica TV & Architettura**: Fisica su host (`regole.js`). Pista Catmull-Rom chiusa di 10 punti ricampionata in 360 (`L ≈ 3790`, larga 192) con tre tornanti a U nei due versi; proiezione locale `O(1)` per kart. Distanza identica per tutti (`giri` contati dal proprio `sIniziale`), 2 s di partenza fantasma. Blu a `0,50 s`, oro a `1,15 s` di derapata; il cordolo spegne la carica. Pedane, olio e stelle dell'ultimo giro da `seeded`. Stadio disegnato una volta su canvas a parte, 180 segni di gomma che sfumano. Chiusura 12 s dopo il primo.
+- **CPU**: **una sola difficoltà** (`mente.js`): Facile, Normale e Difficile giocano uguali, con dita in ritardo di un'occhiata e piccoli errori di mira.
+
+### 33. ☄️ Rimbalzo Rovente (`rimbalzo`)
+- **File**: `public/games/rimbalzo/regole.js` · `public/games/rimbalzo/host.js` · `public/games/rimbalzo/phone.js`
+- **Obiettivo**: Pinball-dodgeball a punti di 60 s senza eliminazioni (3–16 giocatori): colpire gli altri con le sfere cometa (diretto `+2`, di sponda o in contro-parata `+3`, vittima `−1`), con la Maxi-Cometa d'Oro a punti doppi negli ultimi 15 s.
+- **Telefono**: Punti in alto, `widgets.joystick` (muove e mira) + un solo `widgets.pulsante` contestuale **☄️ TIRA!** (con la sfera) / **🛡️ PARATA!** (a mani vuote, tendina di ricarica `0,95 s`), vibrazione e avvisi visivi per iOS.
+- **Meccanica TV & Architettura**: Ottagono regolare (apotema `11,5`) con torretta solida; rimbalzo speculare `v' = v − 2(v·N)N`, spegnimento al terzo rimbalzo sulle pareti o dopo `2,6 s`; tiro `17,5 u/s`, turbo `24,5 u/s`; finestra di parata `0,28 s` (raggio `1,55`); regola "Scotta!" dopo `3,5 s` in mano; partenze in cerchio chiuso e sfere iniziali sfasate con `seeded(seme)`. Sponde al neon che si accendono al rimbalzo, scie colorate, cupola di parata, classifica nascosta negli ultimi 10 s. CPU a **una sola difficoltà**.
+
 ---
 
 ## 3. Categorizzazione Multi-Asse e Spazi Creativi Aperti
@@ -208,20 +239,20 @@ Serve a due scopi:
 
 | Famiglia di Controller | Focus Visivo | Minigiochi Ufficiali Attuali | Autorità Fisica / Rete |
 |---|---|---|---|
-| **Pad Arcade Standard** (Joystick ± 1 bottone) | **100% TV** | `sumo` (Joy+Pugno), `librone` (Solo Joy), `vernice` (Joy+Splat), `spazzatutto` (Joy+Salta), `bottino` (Joy+Spallata) | Host (`host.js`) |
+| **Pad Arcade Standard** (Joystick ± 1 bottone) | **100% TV** | `sumo` (Joy+Pugno), `librone` (Solo Joy), `vernice` (Joy+Splat), `spazzatutto` (Joy+Salta), `bottino` (Joy+Spallata), `alveare` (Joy+Balzo), `rimbalzo` (Joy+Tira/Parata) | Host (`host.js`) |
 | **Azione Singola / Raffica / Manovella** | **100% TV** | `fuoco` (1 bottone), `ali` (Tap raffica), `lumache` (Manovella) | Host + Clock sync `ora()` |
+| **Ritmo Musicale / Call & Response** | **80% TV / Tatto pad `2×2`** | `ritmo` (4 tamburi luminosi a tempo) | Host + Clock sync `ora()` |
+| **Due Pedali a Tutto Schermo** (tatto cieco) | **100% TV** | `derapata` (Sterzo + due pollici insieme = Derapata) | Host (`regole.js`) |
 | **Gesto Balistico verso la TV** | **Telefono → TV** | `bocce` (Fionda), `canestro` (Flick in avanti) | Gesto su Telefono → Fisica su Host |
 | **Gesto Mimetico + Segnale solo su TV** | **80% TV / Tatto cieco** | `mungi` (2 pollici in giù alternati) | Host (`regole.js`) |
 | **Multi-Touch / Postura Speciale** | **90% Telefono** | `twister` (5 dita 1 mano sul tavolo), `pollici` (2 pollici su binari), `bomba` (4 gesti), `pompieri` (2 pollici = telo elastico) | Telefono + Seme / Host timer |
 | **Dosaggio Analogico del Gesto (*Push-Your-Luck*)** | **Tatto + occhi sulla TV** | `palloncino` (Pompa a stantuffo + Annoda) | Host (`regole.js`) |
+| **Maschera Canvas Tattile (*Piccona e Spazzola*)** | **90% Telefono** | `scavo` (`Tap` Roccia + `Drag` Sabbia) | Predizione Telefono + Autorità Host |
 | **Strumento di Precisione / Equilibrio / Creatività** | **95% Telefono** | `filo` (Tracciato), `cameriere` (Equilibrio 1D), `manoferma`, `colore`, `galleria` | Telefono (`120 Hz`) o Valutazione Host |
 | **Secondo Schermo Privato / Ruoli / Psicologia** | **50% TV + 50% Telefono** | `intruso`, `uomonero`, `polpo`, `fantasmi`, `fightclub`, `unico`, `capro` | Host |
 
 ### Spazi Creativi Aperti nel Catalogo Ufficiale
-- **Ritmo musicale / Imitazione a tempo (Call & Response / Orchestra / Pose da ballo)** sincronizzato con `ora()` e note `sfx.punto(i)`.
 - **Giochi cooperativi a squadre temporanee o 2v2 / Staffetta / Patata bollente fisica in arena**.
-- **Guida / Derapata su circuito top-down** (es. telefono tenuto in orizzontale con due pedali `⬅️ / ➡️` o cursore sterzo).
-- **Sfregamento / Cancellazione ("Gratta / Pulisci / Scava")** su maschera canvas.
 - **Asta / Bluff a risorse limitate o Quiz visivo d'osservazione caotica sulla TV** (es. *"Quanti pinguini col cappello rosso sono appena passati?"*).
 
 ---
@@ -235,3 +266,8 @@ Serve a due scopi:
 | `prompts-minigiochi/03-bottino.md` | `bottino` | 💰 Bottino Pesante | **Standard**: Joystick + `💥 SPALLATA!` | Raccolta tesori con pila che rallenta, furto a spallate e casseforti a rotazione | ✅ Implementato |
 | `prompts-minigiochi/04-fantasmi.md` | `fantasmi` | 👻 Raggi X | **Fantasioso**: Lente scanner privata a raggi X + `⚡ CATTURA!` | Doppio schermo: mobili che tremano in TV + verità privata (fantasmi vs trappole) nella lente | ✅ Implementato |
 | `prompts-minigiochi/05-palloncino.md` | `palloncino` | 🎈 Palloncino al Limite | **Fantasioso**: Pompa a stantuffo (`⬆️⬇️`) dosabile + `🪢 ANNODA!` | *Push-Your-Luck* quadratico con stessa serie di limiti per spiare gli scoppi altrui in TV | ✅ Implementato |
+| `prompts-minigiochi/06-alveare.md` | `alveare` | 🐝 Alveare Cadente | **Standard**: Joystick + `🚀 BALZO!` | Sopravvivenza 2.5D su favo di esagoni che crollano sotto i piedi + tuffo oltre i buchi (*una sola difficoltà*) | ✅ Implementato |
+| `prompts-minigiochi/07-derapata.md` | `derapata` | 🏎️ Tutto di Traverso | **Fantasioso**: 2 pedali `⬅️` / `➡️` (`⬅️+➡️` insieme in curva = Derapata!) | Gara kart top-down a 3 giri con carica scintille blu/oro, Mini-Turbo e macchie d'olio (*una sola difficoltà*) | ✅ Implementato |
+| `prompts-minigiochi/08-scavo.md` | `scavo` | 🏺 Scavo Faraonico | **Fantasioso**: Maschera canvas (`Tap` = Piccone su roccia + `Sfregamento` = Spazzola su sabbia) | Scavo tattile di reperti d'oro su lastre condivise evitando di dissotterrare le dinamiti (*una sola difficoltà*) | ✅ Implementato |
+| `prompts-minigiochi/09-rimbalzo.md` | `rimbalzo` | ☄️ Rimbalzo Rovente | **Standard**: Joystick + `☄️ TIRA / 🛡️ PARATA!` | Pinball-Dodgeball ottagonale a punti con tiri di sponda, contro-parata turbo e Maxi-Cometa d'Oro (*una sola difficoltà*) | ✅ Implementato |
+| `prompts-minigiochi/10-ritmo.md` | `ritmo` | 🥁 Maestro del Ritmo | **Fantasioso**: 4 Tamburi musicali `2×2` + clock sync `api.ora()` | *Call & Response* musicale in 5 round col Maestro in TV, giudicato al millisecondo (*una sola difficoltà*) | ✅ Implementato |
