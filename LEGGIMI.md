@@ -15,8 +15,11 @@ Il terminale mostra due indirizzi: quello per lo schermo (`http://localhost:3100
 
 ## Come si gioca
 
-1. Sul computer si apre lo **schermo**: c'è un QR code grande.
-2. Ognuno inquadra il QR col telefono (stessa Wi-Fi del computer), scrive il nome e crea il suo **avatar**: volto (forma, carnagione, occhi, sopracciglia, bocca, capelli, barba, occhiali, cappello), corpo (corporatura, maglia, pantaloni, scarpe) e il suo **colore**. C'è anche il dado 🎲 per un avatar a caso.
+1. Sul computer si apre lo **schermo**: ci sono due QR code, **1 · Wi-Fi** e **2 · Gioco**.
+   - Il primo collega il telefono alla stessa Wi-Fi del computer senza scrivere la password; chi è già su quella rete lo salta. Un solo QR non può fare tutte e due le cose.
+   - Su Windows nome e password della rete si leggono da soli. Se non si riesce (o su Mac e Linux) si scrivono una volta con **📶 Aggiungi il QR del Wi-Fi**; **Cambia Wi-Fi** serve a correggerli. Senza una rete nota resta solo il QR del gioco.
+   - Il QR del Wi-Fi contiene la password: chiunque lo inquadri (anche da una foto dello schermo) entra in quella rete.
+2. Ognuno inquadra il QR del gioco col telefono, scrive il nome e crea il suo **avatar**: volto (forma, carnagione, occhi, sopracciglia, bocca, capelli, barba, occhiali, cappello), corpo (corporatura, maglia, pantaloni, scarpe) e il suo **colore**. C'è anche il dado 🎲 per un avatar a caso.
    - **I personaggi restano salvati sul computer** (nel file `dati/personaggi.json`). La volta dopo, all'ingresso compare la galleria **"Chi sei?"**: si tocca il proprio personaggio e si entra, senza rifarlo da zero. Funziona anche da un altro telefono.
    - Dalla scheda del personaggio lo si può modificare, crearne uno nuovo o eliminarlo.
    - Se il telefono di qualcuno si spegne a partita in corso, può riprendere il suo personaggio da qualsiasi telefono: rientra al suo posto, con i suoi punti.
@@ -522,6 +525,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 |---|---|
 | `server.js` | File statici, WebSocket (scritto a mano, senza librerie), elenco giocatori, personaggi salvati, ponte schermo ↔ telefoni |
 | `dati/personaggi.json` | I personaggi salvati (si crea da solo; cancellalo per ripartire da zero) |
+| `wifi.js`, `public/host/wifi.js` | QR del Wi-Fi: lettura della rete con `netsh`, testo del QR, finestra per scriverla a mano. La rete scritta a mano sta in `dati/wifi.json` (password in chiaro) e `GET /api/wifi` risponde solo al computer stesso. `PG_WIFI=off` salta la lettura da Windows |
 | `public/schermo.html`, `public/host/` | Schermo principale: lobby, torneo, classifiche, podio (`app.js`), ciclo dei minigiochi (`runner.js`), canvas ed effetti (`stage.js`), suoni (`audio.js`) |
 | `public/gioca.html`, `public/phone/` | Telefono: ingresso e schermate (`app.js`), controlli riutilizzabili (`widgets.js`) |
 | `public/shared/` | Codice comune: rete con orologio sincronizzato (`net.js`), avatar (`avatar.js`), editor dell'avatar usato da telefono e schermo (`editor.js`), utilità (`util.js`), QR code (`qr.js`) |
@@ -617,6 +621,7 @@ Nelle Carte lo stato contiene segreti: lo schermo deve disegnare solo da `vistaT
 - le regole di Trova l'Intruso (`test/intruso.test.mjs`): passanti solo a 8 direzioni e mai fermi più di 3 s, pugni (giocatore, passante, a vuoto, a chi si guarda), monete, acqua alta, curiosi, punti e bonus, fine round, round successivi, 2 round nel torneo e 3 in scelta libera (partita intera, con punti finali = somma dei round), e che la TV non dica mai chi è un giocatore;
 - le regole di Canestro Pazzo (`test/canestro.test.mjs`): fasi dei canestri, gesto del dito, parabola, esito dei tiri (si segna solo in discesa), punti, volo dei canestri; del Librone (`test/librone.test.mjs`): ritmo, buchi raggiungibili, chi si salva; di Vernice Fresca (`test/vernice.test.mjs`): pittura e conteggio; di Cameriere Acrobata (`test/cameriere.test.mjs`): fisica dell'asta, vento, classifica; di Mungi Mungi (`test/mungi.test.mjs`): programma delle mucche, tirate alternate, calci;
 - il Quiz (`test/quiz.test.mjs`): tutte le domande vere di `domande-quiz.txt` (formato, 4 risposte diverse, nessuna doppia), blocchi scritti male scartati da soli, pescaggio in parti uguali senza ripetizioni, punti e bonus, pari merito, CPU, rotta del server;
+- il QR del Wi-Fi (`test/wifi.test.mjs`): risposte di `netsh` in italiano e inglese, testo del QR con i caratteri speciali, precedenza della rete scritta a mano, password negata a telefoni e altri siti;
 - le Carte (`test/carte.test.mjs`): mazzo e Portate, versamenti, Brindisi, Scippo, Anello, Mano Lesta, Specchio ed Elisir, Ultimo Calice, modalità Tutti insieme, scollegati e rientri, segretezza di quello che ricevono TV, telefoni e CPU, partite intere di soli bot a 3, 8, 12 e 16 in entrambe le modalità;
 - una partita simulata di ogni minigioco con bot;
 - una simulazione di rete con il server vero, uno schermo e 16 telefoni finti (ingresso, riconnessione, festa piena);

@@ -15,6 +15,7 @@ const os = require('os');
 const crypto = require('crypto');
 const { exec } = require('child_process');
 const { performance } = require('perf_hooks');
+const wifi = require('./wifi.js');
 
 const PORT = Number(process.env.PORT) || 3100;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -23,6 +24,8 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_DIR = process.env.PG_DATI ? path.resolve(process.env.PG_DATI) : path.join(__dirname, 'dati');
 const CHARS_FILE = path.join(DATA_DIR, 'personaggi.json');
 const MAX_CHARS = 80;
+// Il Wi-Fi scritto a mano dalla lobby (contiene la password: resta in dati/).
+const WIFI_FILE = path.join(DATA_DIR, 'wifi.json');
 // Banca domande del Quiz: si modifica a mano, quindi si rilegge a ogni richiesta.
 const QUIZ_FILE = path.join(__dirname, 'domande-quiz.txt');
 
@@ -702,6 +705,78 @@ function serveDomandeQuiz(res) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Wi-Fi: nome e password escono solo verso il computer stesso.
+
+function rispondi(res, stato, dati) {
+  res.writeHead(stato, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(dati));
+}
+
+// Vero solo se la richiesta parte da questo computer ed è fatta dalla pagina del
+// gioco: né un telefono della rete né un sito aperto nel browser può leggerla.
+function dalComputer(req) {
+  const da = (req.socket.remoteAddress || '').replace(/^::ffff:/, '');
+  const mieiIndirizzi = lanAddresses().map((a) => a.address);
+  if (!isLocal(req) && !mieiIndirizzi.includes(da)) return false;
+  const host = String(req.headers.host || '').replace(/:\d+$/, '');
+  if (!['localhost', '127.0.0.1', '[::1]', ...mieiIndirizzi].includes(host)) return false;
+  return !req.headers.origin || req.headers.origin === `http://${req.headers.host}`;
+}
+
+function wifiManuale() {
+  try {
+    const dati = JSON.parse(fs.readFileSync(WIFI_FILE, 'utf8'));
+    const { rete } = wifi.controllaManuale(dati);
+    return rete ? { ...rete, rete: typeof dati.rete === 'string' ? dati.rete : null } : null;
+  } catch {
+    return null;
+  }
+}
+
+// PG_WIFI=off salta la lettura da Windows (serve alle prove).
+const wifiRilevato = () =>
+  process.platform === 'win32' && process.env.PG_WIFI !== 'off' ? wifi.leggiDaWindows() : Promise.resolve(null);
+
+async function mandaWifi(res) {
+  const rilevata = await wifiRilevato();
+  const scelta = wifi.scegliRete(rilevata, wifiManuale());
+  rispondi(res, 200, {
+    nome: scelta?.nome ?? null,
+    qr: scelta ? wifi.testoQr(scelta) : null,
+    fonte: scelta?.fonte ?? null,
+    rilevata: rilevata?.ssid ?? null,
+    interfaccia: rilevata?.interfaccia ?? null,
+  });
+}
+
+// { nome, password } salva la rete scritta a mano; { automatico: true } la scorda.
+function salvaWifi(req, res) {
+  let corpo = '';
+  req.setEncoding('utf8');
+  req.on('data', (pezzo) => {
+    corpo += pezzo;
+    if (corpo.length > 2000) req.destroy();
+  });
+  req.on('end', async () => {
+    try {
+      const dati = JSON.parse(corpo);
+      if (dati.automatico) fs.rmSync(WIFI_FILE, { force: true });
+      else {
+        const { rete, errore } = wifi.controllaManuale(dati);
+        if (errore) return rispondi(res, 400, { errore });
+        const rilevata = await wifiRilevato();
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+        fs.writeFileSync(WIFI_FILE, JSON.stringify({ nome: rete.nome, password: rete.password, rete: rilevata?.ssid ?? null }));
+      }
+      await mandaWifi(res);
+    } catch (err) {
+      console.error('Non riesco a salvare il Wi-Fi:', err.message);
+      rispondi(res, 400, { errore: 'Non riesco a salvare il Wi-Fi' });
+    }
+  });
+}
+
 const server = http.createServer((req, res) => {
   let url;
   try {
@@ -709,6 +784,12 @@ const server = http.createServer((req, res) => {
   } catch {
     res.writeHead(400);
     return res.end();
+  }
+  if (url.pathname === '/api/wifi') {
+    if (!dalComputer(req)) return rispondi(res, 403, { errore: 'Solo dal computer' });
+    if (req.method === 'GET') return mandaWifi(res);
+    // Il tipo JSON obbliga il browser a chiedere il permesso alle altre pagine.
+    if (req.method === 'POST' && String(req.headers['content-type']).startsWith('application/json')) return salvaWifi(req, res);
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });

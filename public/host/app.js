@@ -22,6 +22,7 @@ import {
 } from '../quiz/regole.js';
 import { creaScenaCarte, nuovaPartitaCarte } from '../carte/host.js';
 import { classificaCarte, minutiStimati, MODALITA, PORTATE_POSSIBILI, TEMPI_TURNO } from '../carte/regole.js';
+import { leggiWifi, finestraWifi } from './wifi.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -35,6 +36,8 @@ const giocatori = new Map();
 let GIOCHI = [];
 let info = { lan: [], port: location.port };
 let ipScelto = 0;
+let ipAMano = false; // l'indirizzo scelto dal menu sotto il QR
+let wifi = null; // la rete del computer (vedi wifi.js); null = non si sa
 let scena = null;
 let audioSbloccato = false;
 let personaggi = []; // personaggi salvati sul computer: { id, name, avatar, use }
@@ -340,19 +343,28 @@ function scenaLobby() {
 
   function render() {
     const url = urlGioco();
+    const due = !!wifi?.qr; // due QR: prima si entra nel Wi-Fi, poi nel gioco
+    const indirizzo = `<div class="qr-url">${esc(url.replace('http://', ''))}</div>`;
     ui.innerHTML = `
       <div class="lobby schermo-entra">
-        <div class="lobby-qr">
+        <div class="lobby-qr ${due ? 'due' : ''}">
           <div class="qr-titolo">Inquadra e gioca!</div>
-          <div class="qr-box"></div>
-          <div class="qr-url">${esc(url.replace('http://', ''))}</div>
+          ${
+            due
+              ? `<div class="qr-passi">
+                  <div><div class="qr-passo">1 · Wi-Fi</div><div class="qr-box qr-rete"></div><div class="qr-url">📶 ${esc(wifi.nome)}</div></div>
+                  <div><div class="qr-passo">2 · Gioco</div><div class="qr-box qr-gioco"></div>${indirizzo}</div>
+                </div>`
+              : `<div class="qr-box qr-gioco"></div>${indirizzo}`
+          }
           ${
             info.lan.length > 1
               ? `<select class="qr-ip">${info.lan.map((a, i) => `<option value="${i}" ${i === ipScelto ? 'selected' : ''}>${esc(a.address)} (${esc(a.name)})</option>`).join('')}</select>`
               : ''
           }
           ${info.lan.length === 0 ? '<div class="qr-avviso">Nessuna rete trovata: collega il computer al Wi-Fi.</div>' : ''}
-          <div class="qr-nota">Telefoni sulla stessa Wi-Fi del computer</div>
+          <div class="qr-nota">${due ? 'Sei già su questo Wi-Fi? Inquadra solo il 2.' : 'Telefoni sulla stessa Wi-Fi del computer'}</div>
+          ${wifi ? `<button class="qr-wifi" data-a="wifi">📶 ${due ? 'Cambia Wi-Fi' : 'Aggiungi il QR del Wi-Fi'}</button>` : ''}
         </div>
         <div class="lobby-dx">
           <div class="logo"><span>PARTY</span><span>GAME</span></div>
@@ -379,10 +391,13 @@ function scenaLobby() {
         <div class="lobby-chips"></div>
         <div class="audio-hint">🔈 Clicca ovunque per attivare l'audio</div>
       </div>`;
-    ui.querySelector('.qr-box').innerHTML = window.QR ? window.QR.toSvg(url, { border: 2 }) : '';
+    const disegnaQr = (classe, testo) => (ui.querySelector(classe).innerHTML = window.QR ? window.QR.toSvg(testo, { border: 2 }) : '');
+    disegnaQr('.qr-gioco', url);
+    if (due) disegnaQr('.qr-rete', wifi.qr);
     const sel = ui.querySelector('.qr-ip');
     if (sel) sel.onchange = () => {
       ipScelto = Number(sel.value);
+      ipAMano = true;
       render();
     };
     ui.querySelector('.lobby').onclick = (e) => {
@@ -394,6 +409,7 @@ function scenaLobby() {
       else if (a === 'libera') vaiLibera();
       else if (a === 'quiz') apriQuiz();
       else if (a === 'carte') apriCarte();
+      else if (a === 'wifi') apriWifi();
       else if (a === 'bot') aggiungiBot();
       else if (a === 'personaggi') apriPersonaggi();
       else if (a === 'schermo') schermoIntero();
@@ -418,6 +434,33 @@ function scenaLobby() {
     // ridisegnando la lobby le finestre aperte restano sopra
     if (modale) ui.appendChild(modale);
     if (gestione) ui.appendChild(gestione.el);
+  }
+
+  // Il QR del Wi-Fi arriva dopo: la lobby si ridisegna solo se qualcosa cambia.
+  function usaWifi(nuovo) {
+    if (JSON.stringify(nuovo) === JSON.stringify(wifi)) return;
+    wifi = nuovo;
+    // con più schede di rete, l'indirizzo del gioco è quello della stessa Wi-Fi
+    const i = info.lan.findIndex((a) => a.name === wifi?.interfaccia);
+    if (!ipAMano && i >= 0 && wifi.nome === wifi.rilevata) ipScelto = i;
+    render();
+  }
+
+  async function aggiornaWifi() {
+    const nuovo = await leggiWifi();
+    if (scena === questa) usaWifi(nuovo);
+  }
+
+  function apriWifi() {
+    if (gestione || modale || !wifi) return;
+    modale = finestraWifi(wifi, {
+      salvato: (nuovo) => {
+        chiudiModale();
+        usaWifi(nuovo);
+      },
+      annulla: chiudiModale,
+    });
+    ui.appendChild(modale);
   }
 
   function aggiornaChips() {
@@ -647,10 +690,12 @@ function scenaLobby() {
       musica(true);
       render();
       vistaLobby();
+      aggiornaWifi();
     },
     refresh() {
       render();
       vistaLobby();
+      aggiornaWifi();
       if (gestione) gestione.aggiorna();
     },
     esci() {
