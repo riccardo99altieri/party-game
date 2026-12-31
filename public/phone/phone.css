@@ -1255,6 +1255,13 @@ button {
   margin-top: 4px;
 }
 
+/* CONFERMA resta agganciato in basso anche se, con testi lunghissimi, il resto deve scorrere. */
+.tq-conferma {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+
 .tq-conferma:not(:disabled) {
   background: linear-gradient(180deg, #7ff0a4, var(--verde));
 }
@@ -1310,18 +1317,143 @@ button {
   text-align: left;
 }
 
-/* Telefono in orizzontale: due risposte per riga. */
-@media (orientation: landscape) and (max-height: 500px) {
+/* Telefono piccolo in verticale: tutto più compatto, così ci sta senza scorrere. */
+@media (orientation: portrait) and (max-height: 750px) {
+  .tel-quiz {
+    gap: 7px;
+    padding-top: 8px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .tq-barra {
+    padding: 4px 14px;
+    font-size: 18px;
+  }
+
+  .tq-barra b {
+    font-size: 22px;
+  }
+
+  .tq-info {
+    font-size: 15px;
+  }
+
   .tq-domanda {
     font-size: 17px;
-    padding: 6px 12px;
+    padding: 7px 10px;
+  }
+
+  .tq-opzioni {
+    gap: 7px;
+  }
+
+  .tq-opzioni button {
+    min-height: 48px;
+    gap: 10px;
+    padding: 4px 10px;
+  }
+
+  .tq-lettera {
+    width: 38px;
+    height: 38px;
+    font-size: 23px;
+  }
+
+  .tq-testo {
+    font-size: 18px;
+  }
+
+  .tq-conferma.grande {
+    font-size: 24px;
+    padding: 11px 16px;
+  }
+}
+
+/* Schermo verticale molto basso (telefoni piccoli con le barre del browser). */
+@media (orientation: portrait) and (max-height: 600px) {
+  .tel-quiz {
+    gap: 5px;
+  }
+
+  .tq-domanda {
+    font-size: 16px;
+    padding: 5px 8px;
+  }
+
+  .tq-opzioni {
+    gap: 5px;
+  }
+
+  .tq-opzioni button {
+    min-height: 44px;
+  }
+
+  .tq-lettera {
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
+  }
+
+  .tq-testo {
+    font-size: 17px;
+  }
+
+  .tq-conferma.grande {
+    padding: 8px 16px;
+  }
+}
+
+/* Telefono in orizzontale: due risposte per riga e tutto basso, CONFERMA compreso. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .tel-quiz {
+    gap: 5px;
+    padding-top: 5px;
+    padding-bottom: calc(9px + env(safe-area-inset-bottom));
+  }
+
+  .tq-barra {
+    padding: 1px 14px;
+    font-size: 16px;
+  }
+
+  .tq-barra b {
+    font-size: 19px;
+  }
+
+  .tq-info {
+    font-size: 13px;
+  }
+
+  .tq-domanda {
+    font-size: 16px;
+    padding: 3px 10px;
   }
 
   .tq-opzioni {
     grid-template-columns: 1fr 1fr;
+    gap: 5px;
   }
 
   .tq-opzioni button {
-    min-height: 52px;
+    min-height: 42px;
+    gap: 8px;
+    padding: 2px 8px;
+    border-width: 3px;
+  }
+
+  .tq-lettera {
+    width: 30px;
+    height: 30px;
+    font-size: 19px;
+  }
+
+  .tq-testo {
+    font-size: 16px;
+  }
+
+  .tq-conferma.grande {
+    margin-top: 0;
+    font-size: 21px;
+    padding: 5px 16px;
   }
 }
