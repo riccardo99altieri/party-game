@@ -228,7 +228,8 @@ function scarta(stato, carta) {
 }
 
 // Pesca fino a n carte senza superare le 5 in mano. Restituisce quante ne ha prese.
-function pesca(stato, id, n) {
+// Lo schermo fa volare le carte dal mazzo (quante sono lo vedono già tutti), tranne che nella distribuzione iniziale.
+function pesca(stato, id, n, { annuncia = true } = {}) {
   const chi = g(stato, id);
   let prese = 0;
   while (prese < n && chi.mano.length < CARTE_MANO) {
@@ -243,6 +244,7 @@ function pesca(stato, id, n) {
     chi.nuove.push(c.uid);
     prese++;
   }
+  if (prese && annuncia) evento(stato, 'pesca', { chi: id, quante: prese });
   return prese;
 }
 
@@ -269,7 +271,7 @@ function iniziaPortata(stato, numero) {
   for (const id of stato.ordine) {
     const chi = g(stato, id);
     Object.assign(chi, { mano: [], nuove: [], dentro: true, gettoni: rincorsa.includes(id) ? 2 : 1 });
-    pesca(stato, id, CARTE_MANO);
+    pesca(stato, id, CARTE_MANO, { annuncia: false });
     chi.nuove = [];
   }
   const s = scaglione(numero);
@@ -1123,10 +1125,12 @@ export function vistaTelefono(stato, id) {
   const b = stato.brindisi;
   const v = {
     q: stato.q,
+    pagina: stato.fase === 'pagine' ? stato.pagine[stato.pagina].tipo : null,
     fase: stato.fase,
     modalita: stato.modalita,
     portata: stato.portata,
     portate: stato.portate,
+    ultimaPortata: ultimaPortata(stato),
     dentro: chi.dentro,
     punti: stato.classificaFerma ? null : chi.punti,
     gettoni: chi.gettoni,

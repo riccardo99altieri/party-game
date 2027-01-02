@@ -49,6 +49,11 @@ export function calice(i, { livello = 0, liquido = null, reale = false, classe =
 
 export const arte = (nome) => `<img class="ct-arte" src="${LATO_ARTE}${nome}.svg" alt="" draggable="false">`;
 
+// Il gettone per unirsi ai Brindisi: d'oro se c'è, spento e sbarrato se è già stato usato.
+export const moneta = (pronto, classe = '') => `<span class="ct-moneta ${pronto ? '' : 'speso'} ${classe}">🥂</span>`;
+// Uno per ogni gettone rimasto; se non ne restano, uno solo sbarrato.
+export const monete = (n, classe = '') => (n > 0 ? moneta(true, classe).repeat(n) : moneta(false, classe));
+
 // La faccia di una carta: badge, figura, nome (e, se serve, il testo lampo).
 export function faccia(tipo, { testo = false, nome = true } = {}) {
   const c = CARTE[tipo];

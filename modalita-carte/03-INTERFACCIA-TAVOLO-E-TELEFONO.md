@@ -63,7 +63,7 @@ Come nella modalità Quiz, tutti i `3–16` giocatori sono sempre visibili in cl
   - Normale (`🃏×2 .. 🃏×5`): bianco/grigio.
   - **`🃏×1`**: ambra (*"Attenzione: quasi a secco!"*).
   - **`🃏×0`**: badge rosso lampeggiante **`🍷 DEVE BERE!`** (tutto il salotto vede che al suo prossimo turno sarà costretto a brindare!).
-- **Indicatore Gettone `🥂 Cin-Cin`**: icona **`🥂`** brillante se il giocatore può ancora imbucarsi in questa Portata (o `🥂×2` per il fanalino di coda nell'Ultima Portata), spenta/tratteggiata se già usata.
+- **Indicatore Gettone `🥂 Cin-Cin`**: **moneta d'oro** con `🥂` se il giocatore può ancora imbucarsi in questa Portata (due monete per il fanalino di coda nell'Ultima Portata), **grigia, tratteggiata e sbarrata** se già usata.
 - **⚠️ Durante la finestra di un Brindisi queste due indicazioni restano congelate** per tutti (contatore `🃏` e Gettone `🥂`): si aggiornano solo allo scadere del timer, altrimenti rivelerebbero in anticipo chi si è unito o chi ha usato l'Anello. Fa eccezione lo `🦅 Scippo`, che è pubblico appena viene giocato.
 - **Totale Rubini (`💎`)**: grande e leggibile (mascherato con **`🤫`** durante l'Ultimo Calice dell'Ultima Portata!).
 
@@ -105,7 +105,8 @@ La paura più grande di questa modalità è **non capire che cosa sta succedendo
 L'interfaccia mobile (`public/carte/phone.js`) è pensata per essere usata **con un solo pollice**, in verticale, con tasti generosi e zero tocchi involontari.
 
 ### 3.1 Barra Superiore Fissa del Telefono
-- Colore personale del giocatore + **I tuoi Rubini: `💎 14`** (o `🤫` nel finale) + stato del tuo gettone **`🥂 Cin-Cin pronto`** (oppure `🥂 Usato`) + numero carte (`🃏 4/5`).
+- Colore personale del giocatore + **I tuoi Rubini: `💎 14`** (o `🤫` nel finale) + stato del tuo gettone: moneta d'oro **`Gettone`** oppure moneta sbarrata **`Gettone usato`** (toccandola si apre la scheda che spiega quando serve e quando no) + numero carte (`🃏 4/5`).
+- **Mazzo di pesca**: le carte appena arrivate restano coperte sul mazzo finché non le si tira su, toccandolo o trascinando via la carta (che si gira in volo). Dopo `8 s` (`4 s` se tocca a te) arrivano da sole; nelle pagine di inizio Portata non c'è fretta. Durante un Brindisi si aspetta, tranne le Reazioni appena pescate, che si possono usare subito.
 - Indicatore stato turno:
   - Quando tocca a un altro: *"🕯️ Turno di Marco — Puoi già guardare le tue carte"*.
   - Quando tocca a te: fascia luminosa pulsante + vibrazione leggera `api.vibra(50)` **`✨ TOCCA A TE! (18s)`**.
@@ -134,7 +135,7 @@ Una fila compatta con le icone dei **`3..5` Calici attivi** (`🔴 3/5`, `🔵 1
 Appena un giocatore qualsiasi dichiara `🍷 BRINDA AL CALICE [COLORE]!`, tutti i telefoni passano istantaneamente a una schermata dedicata ad altissima leggibilità con barra timer da `7 s` e flash cromatico + `api.vibra([40, 30, 40])`:
 - Intestazione: **`🍷 MARCO BRINDA AL CALICE SMERALDO!`** *(mostra anche il riepilogo pubblico rapido: es. `"4 carte: 💎+3, 🎴?(Sara), 💎+2, 🎴?(Marco)"`)*.
 - Pulsanti grandi disponibili solo in base a ciò che possiedi davvero:
-  - **`🥂 MI UNISCO AL BRINDISI!`** *(se hai un Gettone `🥂` attivo; una volta premuto diventa verde `✔ TI SEI UNITO!`)*;
+  - **`🥂 MI UNISCO AL BRINDISI!`** *(se hai un Gettone `🥂` attivo; una volta premuto diventa verde `✔ TI SEI UNITO!`; se il Gettone è già stato usato, al posto del pulsante c'è scritto **`Non puoi unirti: gettone già usato`** e quando torna)*;
   - **`🦅 SCIPPA IL CALICE!`** *(se hai `🦅 Scippo al Volo` in mano)*;
   - **`🛡️ BEVI CON ANELLO D'ARGENTO!`** *(se hai `🛡️ Anello d'Argento` in mano)*.
   - *(Se sei tu il Brindatore attuale e hai `🛡️ Anello d'Argento` in mano, sul tuo telefono compare **`🛡️ INDOSSA L'ANELLO D'ARGENTO PER QUESTO SORSO!`**).*

@@ -7,7 +7,7 @@ import { W, H } from '../host/stage.js';
 import { sfx, musica } from '../host/audio.js';
 import { creaCpu } from '../games/cpu.js';
 import { creaPilota } from './bot.js';
-import { calice, faccia, arte, esc, elenco, ORO, VELENO } from './disegni.js';
+import { calice, faccia, arte, moneta, monete, esc, elenco, ORO, VELENO } from './disegni.js';
 import {
   CARTE,
   CALICI,
@@ -33,12 +33,18 @@ export function nuovaPartitaCarte({ giocatori, modalita, portate, tempoTurno, tu
 
 const ALTEZZA_RIGHE = 966;
 
-// Le tre regole, uguali per la presentazione e per la pausa.
+// Le tre regole e il gettone, uguali per la presentazione e per la pausa.
 const TRE_REGOLE = `
   <div class="ct-regole">
     <div><span>1</span><div class="ct-regola-fig">${arte('goccia_1')}</div><p><b>Versa una carta</b> in un Calice.<br><em>Scoperta</em>: +1 💎 e ne peschi un’altra.<br><em>Coperta</em>: nessuno sa che cos’è.</p></div>
-    <div><span>2</span><div class="ct-regola-fig">${arte('brindisi')}</div><p>Oppure <b>alza un Calice e bevilo!</b><br>Gli altri hanno 7 secondi per unirsi col loro unico gettone 🥂.</p></div>
+    <div><span>2</span><div class="ct-regola-fig">${arte('brindisi')}</div><p>Oppure <b>alza un Calice e bevilo!</b><br>Gli altri hanno 7 secondi per unirsi, se hanno ancora il gettone.</p></div>
     <div><span>3</span><div class="ct-regola-fig">${arte('veleno')}</div><p>Se è <b>puro</b>, i 💎 sono di chi beve.<br>Se c’è il <b>Veleno</b>, chi beve perde 2 💎 e il tesoro va all’avvelenatore.</p></div>
+  </div>
+  <div class="ct-gettoni-regola">
+    <h3>A che serve il gettone?</h3>
+    <div>${moneta(true)}<p><b>Ne hai 1 per Portata</b><br>Serve per bere quando alza <b>un altro</b></p></div>
+    <div><span class="ct-gratis">🍷</span><p><b>Alzi tu? È gratis</b><br>Il gettone non si tocca</p></div>
+    <div>${moneta(false)}<p><b>Usato?</b> Non puoi più unirti:<br>ne arriva uno nuovo alla prossima Portata</p></div>
   </div>`;
 
 // opzioni: { partita, onSalva(), onPodio(), onLobby() }
@@ -254,7 +260,7 @@ export function creaScenaCarte(app, { partita: stato, onSalva, onPodio, onLobby 
       el.classList.toggle('off', !p.dentro || !p.collegato);
       const carte = !p.dentro
         ? '<span class="ct-dopo">dalla prossima Portata</span>'
-        : `${p.carte === 0 && !v.ultimo ? '<span class="ct-carte zero">🍷 DEVE BERE!</span>' : `<span class="ct-carte ${p.carte <= 1 ? 'una' : ''}">🃏${p.carte}</span>`}<span class="ct-gettone ${p.gettoni ? '' : 'speso'}">🥂${p.gettoni > 1 ? `×${p.gettoni}` : ''}</span>`;
+        : `${p.carte === 0 && !v.ultimo ? '<span class="ct-carte zero">🍷 DEVE BERE!</span>' : `<span class="ct-carte ${p.carte <= 1 ? 'una' : ''}">🃏${p.carte}</span>`}<span class="ct-gettone">${monete(p.gettoni)}</span>`;
       metti(
         el,
         `<span class="ct-pos">${attesa && v.haScelto.includes(p.id) ? '<i>✔</i>' : `${p.posizione}°`}</span>${testa(p.id)}<span class="ct-chi" style="${corpo(p.id, 235, 28)}">${suo ? '🕯️ ' : ''}${esc(nome(p.id))}</span>${p.collegato ? '' : '<span>📡</span>'}${carte}<span class="ct-punti">${p.punti ?? '🤫'}</span>`,
@@ -333,7 +339,7 @@ export function creaScenaCarte(app, { partita: stato, onSalva, onPodio, onLobby 
         ? `${persone(b.brindatori)} si dividono il ${tinta(i)}!`
         : `${persona(b.brindatori[0])} alza il ${tinta(i)}!`;
     return {
-      banner: `<h1>${banner}</h1><h2>🥂 Chi si unisce? Guardate il telefono!</h2>`,
+      banner: `<h1>${banner}</h1><h2>${moneta(true)} Chi ha ancora il gettone può unirsi: guardate il telefono!</h2>`,
       sin: bevitori(b.brindatori),
       livello: 0.9,
       des: cronometro,
@@ -433,7 +439,8 @@ export function creaScenaCarte(app, { partita: stato, onSalva, onPodio, onLobby 
     else if (p.tipo === 'portata')
       corpo = `<div class="ct-titolo ${v.ultimaPortata ? 'gran' : ''}"><small>Portata ${v.portata} di ${v.portate}</small><h1>${v.ultimaPortata ? '🍷 ' : ''}${esc(v.nomePortata)}</h1>
         ${v.ultimaPortata ? '<p>🏆 Il Calice Rubino è il <b>Calice Reale</b>: vale già 3 💎 in più!</p>' : ''}
-        ${p.rincorsa.length ? `<p>🥂🥂 Rincorsa: due Gettoni per ${persone(p.rincorsa)}</p>` : ''}</div>`;
+        <p>${moneta(true)} ${v.portata > 1 ? 'Gettone nuovo per tutti' : 'Un gettone a testa'}: serve per unirsi al Brindisi di un altro</p>
+        ${p.rincorsa.length ? `<p>${monete(2)} Rincorsa: due gettoni per ${persone(p.rincorsa)}</p>` : ''}</div>`;
     else if (p.tipo === 'tesori')
       corpo = `<h2>I Tesori: riempiono i Calici di rubini</h2><div class="ct-quattro">${p.carte.map(cartona).join('')}</div><p>Scoperti: <b>+1 💎 subito e peschi</b>. Coperti: <b>nessuno sa che cosa sono</b>.</p>`;
     else corpo = `<h2>🆕 Carta nuova!</h2><div class="ct-nuova">${cartona(p.carta)}<div><h1>${esc(CARTE[p.carta].nome)}</h1><p>${esc(CARTE[p.carta].spiega)}</p></div></div>`;
@@ -462,6 +469,33 @@ export function creaScenaCarte(app, { partita: stato, onSalva, onPodio, onLobby 
       ],
       { duration: ms, easing: 'ease-out' },
     );
+  }
+
+  // Le carte pescate volano dal mazzo alla riga di chi pesca, coperte.
+  function volaPescata(id, quante, attesa = 0) {
+    const riga = righe.get(id);
+    const mazzo = $('.ct-pile .ct-arte');
+    if (!riga || !mazzo) return;
+    const a = posto(mazzo);
+    const b = posto(riga.querySelector('.ct-carte') || riga);
+    for (let k = 0; k < quante; k++) {
+      const el = document.createElement('div');
+      el.className = 'ct-pescata';
+      el.innerHTML = arte('dorso');
+      el.style.cssText = `left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.h}px`;
+      $('.ct').appendChild(el);
+      const dx = b.x + b.w / 2 - a.x - a.w / 2;
+      const dy = b.y + b.h / 2 - a.y - a.h / 2;
+      el.animate(
+        [
+          { transform: 'none', opacity: 1 },
+          { transform: `translate(${dx * 0.5}px, ${dy * 0.5 + 60}px) scale(1.9) rotate(200deg)`, opacity: 1, offset: 0.55 },
+          { transform: `translate(${dx}px, ${dy}px) scale(0.5) rotate(360deg)`, opacity: 0.6 },
+        ],
+        { duration: 800, delay: attesa + k * 140, easing: 'ease-in-out', fill: 'backwards' },
+      ).onfinish = () => el.remove();
+    }
+    setTimeout(() => sfx.lancio(), attesa);
   }
 
   function piuUno(id) {
@@ -506,6 +540,9 @@ export function creaScenaCarte(app, { partita: stato, onSalva, onPodio, onLobby 
         riga(`💰 ${persona(chi)} vende un Colpo di Scena <em>+1 💎</em>`);
         piuUno(chi);
         sfx.moneta();
+        break;
+      case 'pesca':
+        volaPescata(chi, e.quante, stato.modalita === 'insieme' ? 0 : 450);
         break;
       case 'soccorso':
         riga(`🍽️ Soccorso del Coppiere: ${persona(chi)} era senza carte e ne pesca 3`);
