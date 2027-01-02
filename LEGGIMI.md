@@ -76,7 +76,9 @@ Da 3 a 16 giocatori, bot compresi. Dalla lobby si preme **🧠 Quiz** e si scelg
 Da 3 a 16 giocatori, bot compresi. Ognuno ha sul telefono fino a 5 carte segrete; sulla TV ci sono da 3 a 5 **Calici** in cui tutti versano. Vince chi alla fine ha più rubini 💎.
 
 - **Versi una carta** in un Calice: **scoperta** (tutti la vedono, +1 💎 e ne peschi un'altra) oppure **coperta** (si vede solo che l'hai messa tu). Il ☠️ Veleno si versa solo coperto. Un Calice tiene 5 carte.
-- **Oppure lo bevi**: se ha almeno 2 carte puoi alzarlo. Gli altri hanno **7 secondi** per unirsi col loro unico gettone 🥂 della Portata, o per usare Scippo e Anello. Poi la TV scopre le carte dal fondo alla cima.
+- **Oppure lo bevi**: se ha almeno 2 carte puoi alzarlo. Gli altri hanno **7 secondi** per unirsi, se hanno ancora il gettone 🥂, o per usare Scippo e Anello. Poi la TV scopre le carte dal fondo alla cima.
+- **Il gettone 🥂** serve solo per bere dal Calice alzato da **un altro**: ne hai uno per Portata, e quando lo usi non puoi più unirti fino alla Portata dopo. Se il Calice lo alzi tu è gratis, e all'Ultimo Calice non serve. Moneta d'oro = ce l'hai, grigia e sbarrata = già usato (sulla TV si vede per tutti, in classifica). Toccandola sul telefono si legge la spiegazione.
+- **Si pesca col dito**: le carte nuove aspettano sul mazzo, sul telefono. Si tocca il mazzo o si trascina via la carta, che si gira e va in mano. Chi non lo fa le riceve da sole dopo qualche secondo, quindi la partita non si ferma; sulla TV si vede la carta volare dal mazzo a chi pesca.
 - **Puro**: i 💎 del Calice sono di chi l'ha alzato, e chi si è unito ne prende una parte. **Avvelenato**: chi ha bevuto perde 2 💎 e il tesoro va all'avvelenatore.
 - I Calici bevuti si rimpiazzano finché c'è riserva. Quando ne resta uno arriva l'**🍾 Ultimo Calice**: versano in quattro, poi tutti scelgono in segreto se bere o passare. Finita l'ultima Portata, podio.
 - Le carte sono 13 e arrivano un po' alla volta: la TV presenta quelle nuove all'inizio di ogni Portata. Toccando una carta sul telefono se ne legge la spiegazione.
@@ -531,7 +533,7 @@ Nella lobby c'è **🤖 Aggiungi bot**: utile se siete in pochi o per provare il
 | `public/shared/` | Codice comune: rete con orologio sincronizzato (`net.js`), avatar (`avatar.js`), editor dell'avatar usato da telefono e schermo (`editor.js`), utilità (`util.js`), QR code (`qr.js`) |
 | `public/quiz/` | La modalità Quiz: regole pure (`regole.js`: lettura delle domande, pescaggio, punti, CPU), scena dello schermo (`host.js`), telefono (`phone.js`) |
 | `domande-quiz.txt` | Le domande del Quiz; il server lo rilegge a ogni quiz (`GET /api/quiz-domande`) |
-| `public/carte/` | La modalità Carte (Ultimo Brindisi): regole pure (`regole.js`), CPU (`bot.js`), scena dello schermo (`host.js`), telefono (`phone.js`), Calici e carte disegnati (`disegni.js`, `arte/`), tutti gli stili (`carte.css`) |
+| `public/carte/` | La modalità Carte (Ultimo Brindisi): regole pure (`regole.js`), CPU (`bot.js`), scena dello schermo (`host.js`), telefono (`phone.js`, con la pescata in `pesca.js`), Calici e carte disegnati (`disegni.js`, `arte/`), tutti gli stili (`carte.css`) |
 | `modalita-carte/` | I documenti di progetto delle Carte: regolamento, catalogo, interfaccia, bilanciamento |
 | `public/games/` | Un minigioco per cartella + il registro `index.js` |
 | `ANALISI-MINIGIOCHI.md` | Analisi uno ad uno, categorizzazione dei minigiochi e registro dei prompt in `prompts-minigiochi/` |
@@ -622,7 +624,7 @@ Nelle Carte lo stato contiene segreti: lo schermo deve disegnare solo da `vistaT
 - le regole di Canestro Pazzo (`test/canestro.test.mjs`): fasi dei canestri, gesto del dito, parabola, esito dei tiri (si segna solo in discesa), punti, volo dei canestri; del Librone (`test/librone.test.mjs`): ritmo, buchi raggiungibili, chi si salva; di Vernice Fresca (`test/vernice.test.mjs`): pittura e conteggio; di Cameriere Acrobata (`test/cameriere.test.mjs`): fisica dell'asta, vento, classifica; di Mungi Mungi (`test/mungi.test.mjs`): programma delle mucche, tirate alternate, calci;
 - il Quiz (`test/quiz.test.mjs`): tutte le domande vere di `domande-quiz.txt` (formato, 4 risposte diverse, nessuna doppia), blocchi scritti male scartati da soli, pescaggio in parti uguali senza ripetizioni, punti e bonus, pari merito, CPU, rotta del server;
 - il QR del Wi-Fi (`test/wifi.test.mjs`): risposte di `netsh` in italiano e inglese, testo del QR con i caratteri speciali, precedenza della rete scritta a mano, password negata a telefoni e altri siti;
-- le Carte (`test/carte.test.mjs`): mazzo e Portate, versamenti, Brindisi, Scippo, Anello, Mano Lesta, Specchio ed Elisir, Ultimo Calice, modalità Tutti insieme, scollegati e rientri, segretezza di quello che ricevono TV, telefoni e CPU, partite intere di soli bot a 3, 8, 12 e 16 in entrambe le modalità;
+- le Carte (`test/carte.test.mjs`): mazzo e Portate, versamenti, Brindisi, Scippo, Anello, Mano Lesta, Specchio ed Elisir, Ultimo Calice, modalità Tutti insieme, scollegati e rientri, segretezza di quello che ricevono TV, telefoni e CPU, pescata sul telefono, partite intere di soli bot a 3, 8, 12 e 16 in entrambe le modalità;
 - una partita simulata di ogni minigioco con bot;
 - una simulazione di rete con il server vero, uno schermo e 16 telefoni finti (ingresso, riconnessione, festa piena);
 - i personaggi salvati (galleria, ripresa del posto da un altro telefono, modifica, eliminazione, riavvio del server) e la loro gestione dallo schermo (nuovo, modifica anche di chi è nella festa, niente eliminazione di chi è dentro). I test usano una cartella temporanea, quindi non toccano i tuoi personaggi.

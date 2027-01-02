@@ -2,7 +2,11 @@
 // Riceve solo la propria vista (vistaTelefono in regole.js) e manda indietro le mosse.
 
 import { CARTE, CALICI, eIngrediente } from './regole.js';
-import { calice, faccia, arte, esc, elenco } from './disegni.js';
+import { calice, faccia, arte, moneta, monete, esc, elenco } from './disegni.js';
+import { creaPesca } from './pesca.js';
+
+// Le carte già pescate: restano in memoria anche se la schermata si chiude per la pausa.
+const giaPescate = {};
 
 // api: { io: { id }, invia(d), sys(d), vibra(v), ora() }
 // La stessa vista può arrivare più volte: si ridisegna solo quello che cambia.
@@ -14,6 +18,12 @@ export function montaCarte(el, api) {
   let lenteChiusa = null;
   let timer = null;
   let trascina = null;
+  let tira = null; // la carta che il dito sta tirando su dal mazzo
+  let spiegone = false; // la scheda che spiega il gettone è aperta?
+  let ultimaPescata = 0;
+  const inVolo = new Set(); // carte pescate che stanno ancora volando verso la mano
+  const pesca = creaPesca(giaPescate);
+  const adesso = () => performance.now() / 1000;
 
   function nuova() {
     return { uid: null, coperta: null, calice: null, da: null, a: null, vendi: false, brinda: null, sicuro: false };
@@ -38,6 +48,7 @@ export function montaCarte(el, api) {
       <div class="tc-azione"></div>
       <div class="tc-mano"></div>
       <div class="tc-lente" hidden></div>
+      <div class="tc-spiegone" hidden></div>
     </div>`;
   const radice = el.firstElementChild;
   const $ = (s) => radice.querySelector(s);
@@ -55,10 +66,108 @@ export function montaCarte(el, api) {
     metti(
       $('.tc-barra'),
       `<span class="tc-punti">💎 <b>${v.punti ?? '🤫'}</b></span>
-       <span class="tc-gettone ${v.gettoni ? '' : 'speso'}">🥂 ${v.gettoni > 1 ? `×${v.gettoni}` : v.gettoni ? 'pronto' : 'usato'}</span>
-       <span>🃏 ${v.mano.length}/5</span>`,
+       ${v.dentro ? `<button class="tc-gettone ${v.gettoni ? '' : 'speso'}" data-az="gettone">${monete(v.gettoni)}<b>${v.gettoni > 1 ? `${v.gettoni} gettoni` : v.gettoni ? 'Gettone' : 'Gettone usato'}</b><i>?</i></button>` : ''}
+       <span>🃏 ${v.mano.length - pesca.daPescare(v).length}/5</span>`,
     );
   }
+
+  // -------------------------------------------------------------------------
+  // Il gettone: serve solo per bere dal Calice alzato da un altro
+
+  const quandoTorna = () => (v.ultimaPortata ? 'È l’ultima Portata: non ne arrivano altri' : 'Ne avrai uno nuovo alla prossima Portata');
+
+  function renderSpiegone() {
+    const box = $('.tc-spiegone');
+    box.hidden = !spiegone;
+    if (!spiegone) return metti(box, '');
+    const c = v.gettoni > 0;
+    metti(
+      box,
+      `<div class="tc-scheda">
+        <div class="tc-scheda-monete">${monete(v.gettoni, 'grande')}</div>
+        <h2>${c ? (v.gettoni > 1 ? `Hai ${v.gettoni} gettoni` : 'Hai il gettone') : 'Gettone già usato'}</h2>
+        <p>${c ? `Puoi unirti a <b>${v.gettoni > 1 ? `${v.gettoni} Brindisi` : 'un Brindisi'}</b> in questa Portata` : quandoTorna()}</p>
+        <ul>
+          <li><em>🥂</em><span><b>Alza un altro</b>Hai 7 secondi per unirti</span><strong class="costa">1 gettone</strong></li>
+          <li><em>🍷</em><span><b>Alzi tu</b>Quando tocca a te, da 2 carte in su</span><strong>gratis</strong></li>
+          ${v.mano.some((x) => x.tipo === 'anello') ? '<li><em>🛡️</em><span><b>Usi l’Anello</b>Ti unisci senza gettone</span><strong>gratis</strong></li>' : ''}
+          <li><em>🍾</em><span><b>Ultimo Calice</b>Ognuno sceglie se bere</span><strong>gratis</strong></li>
+        </ul>
+        <p class="tc-chiudi">Tocca per chiudere</p></div>`,
+    );
+  }
+
+  // All'inizio di ogni Portata, e sotto i pulsanti del Brindisi: a che punto è il mio gettone.
+  const avviso = (pronto, titolo, testo) => `<div class="tc-avviso ${pronto ? '' : 'speso'}">${moneta(pronto)}<p><b>${titolo}</b>${testo}</p></div>`;
+
+  // -------------------------------------------------------------------------
+  // Il mazzo: le carte nuove si tirano su col dito
+
+  function mazzo() {
+    const n = pesca.daPescare(v).length;
+    return `<div class="tc-pesca"><div class="tc-mazzo" data-mazzo style="--s:${Math.min(n, 5)}"><i>${arte('dorso')}</i><i>${arte('dorso')}</i><i class="cima">${arte('dorso')}</i>${n > 1 ? `<b>${n}</b>` : ''}</div><p><b>PESCA${n > 1 ? ` ${n} CARTE` : ''}!</b>👆 Tocca il mazzo<br>o trascina giù la carta</p></div>`;
+  }
+
+  // da: il rettangolo da cui parte la carta (il dito, o la cima del mazzo)
+  function pescaUna(da = null, daSola = false) {
+    const quante = pesca.daPescare(v).length;
+    const partenza = da || ($('.tc-mazzo .cima') || $('.tc-carta.dietro'))?.getBoundingClientRect();
+    const uid = pesca.prendi(v, adesso(), daSola);
+    if (uid == null) return;
+    // Una carta sola si guarda con calma; se sono tante si va spediti.
+    const conCalma = quante === 1 && adesso() - ultimaPescata > 1.5;
+    ultimaPescata = adesso();
+    if (!daSola) api.vibra(25);
+    if (partenza) inVolo.add(uid);
+    render();
+    if (inVolo.has(uid)) vola(uid, partenza, conCalma);
+  }
+
+  function vola(uid, da, conCalma) {
+    const c = v.mano.find((x) => x.uid === uid);
+    const posto = $(`.tc-carta[data-uid="${uid}"]`);
+    const fine = () => {
+      if (!inVolo.delete(uid) || !v) return;
+      $(`.tc-carta[data-uid="${uid}"]`)?.classList.remove('vola');
+      renderManoSePuoi();
+    };
+    if (!c || !posto) return fine();
+    // offset*: la misura vera, senza la rotazione del ventaglio
+    const r = posto.getBoundingClientRect();
+    const [w, h] = [posto.offsetWidth, posto.offsetHeight];
+    const [x, y] = [r.left + r.width / 2 - w / 2, r.top + r.height / 2 - h / 2];
+    const el = document.createElement('div');
+    el.className = 'tc-volo';
+    el.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+    el.innerHTML = `<div class="dorso">${arte('dorso')}</div><div class="tc-carta" style="--k:${CARTE[c.tipo].colore};--r:0deg">${faccia(c.tipo)}</div>`;
+    radice.appendChild(el);
+    const dx = da.left + da.width / 2 - (x + w / 2);
+    const dy = da.top + da.height / 2 - (y + h / 2);
+    const su = { x: innerWidth / 2 - (x + w / 2), y: innerHeight * 0.46 - (y + h / 2) };
+    const P = 'perspective(900px)';
+    const passi = conCalma
+      ? [
+          { transform: `${P} translate(${dx}px, ${dy}px) scale(1) rotateY(180deg)` },
+          { transform: `${P} translate(${su.x}px, ${su.y}px) scale(2) rotateY(0deg)`, offset: 0.35, easing: 'linear' },
+          { transform: `${P} translate(${su.x}px, ${su.y}px) scale(2.06) rotateY(0deg)`, offset: 0.75, easing: 'ease-in' },
+          { transform: `${P} translate(0, 0) scale(1) rotateY(0deg)` },
+        ]
+      : [
+          { transform: `${P} translate(${dx}px, ${dy}px) scale(1) rotateY(180deg)` },
+          { transform: `${P} translate(${dx * 0.4}px, ${dy * 0.5 - 20}px) scale(1.35) rotateY(60deg)`, offset: 0.55 },
+          { transform: `${P} translate(0, 0) scale(1) rotateY(0deg)` },
+        ];
+    const a = el.animate(passi, { duration: conCalma ? 1350 : 420, easing: 'ease-out', fill: 'both' });
+    const arrivata = () => {
+      el.remove();
+      fine();
+    };
+    a.onfinish = arrivata;
+    setTimeout(arrivata, (conCalma ? 1350 : 420) + 500); // se il telefono blocca le animazioni, la carta non resta invisibile
+  }
+
+  const piena = () => radice.classList.contains('piena');
+  const renderManoSePuoi = () => !piena() && renderMano();
 
   // Che cosa sta succedendo, in una riga. Il conto alla rovescia lo aggiorna il timer.
   function testoStato() {
@@ -144,13 +253,17 @@ export function montaCarte(el, api) {
     const mio = tocca();
     const conferma = insieme() && v.fase === 'scelta';
     if (!v.dentro) return metti(box, '<p class="tc-guida">👋 Benvenuto al banchetto!<br><b>Giochi dalla prossima Portata.</b></p>');
+    const avanti = v.capo === io && v.avanti && v.fase === 'pagine' ? bottone('avanti', 'Avanti ▶', 'secondario piccolo') : '';
+    if (!c && sel.brinda == null && pesca.daPescare(v).length) return metti(box, mazzo() + avanti);
+    if (v.fase === 'pagine' && !c && sel.brinda == null)
+      return metti(box, avviso(true, v.gettoni > 1 ? `Hai ${v.gettoni} gettoni!` : 'Hai un gettone!', `Serve per bere quando <b>un altro</b> alza un Calice. ${v.gettoni > 1 ? 'Valgono' : 'Vale'} solo per questa Portata.`) + avanti);
     if (v.fase === 'scelta' && v.scelta.confermata) return metti(box, '<p class="tc-guida">✔ Mossa confermata.<br>Aspettiamo gli altri…</p>');
     if (sel.brinda != null && !c) {
       const i = sel.brinda;
       const si = mio && v.puoi.brindaIn.includes(i);
-      if (!si) return metti(box, `<p class="tc-guida">${v.calici[i]?.brindabile ? 'Potrai alzarlo quando tocca a te' : 'Per brindare servono almeno 2 carte'}</p>`);
-      if (conferma) return metti(box, bottone('conferma', '✔ CONFERMA: 🍷 BRINDO!', 'grande tc-brinda'));
-      return metti(box, sel.sicuro ? `<div class="tc-due">${bottone('no', 'No, aspetta', 'secondario')}${bottone('brinda', '🍷 SÌ, BEVO!', 'tc-brinda')}</div>` : bottone('sicuro', '🍷 BRINDA A QUESTO CALICE!', 'grande tc-brinda'));
+      if (!si) return metti(box, `<p class="tc-guida">${v.calici[i]?.brindabile ? 'Potrai alzarlo quando tocca a te' : 'Per brindare servono almeno 2 carte'}</p>${v.calici[i]?.brindabile ? (v.gettoni ? avviso(true, 'Se lo alza un altro', 'puoi unirti col tuo gettone') : avviso(false, 'Se lo alza un altro non puoi unirti', 'Hai già usato il gettone')) : ''}`);
+      if (conferma) return metti(box, bottone('conferma', '✔ CONFERMA: 🍷 BRINDO!<small>gratis: non serve il gettone</small>', 'grande tc-brinda'));
+      return metti(box, sel.sicuro ? `<div class="tc-due">${bottone('no', 'No, aspetta', 'secondario')}${bottone('brinda', '🍷 SÌ, BEVO!', 'tc-brinda')}</div>` : bottone('sicuro', '🍷 BRINDA A QUESTO CALICE!<small>gratis: non serve il gettone</small>', 'grande tc-brinda'));
     }
     if (!c) {
       if (mio && v.puoi.aspetta) return metti(box, `<p class="tc-guida">Calici tutti pieni: alzane uno, oppure</p>${bottone('aspetta', '✋ Aspetto')}`);
@@ -185,13 +298,16 @@ export function montaCarte(el, api) {
 
   function renderMano() {
     const soloVersare = v.fase === 'versaUltimo' && v.tocca;
+    const sulMazzo = new Set(pesca.daPescare(v));
     metti(
       $('.tc-mano'),
       v.mano.length
         ? v.mano
             .map(
               (c, i) =>
-                `<button class="tc-carta ${c.uid === sel.uid ? 'su' : ''} ${c.nuova ? 'nuova' : ''} ${soloVersare && !eIngrediente(c.tipo) ? 'no' : ''}" data-uid="${c.uid}" style="--k:${CARTE[c.tipo].colore};--r:${(i - (v.mano.length - 1) / 2) * 3}deg">${faccia(c.tipo)}</button>`,
+                sulMazzo.has(c.uid)
+                  ? `<button class="tc-carta dietro" data-pesca style="--r:${(i - (v.mano.length - 1) / 2) * 3}deg">👆</button>`
+                  : `<button class="tc-carta ${inVolo.has(c.uid) ? 'vola' : ''} ${c.uid === sel.uid ? 'su' : ''} ${c.nuova ? 'nuova' : ''} ${soloVersare && !eIngrediente(c.tipo) ? 'no' : ''}" data-uid="${c.uid}" style="--k:${CARTE[c.tipo].colore};--r:${(i - (v.mano.length - 1) / 2) * 3}deg">${faccia(c.tipo)}</button>`,
             )
             .join('')
         : v.dentro
@@ -218,12 +334,13 @@ export function montaCarte(el, api) {
     let azioni = '';
     if (b.ruolo === 'scippato') azioni = `<p class="tc-guida">Il Calice adesso è di ${persone(b.brindatori)}. Speriamo sia avvelenato 😈</p>`;
     else {
-      if (b.ruolo === 'imbucato') azioni += `<div class="tc-fatto">✔ ${b.anello ? 'TI SEI UNITO CON L’ANELLO!' : 'TI SEI UNITO!'}</div>`;
+      if (b.ruolo === 'imbucato') azioni += `<div class="tc-fatto">✔ ${b.anello ? 'TI SEI UNITO CON L’ANELLO!<small>Il gettone non si usa</small>' : `TI SEI UNITO!<small>Hai usato ${v.gettoni ? 'un gettone: te ne resta un altro' : `il gettone. ${quandoTorna()}`}</small>`}</div>`;
       else if (b.anello) azioni += '<div class="tc-fatto">🛡️ ANELLO INDOSSATO!</div>';
-      if (puoi.unisciti) azioni += bottone('unisciti', '🥂 MI UNISCO AL BRINDISI!', 'grande tc-unisciti');
+      if (puoi.unisciti) azioni += bottone('unisciti', `🥂 MI UNISCO AL BRINDISI!<small>${v.gettoni > 1 ? `usi 1 dei tuoi ${v.gettoni} gettoni` : v.ultimaPortata ? 'usi il tuo ultimo gettone' : 'usi il tuo gettone di questa Portata'}</small>`, 'grande tc-unisciti');
+      if (b.ruolo === 'fuori' && !puoi.unisciti) azioni += avviso(false, 'Non puoi unirti: gettone già usato', quandoTorna());
       if (puoi.scippo) azioni += bottone('scippo', '🦅 SCIPPA IL CALICE!', 'grande tc-rosso');
       if (puoi.anello) azioni += bottone('anello', b.ruolo === 'brindatore' ? '🛡️ INDOSSA L’ANELLO PER QUESTO SORSO' : '🛡️ BEVI CON L’ANELLO!', 'grande tc-argento');
-      if (!azioni) azioni = `<p class="tc-guida">${b.ruolo === 'brindatore' ? 'Vediamo chi si fida di te… 😏' : 'Niente gettoni e niente reazioni: goditi lo spettacolo 🍿'}</p>`;
+      if (b.ruolo === 'brindatore') azioni += '<p class="tc-guida">Vediamo chi si fida di te… 😏<br><small>Chi alza il Calice non usa il gettone</small></p>';
     }
     schermata(
       `<div class="tc-evento" style="--c:${CALICI[b.calice].colore}">
@@ -293,6 +410,7 @@ export function montaCarte(el, api) {
 
   // Le schermate piene stanno al posto di Calici e mano.
   function schermata(html) {
+    lasciaMazzo();
     radice.classList.add('piena');
     metti($('.tc-corpo'), html);
   }
@@ -324,6 +442,7 @@ export function montaCarte(el, api) {
     $('.tc-stato').className = `tc-stato ${classe}`;
     metti($('.tc-stato'), `<div>${testo}</div>`);
     renderLente();
+    renderSpiegone();
     if (v.fase === 'brindisi' && v.dentro) renderBrindisi();
     else if (v.fase === 'rivelazione') renderRivelazione();
     else if (v.fase === 'verdetto') renderVerdetto();
@@ -332,13 +451,13 @@ export function montaCarte(el, api) {
       renderCalici();
       renderAzione();
       renderMano();
-      if (v.capo === io && v.avanti && v.fase === 'pagine') metti($('.tc-azione'), bottone('avanti', 'Avanti ▶'));
     }
     aggiornaTempo();
   }
 
   function aggiornaTempo() {
     if (!v) return;
+    if (!tira && pesca.scaduta(v, adesso())) pescaUna(null, true);
     const sec = Math.max(0, Math.ceil((v.scade - api.ora()) / 1000));
     for (const x of radice.querySelectorAll('.tc-sec')) if (x.textContent !== String(sec)) x.textContent = sec;
     radice.classList.toggle('poco', sec <= 5 && (tocca() || v.fase === 'sceltaUltimo'));
@@ -428,6 +547,10 @@ export function montaCarte(el, api) {
 
   function azione(a) {
     switch (a) {
+      case 'gettone':
+        spiegone = true;
+        api.vibra(10);
+        return renderSpiegone();
       case 'sicuro':
         sel.sicuro = true;
         api.vibra(20);
@@ -467,8 +590,13 @@ export function montaCarte(el, api) {
       lenteChiusa = v.lente?.scade;
       return renderLente();
     }
+    if (e.target.closest('.tc-spiegone')) {
+      spiegone = false;
+      return renderSpiegone();
+    }
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
+    if (b.dataset.pesca != null) return pescaUna();
     if (b.dataset.az) azione(b.dataset.az);
     else if (b.dataset.modo) {
       sel.coperta = b.dataset.modo === 'coperta';
@@ -480,9 +608,45 @@ export function montaCarte(el, api) {
 
   // Scorciatoia: si trascina la carta verso l'alto, sopra un Calice.
   radice.addEventListener('pointerdown', (e) => {
-    const b = e.target.closest('.tc-carta');
+    if (e.target.closest('[data-mazzo]')) return afferraMazzo(e);
+    const b = e.target.closest('.tc-carta[data-uid]');
     trascina = b && tocca() ? { uid: Number(b.dataset.uid), id: e.pointerId, x: e.clientX, y: e.clientY, mosso: false, b, ombra: null, sopra: null } : null;
   });
+
+  // Tirare su una carta: segue il dito coperta, e si gira quando la si lascia.
+  function afferraMazzo(e) {
+    if (tira || !pesca.daPescare(v).length) return;
+    const r = $('.tc-mazzo .cima').getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'tc-tirata';
+    el.innerHTML = arte('dorso');
+    el.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    radice.appendChild(el);
+    $('.tc-mazzo').classList.add('preso');
+    tira = { id: e.pointerId, x: e.clientX, y: e.clientY, el, lontano: 0 };
+    api.vibra(10);
+  }
+
+  function muoviMazzo(e) {
+    const dx = e.clientX - tira.x;
+    const dy = e.clientY - tira.y;
+    tira.lontano = Math.hypot(dx, dy);
+    tira.el.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.max(-18, Math.min(18, dx / 7))}deg) scale(${1 + Math.min(0.15, tira.lontano / 600)})`;
+  }
+
+  function lasciaMazzo(e = null) {
+    const t = tira;
+    if (!t) return;
+    tira = null;
+    const r = t.el.getBoundingClientRect();
+    $('.tc-mazzo')?.classList.remove('preso');
+    // Un tocco, o la carta portata via dal mazzo: pescata. Via di mezzo: torna al suo posto.
+    if (e?.type === 'pointerup' && (t.lontano < 12 || t.lontano > 45)) {
+      t.el.remove();
+      return pescaUna(r);
+    }
+    t.el.animate([{ transform: t.el.style.transform || 'none' }, { transform: 'none' }], { duration: 160, easing: 'ease-out' }).onfinish = () => t.el.remove();
+  }
 
   const caliceSotto = (e) => {
     const i = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-calice]')?.dataset.calice;
@@ -490,6 +654,7 @@ export function montaCarte(el, api) {
   };
 
   function muovi(e) {
+    if (tira?.id === e.pointerId) return muoviMazzo(e);
     const t = trascina;
     if (!t || e.pointerId !== t.id) return;
     if (!t.mosso) {
@@ -512,6 +677,7 @@ export function montaCarte(el, api) {
   }
 
   function lascia(e) {
+    if (tira?.id === e.pointerId) return lasciaMazzo(e);
     const t = trascina;
     if (!t || e.pointerId !== t.id) return;
     t.ombra?.remove();
@@ -533,6 +699,9 @@ export function montaCarte(el, api) {
       const prima = v;
       v = nuovaVista;
       const cambiata = !prima || prima.q !== v.q;
+      pesca.aggiorna(v, adesso());
+      // La spiegazione non deve coprire il momento di scegliere.
+      if (cambiata && (v.tocca || ['scelta', 'brindisi', 'sceltaUltimo'].includes(v.fase))) spiegone = false;
       // La carta scelta in anticipo resta scelta, se ce l'ho ancora; il resto si ricontrolla.
       if (sel.uid != null && !carta()) sel = nuova();
       if (cambiata) sel = { ...nuova(), uid: sel.uid, coperta: sel.coperta };

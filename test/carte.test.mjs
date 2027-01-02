@@ -38,6 +38,7 @@ import {
   conoscenza,
   eIngrediente,
 } from '../public/carte/regole.js';
+import { creaPesca, ATTESA_PESCA, ATTESA_PESCA_MIO_TURNO, PASSO_PESCA_AUTOMATICA } from '../public/carte/pesca.js';
 
 // ---------------------------------------------------------------------------
 // Attrezzi
@@ -770,7 +771,7 @@ test('insieme: prima Lenti, poi Giullari, vendite e versamenti, in ordine di Can
   fai('Giulia', { tipo: 'lente', uid: uidDi(s, 'Giulia', 'lente'), calice: 0 });
   const da = s.nEvento;
   unGiro(s);
-  assert.deepEqual(s.eventi.filter((e) => e.n > da).map((e) => e.tipo), ['lente', 'giullare', 'vendi', 'versa']);
+  assert.deepEqual(s.eventi.filter((e) => e.n > da && e.tipo !== 'pesca').map((e) => e.tipo), ['lente', 'giullare', 'vendi', 'versa']);
   assert.deepEqual(s.calici[1].carte.map((c) => c.tipo), ['veleno', 'goccia_1']);
 });
 
@@ -1119,4 +1120,75 @@ test('ogni carta ha nome, simbolo, colore e un testo corto per il telefono', () 
     assert.ok(c.testo.length <= 36, tipo);
     assert.equal(eIngrediente(tipo), ['tesoro', 'alchimia'].includes(c.famiglia));
   }
+});
+
+// ---------------------------------------------------------------------------
+// La pescata sul telefono
+
+const vistaPesca = (uids, altro = {}) => ({ run: 'r', fase: 'turno', dentro: true, tocca: false, mano: uids.map((uid) => (typeof uid === 'number' ? { uid, tipo: 'goccia_1' } : uid)), ...altro });
+
+test('pescata: a inizio Portata si pescano tutte, poi solo le carte nuove', () => {
+  const p = creaPesca({});
+  const inizio = vistaPesca([1, 2, 3], { fase: 'pagine' });
+  p.aggiorna(inizio, 0);
+  assert.deepEqual(p.daPescare(inizio), [1, 2, 3]);
+  assert.equal(p.scaduta(inizio, 1000), false, 'durante le pagine non c’è fretta');
+  assert.deepEqual([p.prendi(inizio, 1), p.prendi(inizio, 1), p.prendi(inizio, 1), p.prendi(inizio, 1)], [1, 2, 3, null]);
+  const dopo = vistaPesca([1, 3, 4]);
+  p.aggiorna(dopo, 10);
+  assert.deepEqual(p.daPescare(dopo), [4]);
+});
+
+test('pescata: chi non tocca il mazzo riceve le carte da solo, prima se è il suo turno', () => {
+  const p = creaPesca({});
+  p.aggiorna(vistaPesca([1]), 0);
+  const v = vistaPesca([1, 2, 3]);
+  p.aggiorna(v, 10);
+  assert.equal(p.scaduta(v, 10 + ATTESA_PESCA - 0.1), false);
+  const mio = { ...v, tocca: true };
+  p.aggiorna(mio, 11);
+  assert.equal(p.scaduta(mio, 11 + ATTESA_PESCA_MIO_TURNO - 0.1), false);
+  const ora = 11 + ATTESA_PESCA_MIO_TURNO;
+  assert.equal(p.scaduta(mio, ora), true);
+  p.prendi(mio, ora, true);
+  assert.equal(p.scaduta(mio, ora + PASSO_PESCA_AUTOMATICA), true);
+  p.prendi(mio, ora + PASSO_PESCA_AUTOMATICA, true);
+  assert.equal(p.scaduta(mio, ora + 100), false);
+});
+
+test('pescata: nel Brindisi si aspetta, ma una Reazione appena pescata si vede subito', () => {
+  const p = creaPesca({});
+  p.aggiorna(vistaPesca([1]), 0);
+  const v = vistaPesca([1, 2, { uid: 3, tipo: 'scippo' }], { fase: 'brindisi' });
+  p.aggiorna(v, 1);
+  assert.deepEqual(p.daPescare(v), [2]);
+  assert.equal(p.scaduta(v, 50), false);
+  const turno = { ...v, fase: 'turno' };
+  p.aggiorna(turno, 51);
+  assert.equal(p.scaduta(turno, 51), false, 'quando torna la mano c’è ancora tempo per pescare');
+  assert.equal(p.scaduta(turno, 51 + ATTESA_PESCA), true);
+});
+
+test('pescata: riaprire il telefono non fa ripescare la mano, la pausa nemmeno', () => {
+  const memoria = {};
+  const v = vistaPesca([1, 2]);
+  const p = creaPesca(memoria);
+  p.aggiorna(v, 0);
+  assert.deepEqual(p.daPescare(v), []);
+  const pagine = vistaPesca([7, 8], { fase: 'pagine' });
+  p.aggiorna(pagine, 1);
+  p.prendi(pagine, 1);
+  const dopoLaPausa = creaPesca(memoria);
+  dopoLaPausa.aggiorna(pagine, 2);
+  assert.deepEqual(dopoLaPausa.daPescare(pagine), [8]);
+});
+
+test('pescata: lo schermo sa quante carte prende ognuno, non quali; la distribuzione iniziale è muta', () => {
+  const s = tavolo(3);
+  assert.ok(!s.eventi.some((e) => e.tipo === 'pesca'));
+  mano(s, 'Luca', 'goccia_1', 'veleno');
+  okMossa(applicaMossa(s, 'Luca', { tipo: 'versa', uid: uidDi(s, 'Luca', 'goccia_1'), calice: 0, coperta: false }));
+  const e = s.eventi.find((x) => x.tipo === 'pesca');
+  assert.deepEqual(Object.keys(e).sort(), ['chi', 'n', 'quante', 'tipo']);
+  assert.deepEqual([e.chi, e.quante], ['Luca', 1]);
 });
